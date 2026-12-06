@@ -45,10 +45,15 @@ cd frontend && npm run dev
 ```bash
 cd backend
 uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest
+uv run alembic check          # models and migrations agree (needs the database)
 
 cd frontend
 npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 ```
+
+`tests/integration` runs against the migrated database as the `cfm_app` account and proves the
+database itself enforces the rules (append-only audit log, no deletes of business records,
+maker-checker, receipt totals). Those tests skip when no database is reachable.
 
 ## Production
 

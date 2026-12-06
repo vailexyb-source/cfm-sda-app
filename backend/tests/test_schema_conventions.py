@@ -1,7 +1,7 @@
 """Checks the SQLAlchemy models against the Database Design §1 conventions, without a DB."""
 
 import pytest
-from sqlalchemy import Column, Float, ForeignKeyConstraint, Table
+from sqlalchemy import Column, Float, ForeignKeyConstraint, PrimaryKeyConstraint, Table
 from sqlalchemy.dialects import mysql
 from sqlalchemy.schema import CreateTable
 
@@ -24,7 +24,9 @@ def test_table_uses_innodb_utf8mb4(table: Table) -> None:
 
 @pytest.mark.parametrize("table", TABLES, ids=lambda t: t.name)
 def test_constraint_and_index_names_fit_mariadb(table: Table) -> None:
-    names = [c.name for c in table.constraints] + [i.name for i in table.indexes]
+    # MariaDB ignores primary-key names (always PRIMARY), so those stay unnamed.
+    constraints = [c for c in table.constraints if not isinstance(c, PrimaryKeyConstraint)]
+    names = [c.name for c in constraints] + [i.name for i in table.indexes]
     for name in names:
         assert isinstance(name, str), f"{table.name}: unnamed constraint or index"
         assert len(name) <= MARIADB_MAX_IDENTIFIER, name

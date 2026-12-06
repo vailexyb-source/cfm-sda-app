@@ -42,7 +42,7 @@ target-version = "py312"
 select = ["E", "W", "F", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "S608"]  # fixed identifiers in SQL text
 "alembic/versions/**" = ["E501"]
 
 [tool.mypy]
@@ -54,7 +54,9 @@ exclude = ["alembic/"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
+markers = ["integration: needs a migrated MariaDB (skipped when none is reachable)"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]

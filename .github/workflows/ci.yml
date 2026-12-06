@@ -14,6 +14,25 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: cfm
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      APP_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: cfm
+      DB_USER: cfm_app
+      DB_PASSWORD: ci-app
+      DB_MIGRATE_USER: cfm_migrate
+      DB_MIGRATE_PASSWORD: ci-migrate
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -28,8 +47,21 @@ jobs:
         run: uv run mypy app
       - name: Security lint
         run: uv run bandit -q -c pyproject.toml -r app
-      - name: Test
-        run: uv run pytest -q
+      - name: Create database accounts (as deploy/mariadb/init/01-users.sh does)
+        run: |
+          mysql -h127.0.0.1 -uroot -pci-root <<'SQL'
+          CREATE USER 'cfm_app'@'%' IDENTIFIED BY 'ci-app';
+          CREATE USER 'cfm_migrate'@'%' IDENTIFIED BY 'ci-migrate';
+          GRANT ALL PRIVILEGES ON `cfm`.* TO 'cfm_migrate'@'%' WITH GRANT OPTION;
+          SQL
+      - name: Migrate, round-trip and check for model drift
+        run: |
+          uv run alembic upgrade head
+          uv run alembic downgrade base
+          uv run alembic upgrade head
+          uv run alembic check
+      - name: Test (unit + integration)
+        run: uv run pytest -q -rs
       - name: Dependency audit
         run: uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/req.txt && uv run pip-audit -r /tmp/req.txt --strict
 
