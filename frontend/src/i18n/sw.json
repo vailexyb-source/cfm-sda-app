@@ -1,0 +1,16 @@
+{
+  "app": {
+    "name": "CFM",
+    "church": "Kanisa la Waadventista Wasabato Mikongeni"
+  },
+  "nav": {
+    "dashboard": "Dashibodi"
+  },
+  "dashboard": {
+    "title": "Dashibodi",
+    "apiStatus": "Hali ya seva",
+    "apiOk": "Seva inafanya kazi",
+    "apiDown": "Seva haipatikani",
+    "apiChecking": "Inakagua…"
+  }
+}

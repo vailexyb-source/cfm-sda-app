@@ -28,7 +28,7 @@
 | Offline drafts | **IndexedDB** via **Dexie.js** | Offline receipt entry queue |
 | API client | **openapi-typescript** + **openapi-fetch** | Typed client generated from the FastAPI OpenAPI schema |
 | **Backend framework** | **FastAPI** on **Python 3.12+** | REST API, validation, OpenAPI docs |
-| ASGI server | **Uvicorn** workers under **Gunicorn** | Production serving |
+| ASGI server | **Uvicorn** workers (`uvicorn-worker`) under **Gunicorn** | Production serving |
 | Validation / settings | **Pydantic v2** · **pydantic-settings** | Request/response schemas; `.env` configuration |
 | ORM | **SQLAlchemy 2.0** (async) | Models, queries, transactions |
 | DB driver | **asyncmy** (alternative: aiomysql) | Async MariaDB/MySQL protocol driver |
@@ -90,9 +90,9 @@
 | Python | 3.12+ managed by **uv** |
 | Node.js | 22 LTS or newer |
 | Docker Desktop | Latest; runs MariaDB for local development |
-| Editor | VS Code with extensions: Python, Pylance, Ruff, ESLint, Tailwind CSS IntelliSense, Prettier |
+| Editor | VS Code with extensions: Python, Pylance, Ruff, oxc (oxlint), Tailwind CSS IntelliSense, Prettier |
 | DB client | DBeaver or HeidiSQL (Windows) |
-| Code quality | **Ruff** (lint and format), **mypy** (types), **Bandit** (security) · **ESLint** + **Prettier** + **tsc** |
+| Code quality | **Ruff** (lint and format), **mypy** (types), **Bandit** (security) · **oxlint** + **Prettier** + **tsc** |
 | Testing | **pytest**, **pytest-asyncio**, **httpx**, **testcontainers** (MariaDB) · **Vitest**, **Testing Library**, **Playwright** |
 | Security scanning | **pip-audit**, **npm audit**, GitHub Dependabot |
 
@@ -114,16 +114,21 @@ cfm-app/
 
 ### 3.2 Environment variables (`.env.example`)
 
+The repository's `.env.example` is the source of truth; this copy is for reference.
+
 ```dotenv
 # --- Application ---
 APP_ENV=development            # development | staging | production
 APP_BASE_URL=http://localhost:5173
 TZ=Africa/Dar_es_Salaam
+CFM_DOMAIN=cfm.example.org     # production: Nginx server_name and TLS
+CFM_VERSION=latest
 
 # --- Database ---
 DB_HOST=db
 DB_PORT=3306
 DB_NAME=cfm
+DB_ROOT_PASSWORD=change-me     # MariaDB container first start only
 DB_USER=cfm_app
 DB_PASSWORD=change-me
 DB_MIGRATE_USER=cfm_migrate

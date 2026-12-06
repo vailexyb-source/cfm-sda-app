@@ -1,0 +1,16 @@
+{
+  "app": {
+    "name": "CFM",
+    "church": "Seventh-day Adventist Church Mikongeni"
+  },
+  "nav": {
+    "dashboard": "Dashboard"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "apiStatus": "Server status",
+    "apiOk": "Server is running",
+    "apiDown": "Server unreachable",
+    "apiChecking": "Checking…"
+  }
+}

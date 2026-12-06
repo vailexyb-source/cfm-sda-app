@@ -150,7 +150,7 @@ The ADMIN role deliberately has **no financial transaction rights**. Technical a
 - **Security headers (Nginx)**:
   `Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`,
   `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Strict-Transport-Security`.
-- **XSS**: React escapes output by default. `dangerouslySetInnerHTML` is forbidden (ESLint rule). User text in PDFs goes through autoescaped templates.
+- **XSS**: React escapes output by default. `dangerouslySetInnerHTML` is forbidden (oxlint rule `react/no-danger`). User text in PDFs goes through autoescaped templates.
 - **File uploads**: allow-list of types (`jpg, png, pdf, xlsx`), checked by magic bytes as well as extension. Maximum 5 MB (20 MB for imports). Image metadata is stripped. Files are stored outside the web root and never executed.
 - **Request limits**: body size limit (Nginx `client_max_body_size`), request timeouts, pagination cap (`page_size ≤ 200`).
 - **Rate limiting**: login and refresh (§3), general API limit of 300 requests per minute per user, export endpoints 10 per minute.
@@ -203,7 +203,7 @@ Every create, update, status change, void, approval or rejection, post, period c
 
 ## 10. Secure Development Lifecycle
 1. Pull requests reviewed by at least one other developer. Security-sensitive modules (auth, receipts, approvals) need a second check against this document.
-2. CI gates: `ruff`, `mypy`, `bandit`, `pip-audit`, `eslint` (incl. security plugin), `npm audit`, unit and permission tests.
+2. CI gates: `ruff`, `mypy`, `bandit`, `pip-audit`, `oxlint`, `npm audit`, unit and permission tests.
 3. Automated **authorization tests**: a generated matrix that calls every endpoint as every role and expects 2xx or 403 as listed in §4.2.
 4. No real member or giving data in dev or test. Use the seed or faker scripts. Staging data copied from production must be anonymized.
 5. Yearly external review or penetration test before major releases, when the budget allows.

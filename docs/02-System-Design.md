@@ -456,7 +456,7 @@ flowchart TB
 ```
 
 - Environments: **dev** (docker compose with hot reload), **staging** (restore of production backup for UAT), **production**.
-- CI (GitHub Actions): lint (ruff, eslint), type-check (mypy, tsc), tests (pytest, vitest), build images, dependency scanning. Deployment is a manual approval step.
+- CI (GitHub Actions): lint (ruff, oxlint, prettier), type-check (mypy, tsc), tests (pytest, vitest), build images, dependency scanning. Deployment is a manual approval step.
 - Configuration comes from environment variables (`.env`, never committed). See the Security Document §8.
 - Database migrations (`alembic upgrade head`) run as a release step before the new backend starts.
 

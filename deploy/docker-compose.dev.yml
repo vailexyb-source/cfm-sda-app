@@ -1,0 +1,27 @@
+# Local development: MariaDB only. Run the API and the SPA on the host for hot reload.
+#   docker compose -f deploy/docker-compose.dev.yml --env-file .env up -d
+name: cfm-dev
+
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${DB_NAME:-cfm}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"   # loopback only
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./mariadb/init:/docker-entrypoint-initdb.d:ro
+      - ./mariadb/cfm.cnf:/etc/mysql/conf.d/cfm.cnf:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
