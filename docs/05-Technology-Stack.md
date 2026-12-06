@@ -1,0 +1,177 @@
+# CFM App — Technology Stack
+
+| Item | Value |
+|---|---|
+| Version | 1.0 (Draft) |
+| Mandated by client | **React.js + Tailwind CSS** (frontend) · **FastAPI** (API) · **MariaDB** (database) |
+
+> Versions are the **minimum** supported versions. At project start, pin the latest stable release of each in the lock files (`uv.lock`, `package-lock.json`) and upgrade them deliberately.
+
+---
+
+## 1. Stack Summary
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend framework | **React 19** + **TypeScript 5** | SPA user interface |
+| Build tool | **Vite** | Fast dev server and production build |
+| Styling | **Tailwind CSS v4** | Utility-first styling, theme tokens, responsive layout |
+| UI primitives | **Headless UI** or **Radix UI** + custom Tailwind components | Accessible dialogs, menus, comboboxes, tabs |
+| Icons | **Lucide React** | Consistent icon set |
+| Routing | **React Router 7** | Pages, nested layouts, protected routes |
+| Server state | **TanStack Query 5** | Fetching, caching, mutations, background refresh |
+| Tables / grid | **TanStack Table 8** + **TanStack Virtual** | Receipt entry grid, sortable and filterable lists |
+| Forms & validation | **React Hook Form** + **Zod** | Forms with schema validation |
+| Money / dates | **decimal.js** · **date-fns** | Exact decimal maths; DD/MM/YYYY formatting |
+| Charts | **Recharts** | Dashboard trends, Conference vs local charts |
+| i18n | **react-i18next** | Kiswahili (default) and English |
+| Offline drafts | **IndexedDB** via **Dexie.js** | Offline receipt entry queue |
+| API client | **openapi-typescript** + **openapi-fetch** | Typed client generated from the FastAPI OpenAPI schema |
+| **Backend framework** | **FastAPI** on **Python 3.12+** | REST API, validation, OpenAPI docs |
+| ASGI server | **Uvicorn** workers under **Gunicorn** | Production serving |
+| Validation / settings | **Pydantic v2** · **pydantic-settings** | Request/response schemas; `.env` configuration |
+| ORM | **SQLAlchemy 2.0** (async) | Models, queries, transactions |
+| DB driver | **asyncmy** (alternative: aiomysql) | Async MariaDB/MySQL protocol driver |
+| Migrations | **Alembic** | Versioned schema changes |
+| Auth | **PyJWT** · **pwdlib[argon2]** · **pyotp** | JWT tokens, Argon2id hashing, TOTP MFA |
+| Encryption | **cryptography** (AES-GCM) | Encrypting MFA secrets and sensitive fields |
+| Rate limiting | **slowapi** (+ Nginx `limit_req`) | Brute-force and abuse protection |
+| PDF output | **WeasyPrint** + **Jinja2** | Taarifa ya Mwezi, letters, certificates, forms |
+| Excel I/O | **openpyxl** | Report export; importing the Hazina workbooks |
+| Fuzzy matching | **RapidFuzz** | Matching workbook giver names to members during import |
+| Scheduling | **APScheduler** | Expiry alerts, reminders, backups |
+| Logging | **structlog** | Structured JSON logs with request IDs |
+| **Database** | **MariaDB 11.8 LTS** (min 11.4 LTS), InnoDB, utf8mb4 | Relational data store |
+| Reverse proxy | **Nginx** (stable) | TLS, static SPA, `/api` proxy, headers, rate limits |
+| TLS | **Let's Encrypt** (certbot) | Free automated certificates |
+| Containers | **Docker** + **Docker Compose** | Same environment for dev, staging and prod |
+| CI/CD | **GitHub Actions** | Lint, test, audit, build images |
+| Package managers | **uv** (Python) · **npm** (Node 22 LTS+) | Reproducible dependency locks |
+
+---
+
+## 2. Why These Choices
+
+### 2.1 React + Tailwind CSS (client requirement)
+- React's component model fits the many similar screens (lists, forms, detail tabs). TypeScript catches money and date type errors at build time.
+- Tailwind keeps styling consistent through theme tokens and makes responsive layouts for tablets and phones straightforward.
+- **TanStack Table + Virtual** gives a spreadsheet-like receipt grid that stays fast with hundreds of rows, which matters because the treasurer is used to Excel.
+- **decimal.js** is required because JavaScript floating-point maths is unsafe for money (for example `0.58 * 12800` cannot be trusted to round correctly).
+
+### 2.2 FastAPI (client requirement)
+- High performance and async-native. Pydantic validation produces clear 4xx errors automatically.
+- **Automatic OpenAPI** schema, from which the typed TypeScript client is generated, so the frontend and backend contracts stay in sync.
+- Python has excellent libraries for this domain: openpyxl (the Excel workbook import is a key migration step), WeasyPrint (print-quality A4 reports) and RapidFuzz (name matching).
+- Dependency injection makes the permission checks (`Depends(require("…"))`) explicit and testable.
+
+### 2.3 MariaDB (client requirement)
+- Open source, widely available on low-cost hosting, and familiar to local administrators.
+- Provides everything the design needs: InnoDB transactions, `DECIMAL` money type, enforced `CHECK` constraints, generated columns (used for "only one current term" rules), `JSON` columns (audit before/after), `FULLTEXT` search for member names, and binary logs for point-in-time recovery.
+- An LTS release gives about 5 years of security fixes.
+
+### 2.4 Supporting choices
+
+| Choice | Alternatives considered | Reason |
+|---|---|---|
+| SQLAlchemy 2.0 + Alembic | SQLModel, Tortoise ORM | Most mature, with first-class MariaDB support and migrations |
+| asyncmy | aiomysql, sync PyMySQL | Fast async driver; aiomysql is a drop-in fallback |
+| WeasyPrint | ReportLab, headless Chrome | HTML/CSS templates are easy to maintain; precise A4 printing; lighter than Chrome. Needs Pango, which is installed in the Docker image |
+| APScheduler (in a scheduler container) | Celery + Redis | Jobs are few and light; avoids running an extra broker |
+| Docker Compose | Kubernetes | One server, small team; simple to operate |
+| JWT + rotating refresh cookie | Server sessions in DB/Redis | Stateless API, with revocation still possible through token families and versions |
+
+---
+
+## 3. Development Environment
+
+| Tool | Version / note |
+|---|---|
+| OS | Windows 11 (with Docker Desktop + WSL2), macOS or Linux |
+| Python | 3.12+ managed by **uv** |
+| Node.js | 22 LTS or newer |
+| Docker Desktop | Latest; runs MariaDB for local development |
+| Editor | VS Code with extensions: Python, Pylance, Ruff, ESLint, Tailwind CSS IntelliSense, Prettier |
+| DB client | DBeaver or HeidiSQL (Windows) |
+| Code quality | **Ruff** (lint and format), **mypy** (types), **Bandit** (security) · **ESLint** + **Prettier** + **tsc** |
+| Testing | **pytest**, **pytest-asyncio**, **httpx**, **testcontainers** (MariaDB) · **Vitest**, **Testing Library**, **Playwright** |
+| Security scanning | **pip-audit**, **npm audit**, GitHub Dependabot |
+
+### 3.1 Repository layout
+
+```
+cfm-app/
+├── backend/            # FastAPI app (see Design doc §2.1)
+├── frontend/           # React + Tailwind app (see Design doc §4.1)
+├── deploy/
+│   ├── docker-compose.yml
+│   ├── docker-compose.dev.yml
+│   ├── nginx/cfm.conf
+│   └── scripts/        # backup.sh, restore.sh
+├── docs/               # this documentation + source workbooks
+├── .env.example        # placeholders only
+└── .gitignore          # includes .env, uploads/, backups/
+```
+
+### 3.2 Environment variables (`.env.example`)
+
+```dotenv
+# --- Application ---
+APP_ENV=development            # development | staging | production
+APP_BASE_URL=http://localhost:5173
+TZ=Africa/Dar_es_Salaam
+
+# --- Database ---
+DB_HOST=db
+DB_PORT=3306
+DB_NAME=cfm
+DB_USER=cfm_app
+DB_PASSWORD=change-me
+DB_MIGRATE_USER=cfm_migrate
+DB_MIGRATE_PASSWORD=change-me
+
+# --- Security ---
+JWT_SECRET=generate-a-64-char-random-string
+ACCESS_TOKEN_MINUTES=15
+REFRESH_TOKEN_HOURS=8
+ENCRYPTION_KEY=base64-32-byte-key
+
+# --- Files ---
+UPLOAD_DIR=/data/uploads
+MAX_UPLOAD_MB=5
+
+# --- Notifications (optional) ---
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASSWORD=
+SMS_PROVIDER=
+SMS_API_KEY=
+
+# --- Backups ---
+BACKUP_DIR=/data/backups
+BACKUP_PASSPHRASE=change-me
+```
+
+---
+
+## 4. Production Environment
+
+| Component | Minimum sizing (one church, about 500 members) |
+|---|---|
+| Server | 2 vCPU, 4 GB RAM, 40 GB SSD (VPS or on-premise mini-PC with UPS) |
+| OS | Ubuntu Server 24.04 LTS (or newer LTS) |
+| Containers | `nginx`, `frontend` (static build served by nginx), `backend` (2–4 workers), `scheduler`, `mariadb` |
+| Domain & TLS | e.g. `cfm.<church-domain>` with a Let's Encrypt certificate |
+| Backups | Local encrypted dumps plus an off-site copy (cloud storage or external drive) |
+| Monitoring | Uptime check (e.g. Uptime Kuma), disk-space alert, backup-success alert |
+
+**Hosting options:**
+1. **Cloud VPS** (recommended): reachable from anywhere (pastor, elders on phones), with reliable power. Low monthly cost.
+2. **On-premise** at the church: no monthly fee, but it needs a UPS, a reliable internet uplink for remote users, and stricter physical security and backups.
+
+---
+
+## 5. Browser and Device Support
+- Latest two versions of Chrome, Edge, Firefox and Safari; Android Chrome.
+- Treasury data entry is designed for screens 1280 px wide or more. Approvals, member lookup and the dashboard work from 360 px wide (phones).
+- Printing: A4 portrait for forms and letters; A4 landscape for the weekly collection sheet and the expenditure register.

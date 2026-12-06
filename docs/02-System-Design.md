@@ -1,0 +1,485 @@
+# CFM App — System Design Document
+
+| Item | Value |
+|---|---|
+| Version | 1.0 (Draft) |
+| Related | [01-BRS.md](01-BRS.md) · [03-Security.md](03-Security.md) · [04-Database-Design.md](04-Database-Design.md) · [05-Technology-Stack.md](05-Technology-Stack.md) |
+
+---
+
+## 1. Architecture Overview
+
+CFM is a three-tier web application: a **React + Tailwind CSS** single-page app, a **FastAPI** REST API, and a **MariaDB** database. Nginx sits in front as reverse proxy and TLS terminator.
+
+```mermaid
+flowchart LR
+    subgraph Client["Browser (laptop / tablet / phone)"]
+        SPA["React SPA<br/>Tailwind CSS<br/>TanStack Query<br/>IndexedDB draft cache"]
+    end
+    subgraph Server["Application server (Docker host)"]
+        NGINX["Nginx<br/>TLS, static files,<br/>rate limit, security headers"]
+        API["FastAPI (Uvicorn/Gunicorn)<br/>Routers → Services → Repositories"]
+        WORKER["Scheduler / worker<br/>(APScheduler)<br/>expiry alerts, backups, reports"]
+        FILES[("File storage<br/>attachments, photos")]
+    end
+    DB[("MariaDB 11.8 LTS")]
+    BACKUP[("Encrypted backups<br/>off-site")]
+    SMTP["Email / SMS gateway<br/>(optional)"]
+
+    SPA -- HTTPS JSON --> NGINX
+    NGINX -- /api --> API
+    NGINX -- / --> SPA
+    API --> DB
+    API --> FILES
+    WORKER --> DB
+    WORKER --> SMTP
+    WORKER --> BACKUP
+```
+
+### 1.1 Architectural decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| AD-1 | Modular monolith: one FastAPI service split into domain modules | Small team and a single church; easy to deploy; modules can be separated later if needed |
+| AD-2 | Layered backend: **Router → Service → Repository → Model** | Business rules (splits, maker-checker, workflows) live in services and can be unit tested |
+| AD-3 | Configuration-driven finance (categories, allocation rules, fund accounts) | Replaces the fixed Excel columns; the 58/42 split and new offering types are data, not code |
+| AD-4 | Allocations stored when a receipt is saved | History never changes when rules change; reports are simple sums |
+| AD-5 | State machines for batches, requests, vouchers, transfers and disposals | Clear and auditable approvals that match the paper process |
+| AD-6 | SPA served by Nginx on the same origin as the API | No CORS complexity; cookies can be `SameSite=Strict` |
+| AD-7 | Server-side PDF and Excel generation | Consistent printable reports (Taarifa ya Mwezi) that match the Conference layout |
+| AD-8 | Offline-tolerant receipt entry (IndexedDB draft queue) | Church internet is unreliable (NFR-04) |
+
+---
+
+## 2. Backend Design (FastAPI)
+
+### 2.1 Project structure
+
+```
+backend/
+├── app/
+│   ├── main.py                    # app factory, middleware, router registration
+│   ├── core/
+│   │   ├── config.py              # pydantic-settings, reads .env
+│   │   ├── database.py            # async engine, session dependency
+│   │   ├── security.py            # hashing, JWT, permission dependency
+│   │   ├── audit.py               # audit log writer
+│   │   ├── errors.py              # exception types → problem+json
+│   │   └── i18n.py                # message catalog sw/en
+│   ├── modules/
+│   │   ├── auth/                  # login, refresh, logout, MFA, password
+│   │   ├── users/                 # users, roles, permissions
+│   │   ├── church/                # church profile, other churches, settings
+│   │   ├── members/               # members, households, status history
+│   │   ├── transfers/
+│   │   ├── baptisms/
+│   │   ├── departments/           # departments, positions, terms, appointments
+│   │   ├── assets/                # assets, categories, events, disposals
+│   │   ├── finance_config/        # income categories, fund accounts, allocation rules, bank accounts
+│   │   ├── receipts/              # batches, receipts, allocation engine
+│   │   ├── banking/               # deposits, remittances, balance snapshots
+│   │   ├── expenditure/           # fund requests, payment vouchers
+│   │   ├── budgets/
+│   │   ├── periods/               # month close / reopen
+│   │   ├── reports/               # report queries + PDF/XLSX renderers
+│   │   ├── imports/               # Excel workbook importer
+│   │   ├── notifications/
+│   │   └── attachments/
+│   │       # each module: router.py, schemas.py, service.py, repository.py, models.py
+│   ├── jobs/                      # scheduled jobs (expiry alerts, backups)
+│   └── templates/                 # Jinja2 HTML templates for PDF reports/letters
+├── alembic/                       # migrations
+├── tests/                         # pytest: unit (services) + API (httpx)
+└── pyproject.toml
+```
+
+### 2.2 Request pipeline
+
+1. **Nginx** terminates TLS, applies rate limits and adds security headers.
+2. **Middleware** assigns a request ID, logs the request, and sets the locale from the `Accept-Language` header or the user's preference.
+3. The **auth dependency** validates the JWT access token, loads the user, roles and permissions (cached for 60 s), and checks department scope.
+4. The **router** validates input with a Pydantic schema.
+5. The **service** runs in one DB transaction. It enforces business rules, runs state-machine transitions, writes the audit log and creates notifications.
+6. The **response** is Pydantic-serialized. Errors use RFC 9457 `application/problem+json`.
+
+### 2.3 API conventions
+
+| Topic | Convention |
+|---|---|
+| Base path | `/api/v1` |
+| Format | JSON; money is sent as a **string** decimal (`"12500.00"`) to avoid float errors; dates are `YYYY-MM-DD` |
+| Naming | Plural nouns; actions on state machines as sub-resources: `POST /batches/{id}/submit` |
+| Pagination | `?page=1&page_size=50` → `{items, total, page, page_size}` |
+| Filtering / sorting | `?status=ACTIVE&q=juma&sort=-created_at` |
+| Concurrency | `version` field (`updated_at`) required on `PATCH`; returns `409` if stale |
+| Idempotency | `Idempotency-Key` header on `POST` receipt and deposit endpoints (offline sync safety) |
+| Errors | `400` validation, `401` unauthenticated, `403` forbidden, `404`, `409` conflict / state error, `422` business-rule violation, `429` rate-limited |
+| Docs | OpenAPI at `/api/docs`, available only in non-production environments or to admins |
+
+### 2.4 Endpoint catalog
+
+**Auth & Users**
+| Method | Path | Permission |
+|---|---|---|
+| POST | `/auth/login` | public (rate-limited) |
+| POST | `/auth/refresh` · `/auth/logout` | cookie |
+| POST | `/auth/mfa/setup` · `/auth/mfa/verify` | self |
+| POST | `/auth/password/change` | self |
+| GET | `/me` | self |
+| GET/POST/PATCH | `/users`, `/users/{id}` | `users.manage` |
+| POST | `/users/{id}/roles` · `/users/{id}/reset-password` · `/users/{id}/unlock` | `users.manage` |
+| GET | `/roles`, `/permissions` | `users.manage` |
+| GET | `/audit-logs` | `audit.read` |
+
+**Church & Membership**
+| Method | Path | Permission |
+|---|---|---|
+| GET/PUT | `/church-profile` | read: any; write `settings.manage` |
+| GET/POST/PATCH | `/churches` (other churches) | `members.write` |
+| GET/POST/PATCH | `/households`, `/households/{id}` | `members.read` / `members.write` |
+| GET/POST | `/members` (search, filters, export `?format=xlsx`) | `members.read` / `members.write` |
+| GET/PATCH | `/members/{id}` | `members.read` / `members.write` |
+| POST | `/members/{id}/status` (status change + reason) | `members.status` |
+| GET | `/members/{id}/history` · `/members/{id}/giving` | `members.read` · `giving.read` |
+| GET | `/members/duplicates?first_name=&last_name=&dob=&phone=` | `members.write` |
+| GET/POST | `/transfers` | `transfers.manage` |
+| POST | `/transfers/{id}/approve` · `/send-letter` · `/complete` · `/reject` · `/cancel` | `transfers.manage` |
+| GET | `/transfers/{id}/letter.pdf` | `transfers.manage` |
+| GET/POST | `/baptism-events`, `/baptism-events/{id}` | `baptisms.manage` |
+| POST | `/baptism-events/{id}/candidates` (create new members or link existing) | `baptisms.manage` |
+| GET | `/baptism-records/{id}/certificate.pdf` | `baptisms.manage` |
+
+**Departments & Leadership**
+| Method | Path | Permission |
+|---|---|---|
+| GET/POST/PATCH | `/departments` | read: any; write `settings.manage` |
+| GET | `/departments/{id}/leaders?term=current` | any authenticated |
+| GET/POST/PATCH | `/positions` | `leadership.manage` |
+| GET/POST | `/leadership-terms`; POST `/leadership-terms/{id}/activate` · `/close` · `/copy-from/{prevId}` | `leadership.manage` |
+| GET/POST | `/leadership-terms/{id}/appointments` | `leadership.manage` |
+| POST | `/appointments/{id}/end` (resign / replace) | `leadership.manage` |
+
+**Assets**
+| Method | Path | Permission |
+|---|---|---|
+| GET/POST | `/asset-categories` | `assets.manage` |
+| GET/POST | `/assets` (filters incl. `expiring_within_days=30`) | `assets.read` / `assets.manage` |
+| GET/PATCH | `/assets/{id}` | `assets.read` / `assets.manage`, custodian (limited fields) |
+| GET | `/assets/{id}/events` | `assets.read` |
+| POST | `/assets/{id}/disposals` | `assets.manage` |
+| POST | `/asset-disposals/{id}/approve` · `/reject` | `assets.dispose_approve` |
+| POST | `/asset-disposals/{id}/complete` (date, proceeds, optional receipt) | `assets.manage` |
+
+**Finance configuration**
+| Method | Path | Permission |
+|---|---|---|
+| GET/POST/PATCH | `/income-categories`, `/fund-accounts`, `/bank-accounts` | `finance.config` |
+| GET/POST | `/income-categories/{id}/allocation-rules` (new effective-dated version) | `finance.config` |
+
+**Receipting**
+| Method | Path | Permission |
+|---|---|---|
+| GET/POST | `/batches` | `receipts.read` / `receipts.write` |
+| GET | `/batches/{id}` (with receipts and live totals) | `receipts.read` |
+| PUT | `/batches/{id}/receipts` (bulk upsert of grid rows, DRAFT only) | `receipts.write` |
+| POST/PATCH/DELETE | `/batches/{id}/receipts[/{rid}]` (DRAFT only) | `receipts.write` |
+| PUT | `/batches/{id}/cash-count` | `receipts.write` |
+| POST | `/batches/{id}/submit` · `/verify` · `/reject` · `/post` | write / `receipts.verify` / `receipts.post` |
+| POST | `/receipts/{id}/void` (posted, reason required) | `receipts.void` |
+| GET | `/receipts/check-number?no=` · `/receipts/number-gaps?from=&to=` | `receipts.read` |
+| GET | `/receipts/{id}/pdf` | `receipts.read` |
+
+**Banking & Remittance**
+| Method | Path | Permission |
+|---|---|---|
+| GET/POST | `/deposits`; POST `/deposits/{id}/void` | `banking.manage` |
+| GET/POST | `/remittances`; GET `/remittances/outstanding?year=&month=` | `banking.manage` |
+| GET/POST | `/bank-balances` | `banking.manage` |
+
+**Fund Requests & Expenditure**
+| Method | Path | Permission |
+|---|---|---|
+| GET/POST | `/fund-requests` (dept leaders see own departments only) | `requests.create` / scope |
+| GET | `/fund-requests/{id}` (with actions timeline and budget context) | scope |
+| POST | `/fund-requests/{id}/dept-approve` · `/dept-reject` | `requests.approve_dept` (elder for that dept) |
+| POST | `/fund-requests/{id}/funds-check` `{available: bool, comment}` | `requests.funds_check` |
+| POST | `/fund-requests/{id}/final-approve` `{amount_approved}` · `/final-reject` | `requests.approve_final` |
+| POST | `/fund-requests/{id}/disburse` (creates PV) | `vouchers.write` |
+| POST | `/fund-requests/{id}/acknowledge` `{amount_received, recipient_name}` | requester / `vouchers.write` |
+| POST | `/fund-requests/{id}/retire` | requester |
+| POST | `/fund-requests/{id}/cancel` | requester (before approval) |
+| GET | `/fund-requests/{id}/form.pdf` (filled form) | scope |
+| GET/POST | `/vouchers`; POST `/vouchers/{id}/approve` · `/post` · `/void` | `vouchers.*` |
+
+**Budget & Periods**
+| Method | Path | Permission |
+|---|---|---|
+| GET/POST | `/budgets`; GET/PUT `/budgets/{id}/lines` | `budgets.manage` |
+| POST | `/budgets/{id}/approve` · `/revise` · `/copy-from/{year}?source=budget\|actuals` | `budgets.approve` / `budgets.manage` |
+| GET | `/periods?year=`; POST `/periods/{y}/{m}/close` · `/reopen` | `periods.close` / `periods.reopen` |
+
+**Reports** (all support `?format=json|pdf|xlsx`)
+| Path | Report (BRS ref) |
+|---|---|
+| `/reports/weekly-collection?batch_id=` | Weekly Collection Sheet (RPT-01) |
+| `/reports/monthly-conference?year=&month=` | Taarifa ya Mwezi (RPT-02) |
+| `/reports/expenditure?from=&to=` | Matumizi register (RPT-03) |
+| `/reports/income-expenditure-budget?year=&month=` | YTD vs budget (RPT-04) |
+| `/reports/department-statement?department_id=&year=` | RPT-05 |
+| `/reports/giving-statement?member_id=\|household_id=&from=&to=` | RPT-06 (`giving.read`) |
+| `/reports/remittance?year=` | RPT-07 |
+| `/reports/receipt-audit?from=&to=` | RPT-08 |
+| `/reports/membership?type=register\|stats\|transfers\|baptisms` | RPT-09 |
+| `/reports/leadership?term_id=` | RPT-10 |
+| `/reports/assets?type=register\|expiring\|disposed` | RPT-11 |
+| `/dashboard` | RPT-12 |
+
+**Imports**
+| Method | Path | Permission |
+|---|---|---|
+| POST | `/imports/hazina` (upload xlsx → staged preview) | `imports.run` |
+| GET/PATCH | `/imports/{id}` (review the giver matching) | `imports.run` |
+| POST | `/imports/{id}/commit` | `imports.run` |
+
+---
+
+## 3. Core Business Logic
+
+### 3.1 Allocation engine (receipts)
+
+```python
+def allocate(line: ReceiptLine, on_date: date) -> list[Allocation]:
+    rules = repo.active_rules(line.income_category_id, on_date)   # sum == 100, one remainder rule
+    allocs, allocated = [], Decimal("0.00")
+    for rule in sorted(rules, key=lambda r: r.receives_remainder):  # remainder rule last
+        if rule.receives_remainder:
+            amount = line.amount - allocated
+        else:
+            amount = (line.amount * rule.percentage / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
+            allocated += amount
+        allocs.append(Allocation(fund_account_id=rule.fund_account_id, rule_id=rule.id, amount=amount))
+    return allocs
+```
+
+- Runs on every receipt create or update (DRAFT) inside the same transaction. It also refreshes the cached `total_amount`, `conference_total` and `local_total`.
+- Example: Sadaka ya Pamoja 3,500.00 → Conference 58% = 2,030.00, Local 42% = 1,470.00. This matches the workbook row for CALEB KOLONERY.
+- `on_date` is the batch's `week_ending_date`.
+
+### 3.2 State machines
+
+**Collection batch**
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> SUBMITTED: submit (preparer)
+    SUBMITTED --> DRAFT: reject (verifier, reason)
+    SUBMITTED --> VERIFIED: verify (different user, cash count matches or difference explained)
+    VERIFIED --> POSTED: post (treasurer; period must be OPEN)
+    POSTED --> [*]
+    note right of POSTED: Read-only. Corrections only by voiding a receipt\nand issuing a new receipt in a new batch.
+```
+
+**Fund request** (follows *Fomu ya Maombi ya Fedha*)
+```mermaid
+stateDiagram-v2
+    [*] --> SUBMITTED: 1. Applicant
+    SUBMITTED --> DEPT_APPROVED: 2. Department Elder approves
+    SUBMITTED --> REJECTED: Elder rejects
+    DEPT_APPROVED --> FUNDS_CONFIRMED: 3. Treasurer "Fedha ipo"
+    DEPT_APPROVED --> FUNDS_UNAVAILABLE: 3. Treasurer "Fedha haipo"
+    FUNDS_UNAVAILABLE --> FUNDS_CONFIRMED: re-check later
+    FUNDS_CONFIRMED --> APPROVED: 4. Pastor / Head Elder approves (amount)
+    FUNDS_CONFIRMED --> REJECTED: 4. "Sijaidhinisha"
+    FUNDS_UNAVAILABLE --> REJECTED
+    APPROVED --> DISBURSED: 5. Treasurer pays → creates Payment Voucher
+    DISBURSED --> RECEIVED: 6. Recipient acknowledges amount
+    RECEIVED --> RETIRED: optional retirement (spent / returned)
+    SUBMITTED --> CANCELLED: applicant cancels
+    REJECTED --> [*]
+    RETIRED --> [*]
+    RECEIVED --> [*]
+```
+Rules: the same user cannot act at two consecutive steps or approve their own request. Amount disbursed must not exceed amount approved. Disbursal requires a local fund balance at least equal to the amount.
+
+**Membership transfer (OUT)**: `REQUESTED → BOARD_APPROVED → LETTER_SENT → COMPLETED` (member status → `TRANSFERRED_OUT`), or `REJECTED` / `CANCELLED`. **Transfer IN**: `REQUESTED → COMPLETED` (member created or reactivated with `TRANSFER_IN`).
+
+**Asset disposal**: `REQUESTED` (asset → `PENDING_DISPOSAL`) → `APPROVED` / `REJECTED` (asset back to `ACTIVE`) → `COMPLETED` (asset → `DISPOSED`; optional proceeds receipt).
+
+**Payment voucher**: `DRAFT → APPROVED → POSTED`, or `→ VOID`. A voucher created from a fund request starts as `APPROVED`, because the approval already happened in the request.
+
+**Budget**: `DRAFT → APPROVED`. A revision creates a new revision number in `DRAFT`. Approving it marks the previous revision as `SUPERSEDED`.
+
+### 3.3 Report calculations
+
+**Taarifa ya Mwezi (monthly Conference report)**
+- Columns: one per posted batch week in the month (sorted by `week_ending_date`), plus **JUMLA**.
+- *Fedha za Amana* rows: every `CONFERENCE` fund account → `SUM(v_weekly_fund_totals.amount)`.
+- *Zilizopelekwa Benki*: sum of the CONFERENCE deposits linked to that week's batches. *Tofauti* = total − banked.
+- *Fedha za Kanisa Mahalia*: the same for every `LOCAL` fund account.
+- *Jumla ya Mapato* = Amana + Mahalia.
+- The footer has signature lines for Mhazini, Mzee wa Kanisa and Mchungaji, pre-filled with the current officers from leadership.
+
+**Income & Expenditure vs Budget (YTD)**
+- Report month *m*. Actual = Σ from January to *m*. Budget YTD = annual × *m* / 12 (BRL-13).
+- Income variance = actual − budget. Expense variance = budget − actual. This keeps the workbook's sign convention.
+- *Salio* = local income YTD − expenditure YTD (+ opening balance). *Salio Halisi Benki* = latest `bank_balance_snapshots` for the LOCAL accounts. Any reconciliation difference is highlighted.
+
+**Department statement**: budget (expense line), requests (by status), posted vouchers, earmarked income (fund accounts linked to the department), and fund balance.
+
+### 3.4 Scheduled jobs
+
+| Job | Schedule | Action |
+|---|---|---|
+| Asset expiry alerts | Daily 06:00 | Assets whose `expiry_date` is not null and within `expiry_alert_days`, or already past, trigger notifications to asset managers and the department leader |
+| Pending approval reminders | Daily 08:00 | Remind approvers about requests waiting more than 2 days |
+| Database backup | Daily 02:00 | Run the dump, encrypt it, rotate old copies (DB doc §8) |
+| Refresh token cleanup | Daily | Purge expired tokens |
+
+---
+
+## 4. Frontend Design (React + Tailwind CSS)
+
+### 4.1 Structure
+
+```
+frontend/
+├── src/
+│   ├── main.tsx, App.tsx, router.tsx
+│   ├── api/                 # typed client (generated from OpenAPI), query keys
+│   ├── auth/                # AuthProvider, ProtectedRoute, <Can permission="...">
+│   ├── components/ui/       # Button, Input, MoneyInput, DateInput, Select, Combobox, Table,
+│   │                        # Modal, Badge, StatusPill, Tabs, Toast, EmptyState, ConfirmDialog
+│   ├── components/layout/   # AppShell (sidebar + topbar), PageHeader, Breadcrumbs
+│   ├── features/
+│   │   ├── dashboard/  members/  transfers/  baptisms/  departments/  leadership/
+│   │   ├── assets/  receipts/  banking/  requests/  vouchers/  budgets/
+│   │   ├── reports/  settings/  users/  audit/  imports/
+│   ├── hooks/               # useDebounce, usePermission, useOfflineQueue
+│   ├── i18n/                # sw.json, en.json
+│   ├── lib/                 # money (decimal.js), date (date-fns), formatters
+│   └── styles/index.css     # Tailwind entry + theme tokens
+└── vite.config.ts
+```
+
+### 4.2 Navigation and screens
+
+| Sidebar section | Screens |
+|---|---|
+| **Dashboard** | KPI tiles (this week, month, YTD; Conference vs local), 12-month trend chart, pending approvals, expiring assets, membership counts |
+| **Waumini / Members** | Member list (search, filters, export) · Member profile (tabs: Details, Household, Giving, Leadership, Transfers, History) · Register member (with duplicate warning) · Households |
+| | Transfers list and wizard (In/Out) · Baptism events → add candidates |
+| **Idara / Departments** | Department list with current leader · Department detail (leaders, budget vs spend, assets, requests) |
+| **Uongozi / Leadership** | Terms · Term editor (positions grid → pick member) · Leadership history |
+| **Mali / Assets** | Asset register (filters; red/amber expiry badges) · Asset detail (history, attachments) · Disposal requests |
+| **Hazina / Finance** | **Weekly Collections** (batch list → receipt grid) · Deposits · Remittances · Bank balances |
+| | **Fund Requests** (My requests, Awaiting my action, All) · Payment Vouchers |
+| | Budgets · Month close |
+| **Ripoti / Reports** | Report catalog → parameters → preview → PDF/Excel |
+| **Mipangilio / Settings** | Church profile · Income categories and splits · Fund accounts · Bank accounts · Asset categories · Positions · Users and roles · Audit log · Import |
+
+Menu items and actions are shown or hidden by permission. The server enforces permissions on every request regardless.
+
+### 4.3 Key screen: Weekly receipt grid
+
+Built to be as fast as the Excel sheet:
+
+```
+┌ Wiki inayoishia: 06/12/2026  Batch #48  [DRAFT]           Cash counted: 1,245,500  Δ 0.00 ┐
+│ #  Giver (type-ahead)     Rec.No   │ Zaka   Pamoja  Makambi  S.Zing │ Majengo Kwaya … SS  │ Konf.   Kanisa  Jumla │
+│ 1  SHEMASI MKUU (anon)    1341121  │   –    12,800     –        –    │   –      –        │ 7,424  5,376  12,800  │
+│ 2  Yusuph Singano  [M]    1341122  │ 2,500     –       –        –    │ 2,500    –        │ 2,500  2,500   5,000  │
+│ …                                                                                                   │
+│ TOTALS                             │ …      …       …        …      │ …       …         │ …       …      …     │
+└ [Save draft]  [Submit for verification]                                                          ┘
+```
+
+- Columns are generated from `income_categories` (grid group CONFERENCE first, then LOCAL), in display order.
+- Calculated columns (58%, 42%, Conference, Local, Total) are read-only. They update live in the client using the same allocation logic, and the server's result always wins.
+- Keyboard: Tab/Enter moves to the next cell, Ctrl+Enter adds a row, `/` focuses the giver search. Pasting from Excel is supported.
+- The receipt number is checked for uniqueness as you type, and a suggestion is offered (last number + 1).
+- Autosave every 10 s to the server. If offline, rows are queued in IndexedDB, sent with an `Idempotency-Key`, and a banner shows the sync status.
+- On a large screen the grid uses a virtualized table (TanStack Table + virtual rows).
+
+### 4.4 UI/UX guidelines
+- Tailwind theme tokens: primary colour (church blue), semantic success/warning/danger, neutral greys. Dark mode is optional.
+- Money is right-aligned with tabular numbers and formatted `1,234,500.00`. Dates are `DD/MM/YYYY`.
+- Status pills use consistent colours: Draft (grey), Submitted (blue), Verified/Approved (indigo), Posted/Completed (green), Rejected/Void (red), Pending disposal / Expiring (amber).
+- Accessibility: WCAG 2.1 AA contrast, labels on every input, focus rings, and full keyboard support.
+- Responsive layout: the sidebar collapses on tablets; approvals and member lookup work on phones.
+- Language switch (Kiswahili / English) in the top bar, saved per user.
+
+### 4.5 State and data
+- **Server state**: TanStack Query, with cache invalidation after mutations.
+- **Forms**: React Hook Form + Zod schemas that mirror the API validation.
+- **Auth state**: access token in memory; refresh token in an httpOnly cookie; silent refresh before expiry.
+- **Money**: `decimal.js` for client-side calculations. JavaScript `number` is never used for money.
+
+---
+
+## 5. Reports and Documents Output
+
+| Output | Technique |
+|---|---|
+| PDF (reports, transfer letter, baptism certificate, fund request form, receipt) | Jinja2 HTML templates + **WeasyPrint** (A4, church letterhead from the profile logo) |
+| Excel | **openpyxl**. The Weekly Collection and Taarifa ya Mwezi exports keep the workbook's familiar layout, with values only and no fragile formulas |
+| On-screen | The same JSON data rendered as React tables and charts (Recharts) |
+
+---
+
+## 6. Internationalization
+- UI strings: `i18n/sw.json`, `i18n/en.json` (react-i18next). The default is **Kiswahili**.
+- Reference data has both `name_sw` and `name_en` columns; the UI picks the one for the user's language.
+- Official reports for the Conference are produced in Kiswahili, using the workbook's headings.
+
+---
+
+## 7. Error Handling and Logging
+- The API returns problem+json `{type, title, status, detail, code, errors[]}`. Error codes such as `BATCH_NOT_DRAFT`, `PERIOD_CLOSED`, `SELF_APPROVAL_FORBIDDEN` and `INSUFFICIENT_FUNDS` are translated in the UI.
+- Structured JSON logs (structlog) with `request_id`, user ID and latency. Personal data and amounts are never written to application logs; the audit log is the record of business changes.
+- The frontend has an error boundary with a friendly message and the request ID for support.
+
+---
+
+## 8. Deployment
+
+```mermaid
+flowchart TB
+    subgraph Host["VPS or on-premise server (Docker Compose)"]
+        N["nginx:stable<br/>:443"] --> F["frontend static build"]
+        N --> B["backend (gunicorn + uvicorn workers)"]
+        B --> M[("mariadb:11.8<br/>volume: db_data")]
+        J["scheduler (same image as backend)"] --> M
+        B --> V[("volume: uploads")]
+    end
+    Internet((Users)) --> N
+    J --> OFF[("Off-site encrypted backups")]
+```
+
+- Environments: **dev** (docker compose with hot reload), **staging** (restore of production backup for UAT), **production**.
+- CI (GitHub Actions): lint (ruff, eslint), type-check (mypy, tsc), tests (pytest, vitest), build images, dependency scanning. Deployment is a manual approval step.
+- Configuration comes from environment variables (`.env`, never committed). See the Security Document §8.
+- Database migrations (`alembic upgrade head`) run as a release step before the new backend starts.
+
+---
+
+## 9. Testing Strategy
+
+| Level | Tools | Focus |
+|---|---|---|
+| Unit | pytest | Allocation engine (rounding, remainder, effective dates), state machines, maker-checker, YTD budget maths |
+| API / integration | pytest + httpx + MariaDB test container | Permissions per endpoint, transactions, constraints, closed-period rejection |
+| Frontend unit | Vitest + Testing Library | Receipt grid calculations, forms, permission rendering |
+| End-to-end | Playwright | Enter batch → verify → post → deposit → monthly report; fund request full chain; transfer out; asset disposal |
+| Reconciliation | Import test | Import a real month from `HAZINA - ORIGINAL COPY.xlsx` and compare weekly totals (known differences come from the P1–P4 formula errors) |
+| UAT | Treasurer, Clerk, Pastor | Run one month in parallel with Excel before cut-over |
+
+---
+
+## 10. Delivery Phases
+
+| Phase | Scope |
+|---|---|
+| 1 | Auth, users/roles, church profile, departments, members, households, finance configuration, weekly receipting, deposits, Taarifa ya Mwezi |
+| 2 | Fund requests, payment vouchers, budgets, YTD statement, month close, remittances, dashboard |
+| 3 | Transfers, baptisms, leadership terms, assets and disposals, expiry alerts |
+| 4 | Excel historical import, giving statements, PDF letters and certificates, offline receipt entry, SMS/email notifications |
