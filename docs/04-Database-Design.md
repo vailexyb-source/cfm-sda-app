@@ -115,6 +115,7 @@ CREATE TABLE users (
   must_change_password  BOOLEAN NOT NULL DEFAULT TRUE,
   mfa_enabled           BOOLEAN NOT NULL DEFAULT FALSE,
   mfa_secret_enc        VARBINARY(255) NULL,                -- TOTP secret, AES-GCM encrypted
+  token_version         INT UNSIGNED NOT NULL DEFAULT 0,    -- bumped by admin "force logout" (JWT `ver` claim)
   failed_login_count    SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   locked_until          DATETIME(6) NULL,
   last_login_at         DATETIME(6) NULL,
@@ -967,7 +968,7 @@ GROUP BY b.id, b.week_ending_date;
 - For each department: Kiongozi (Leader, `is_head = 1`, max 1), Msaidizi (Assistant), Katibu (Secretary).
 
 ### 5.4 Roles
-ADMIN, PASTOR, HEAD_ELDER, ELDER, TREASURER, ASST_TREASURER, CLERK, DEPT_LEADER, HEAD_DEACON, AUDITOR, ASSET_CUSTODIAN. Permissions are listed in the Security Document §4.
+ADMIN, PASTOR, HEAD_ELDER, ELDER, TREASURER, ASST_TREASURER, CLERK, DEPT_LEADER, HEAD_DEACON, AUDITOR, ASSET_CUSTODIAN. Permissions are listed in the Security Document §4. The matrix is expanded into permission codes (for example `members.write`, `members.status`, `transfers.manage`, `finance.config_approve` for the pastor's confirmation of split changes, and `assets.update_custody` for custodians) in migration `0004_reference_data`, which is the authoritative list.
 
 ---
 

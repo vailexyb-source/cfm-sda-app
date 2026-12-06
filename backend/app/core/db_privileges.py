@@ -1,0 +1,35 @@
+"""Table-level privileges for the runtime account (cfm_app). Used only by Alembic migrations.
+
+The account has no database-wide privileges (deploy/mariadb/init/01-users.sh), so each
+table gets exactly what the app needs (Security §7.2 and §8; Database Design §6):
+
+- Business data is never deleted (Database Design §1 rule 4): SELECT, INSERT, UPDATE.
+- audit_logs: SELECT, INSERT only.
+- Only short-lived or derived rows can be deleted: refresh tokens, role links, and
+  receipt lines/allocations of DRAFT batches (the service enforces the DRAFT rule).
+"""
+
+from alembic import op
+from app.core.config import get_settings
+
+READ_ONLY = "SELECT"
+APPEND_ONLY = "SELECT, INSERT"
+NO_DELETE = "SELECT, INSERT, UPDATE"
+FULL_DML = "SELECT, INSERT, UPDATE, DELETE"
+
+
+def _app_account() -> str:
+    user = get_settings().db_user.replace("'", "''")
+    return f"'{user}'@'%'"
+
+
+def grant(privileges: str, *tables: str) -> None:
+    account = _app_account()
+    for table in tables:
+        op.execute(f"GRANT {privileges} ON `{table}` TO {account}")
+
+
+def revoke_all(*tables: str) -> None:
+    account = _app_account()
+    for table in tables:
+        op.execute(f"REVOKE ALL PRIVILEGES ON `{table}` FROM {account}")
