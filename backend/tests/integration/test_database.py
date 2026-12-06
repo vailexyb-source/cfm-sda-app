@@ -6,45 +6,17 @@ not only the service layer. Skipped when no database is reachable.
     alembic upgrade head && pytest tests/integration
 """
 
-from collections.abc import AsyncIterator
 from decimal import Decimal
 
 import pytest
 from sqlalchemy import text
-from sqlalchemy.exc import DBAPIError, OperationalError
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
-
-from app.core.config import get_settings
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 pytestmark = pytest.mark.integration
 
 ACCESS_DENIED = 1142  # "command denied to user ... for table"
 CHECK_FAILED = 4025  # "CONSTRAINT ... failed"
-
-
-@pytest.fixture(scope="session")
-async def engine() -> AsyncIterator[AsyncEngine]:
-    """Checked once per session, so a missing database skips quickly."""
-    db_engine = create_async_engine(get_settings().database_url)
-    try:
-        async with db_engine.connect():
-            pass
-    except OperationalError as exc:
-        await db_engine.dispose()
-        pytest.skip(f"no database: {exc.orig}")
-    yield db_engine
-    await db_engine.dispose()
-
-
-@pytest.fixture
-async def conn(engine: AsyncEngine) -> AsyncIterator[AsyncConnection]:
-    """One connection per test inside a transaction that is always rolled back."""
-    async with engine.connect() as connection:
-        transaction = await connection.begin()
-        try:
-            yield connection
-        finally:
-            await transaction.rollback()
 
 
 def _errno(exc: DBAPIError) -> int:

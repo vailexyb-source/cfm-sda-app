@@ -33,10 +33,14 @@ docker compose -f deploy/docker-compose.dev.yml --env-file .env up -d
 # 2. Migrations (uses the cfm_migrate account)
 cd backend && uv run alembic upgrade head
 
-# 3. API on http://localhost:8000  (OpenAPI docs at /api/docs)
+# 3. First administrator (once). Prints a temporary password; at first login the admin
+#    must change it and set up two-step verification. The admin creates all other users.
+uv run python -m app.cli create-admin --username admin --full-name "Your Name"
+
+# 4. API on http://localhost:8000  (OpenAPI docs at /api/docs)
 uv run uvicorn app.main:app --reload
 
-# 4. SPA on http://localhost:5173  (proxies /api to the API)
+# 5. SPA on http://localhost:5173  (proxies /api to the API)
 cd frontend && npm run dev
 ```
 

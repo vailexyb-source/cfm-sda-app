@@ -177,6 +177,16 @@ CREATE TABLE refresh_tokens (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE mfa_recovery_codes (         -- 10 one-time codes per user (Security §3)
+  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     BIGINT UNSIGNED NOT NULL,
+  code_hash   CHAR(64) NOT NULL,          -- SHA-256 of the normalized code
+  used_at     DATETIME(6) NULL,
+  created_at  DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  UNIQUE KEY uq_mfa_recovery_codes_user_code (user_id, code_hash),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE audit_logs (
   id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   occurred_at  DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),

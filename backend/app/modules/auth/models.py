@@ -26,3 +26,18 @@ class RefreshToken(CreatedAtMixin, Base):
     revoked_at: Mapped[datetime | None] = mapped_column(Timestamp)
     ip_address: Mapped[str | None] = mapped_column(String(45))
     user_agent: Mapped[str | None] = mapped_column(String(255))
+
+
+class MfaRecoveryCode(CreatedAtMixin, Base):
+    """One-time MFA recovery codes (Security §3): 10 per user, stored as SHA-256 only."""
+
+    __tablename__ = "mfa_recovery_codes"
+    __table_args__ = (
+        UniqueConstraint("user_id", "code_hash", name="uq_mfa_recovery_codes_user_code"),
+        TABLE_OPTS,
+    )
+
+    id: Mapped[BigPK]
+    user_id: Mapped[int] = mapped_column(BigUnsigned, ForeignKey("users.id", ondelete="CASCADE"))
+    code_hash: Mapped[str] = mapped_column(CHAR(64))
+    used_at: Mapped[datetime | None] = mapped_column(Timestamp)

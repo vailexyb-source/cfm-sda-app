@@ -1,12 +1,17 @@
 """FastAPI application factory."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request, Response
 
+from app.core.audit import new_request_id
 from app.core.config import get_settings
 from app.core.database import get_engine
+from app.core.errors import install_error_handlers
+from app.modules.audit_log.router import router as audit_router
+from app.modules.auth.router import router as auth_router
+from app.modules.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
 
@@ -30,6 +35,16 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url="/api/openapi.json" if docs_enabled else None,
     )
+    install_error_handlers(app)
+
+    @app.middleware("http")
+    async def request_id(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        request.state.request_id = new_request_id()
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request.state.request_id
+        return response
 
     api = APIRouter(prefix=API_PREFIX)
 
@@ -37,6 +52,9 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    api.include_router(auth_router)
+    api.include_router(users_router)
+    api.include_router(audit_router)
     app.include_router(api)
     return app
 

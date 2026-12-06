@@ -1,5 +1,7 @@
 """Application settings, read from environment variables and the repo-root .env file."""
 
+import base64
+import binascii
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -45,6 +47,26 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def secure_cookies(self) -> bool:
+        """Cookies need HTTPS; plain-HTTP localhost development cannot use the Secure flag."""
+        return self.app_env in ("staging", "production")
+
+    def jwt_key(self) -> str:
+        key = self.jwt_secret.get_secret_value()
+        if len(key) < 32:
+            raise RuntimeError("JWT_SECRET must be set to at least 32 characters")
+        return key
+
+    def aes_key(self) -> bytes:
+        try:
+            key = base64.b64decode(self.encryption_key.get_secret_value(), validate=True)
+        except binascii.Error as exc:
+            raise RuntimeError("ENCRYPTION_KEY must be base64") from exc
+        if len(key) != 32:
+            raise RuntimeError("ENCRYPTION_KEY must decode to 32 bytes (AES-256)")
+        return key
 
     def _db_url(self, user: str, password: SecretStr) -> URL:
         return URL.create(
