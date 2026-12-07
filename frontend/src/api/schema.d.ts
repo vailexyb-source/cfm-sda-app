@@ -123,6 +123,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/church-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Church Profile */
+        get: operations["get_church_profile_api_v1_church_profile_get"];
+        /** Update Church Profile */
+        put: operations["update_church_profile_api_v1_church_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/churches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Churches */
+        get: operations["list_churches_api_v1_churches_get"];
+        put?: never;
+        /** Create Church */
+        post: operations["create_church_api_v1_churches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/churches/{church_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Church */
+        patch: operations["update_church_api_v1_churches__church_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Departments */
+        get: operations["list_departments_api_v1_departments_get"];
+        put?: never;
+        /** Create Department */
+        post: operations["create_department_api_v1_departments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/departments/{department_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Department */
+        patch: operations["update_department_api_v1_departments__department_id__patch"];
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -140,6 +228,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/households": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Households */
+        get: operations["list_households_api_v1_households_get"];
+        put?: never;
+        /** Create Household */
+        post: operations["create_household_api_v1_households_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/households/{household_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Household */
+        get: operations["get_household_api_v1_households__household_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Household */
+        patch: operations["update_household_api_v1_households__household_id__patch"];
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -154,6 +278,137 @@ export interface paths {
         get: operations["me_api_v1_me_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Me
+         * @description The signed-in user's own language and phone. Everything else is set by an admin.
+         */
+        patch: operations["update_me_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Members */
+        get: operations["list_members_api_v1_members_get"];
+        put?: never;
+        /** Create Member */
+        post: operations["create_member_api_v1_members_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Duplicates
+         * @description BR-MEM-07: possible duplicates to warn about before saving.
+         */
+        get: operations["find_duplicates_api_v1_members_duplicates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Members
+         * @description BR-MEM-09: the filtered list as Excel. Contact columns only; exports are audited.
+         */
+        get: operations["export_members_api_v1_members_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Member Stats */
+        get: operations["member_stats_api_v1_members_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Member */
+        get: operations["get_member_api_v1_members__member_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Member */
+        patch: operations["update_member_api_v1_members__member_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/members/{member_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Member History */
+        get: operations["member_history_api_v1_members__member_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/{member_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Member Status */
+        post: operations["change_member_status_api_v1_members__member_id__status_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -360,11 +615,285 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ChurchCreate */
+        ChurchCreate: {
+            /** Address */
+            address?: string | null;
+            /** Conference Name */
+            conference_name?: string | null;
+            /** District Name */
+            district_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone?: string | null;
+        };
+        /**
+         * ChurchOut
+         * @description Another church: where a member transferred from or to.
+         */
+        ChurchOut: {
+            /** Address */
+            address: string | null;
+            /** Conference Name */
+            conference_name: string | null;
+            /** District Name */
+            district_name: string | null;
+            /** Email */
+            email: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string | null;
+        };
+        /** ChurchProfileOut */
+        ChurchProfileOut: {
+            /** Address */
+            address: string | null;
+            /** Conference Name */
+            conference_name: string | null;
+            /** Currency Code */
+            currency_code: string;
+            /** District Name */
+            district_name: string | null;
+            /** Email */
+            email: string | null;
+            /** Expiry Alert Days */
+            expiry_alert_days: number;
+            /** Fiscal Year Start Month */
+            fiscal_year_start_month: number;
+            /** Member No Prefix */
+            member_no_prefix: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string | null;
+            /** Union Name */
+            union_name: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ChurchProfileUpdate
+         * @description PUT: the whole profile (BR-ADM-02). The currency is fixed to TZS (BRL-14).
+         */
+        ChurchProfileUpdate: {
+            /** Address */
+            address?: string | null;
+            /** Conference Name */
+            conference_name?: string | null;
+            /** District Name */
+            district_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Expiry Alert Days */
+            expiry_alert_days: number;
+            /** Fiscal Year Start Month */
+            fiscal_year_start_month: number;
+            /**
+             * Member No Prefix
+             * @description e.g. MKG → MKG-00001
+             */
+            member_no_prefix: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone?: string | null;
+            /** Union Name */
+            union_name?: string | null;
+        };
+        /** ChurchUpdate */
+        ChurchUpdate: {
+            /** Address */
+            address?: string | null;
+            /** Conference Name */
+            conference_name?: string | null;
+            /** District Name */
+            district_name?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** DepartmentCreate */
+        DepartmentCreate: {
+            /** Code */
+            code: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /** DepartmentOut */
+        DepartmentOut: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string | null;
+            /** Display Order */
+            display_order: number;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /**
+         * DepartmentUpdate
+         * @description The code is fixed once created: reports and imports refer to it.
+         */
+        DepartmentUpdate: {
+            /** Description */
+            description?: string | null;
+            /** Display Order */
+            display_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Sw */
+            name_sw?: string | null;
+        };
+        /** DuplicateOut */
+        DuplicateOut: {
+            member: components["schemas"]["MemberListItem"];
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "NAME_AND_BIRTH_DATE" | "PHONE" | "NAME";
+        };
+        /** FieldChange */
+        FieldChange: {
+            /** After */
+            after: unknown;
+            /** Before */
+            before: unknown;
+            /** Field */
+            field: string;
+        };
+        /**
+         * Gender
+         * @enum {string}
+         */
+        Gender: "M" | "F";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HistoryEntry */
+        HistoryEntry: {
+            /** Action */
+            action: string;
+            /** Changes */
+            changes: components["schemas"]["FieldChange"][];
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** User Name */
+            user_name: string | null;
+        };
+        /** HouseholdCreate */
+        HouseholdCreate: {
+            /** Address */
+            address?: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** HouseholdDetail */
+        HouseholdDetail: {
+            /** Address */
+            address: string | null;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Member Count
+             * @default 0
+             */
+            member_count: number;
+            /** Members */
+            members: components["schemas"]["MemberListItem"][];
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string | null;
+        };
+        /** HouseholdOut */
+        HouseholdOut: {
+            /** Address */
+            address: string | null;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Member Count
+             * @default 0
+             */
+            member_count: number;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string | null;
+        };
+        /** HouseholdPage */
+        HouseholdPage: {
+            /** Items */
+            items: components["schemas"]["HouseholdOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * HouseholdRole
+         * @enum {string}
+         */
+        HouseholdRole: "HEAD" | "SPOUSE" | "CHILD" | "RELATIVE" | "OTHER";
+        /** HouseholdUpdate */
+        HouseholdUpdate: {
+            /** Address */
+            address?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /**
+         * JoinMethod
+         * @enum {string}
+         */
+        JoinMethod: "BAPTISM" | "PROFESSION_OF_FAITH" | "TRANSFER_IN" | "OTHER";
         /**
          * Language
          * @enum {string}
@@ -382,6 +911,11 @@ export interface components {
             /** Username */
             username: string;
         };
+        /**
+         * MaritalStatus
+         * @enum {string}
+         */
+        MaritalStatus: "SINGLE" | "MARRIED" | "WIDOWED" | "DIVORCED" | "SEPARATED";
         /** MeOut */
         MeOut: {
             /**
@@ -424,6 +958,222 @@ export interface components {
             /** Username */
             username: string;
         };
+        /**
+         * MeUpdate
+         * @description What users may change about themselves (System Design §4.4: language per user).
+         */
+        MeUpdate: {
+            /** Phone */
+            phone?: string | null;
+            preferred_language?: components["schemas"]["Language"] | null;
+        };
+        /** MemberCreate */
+        MemberCreate: {
+            /** Alt Phone */
+            alt_phone?: string | null;
+            /** Baptism Date */
+            baptism_date?: string | null;
+            /** Baptism Place */
+            baptism_place?: string | null;
+            /** Baptized By */
+            baptized_by?: string | null;
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Email */
+            email?: string | null;
+            /** First Name */
+            first_name: string;
+            gender: components["schemas"]["Gender"];
+            /** Household Id */
+            household_id?: number | null;
+            household_role?: components["schemas"]["HouseholdRole"] | null;
+            /** Join Date */
+            join_date?: string | null;
+            join_method?: components["schemas"]["JoinMethod"] | null;
+            /** Last Name */
+            last_name: string;
+            marital_status?: components["schemas"]["MaritalStatus"] | null;
+            /**
+             * Membership Status
+             * @default ACTIVE
+             * @enum {string}
+             */
+            membership_status: "ACTIVE" | "NON_MEMBER";
+            /** Middle Name */
+            middle_name?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Previous Church Id */
+            previous_church_id?: number | null;
+            /** Residence */
+            residence?: string | null;
+        };
+        /** MemberListItem */
+        MemberListItem: {
+            /** Age */
+            age: number | null;
+            /** First Name */
+            first_name: string;
+            /** Full Name */
+            full_name: string;
+            gender: components["schemas"]["Gender"];
+            household: components["schemas"]["Ref"] | null;
+            /** Id */
+            id: number;
+            /** Last Name */
+            last_name: string;
+            /** Member No */
+            member_no: string;
+            membership_status: components["schemas"]["MembershipStatus"];
+            /** Middle Name */
+            middle_name: string | null;
+            /** Phone */
+            phone: string | null;
+        };
+        /** MemberOut */
+        MemberOut: {
+            /** Age */
+            age: number | null;
+            /** Alt Phone */
+            alt_phone: string | null;
+            /** Baptism Date */
+            baptism_date: string | null;
+            /** Baptism Place */
+            baptism_place: string | null;
+            /** Baptized By */
+            baptized_by: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Date Of Birth */
+            date_of_birth: string | null;
+            /** Email */
+            email: string | null;
+            /** First Name */
+            first_name: string;
+            /** Full Name */
+            full_name: string;
+            gender: components["schemas"]["Gender"];
+            household: components["schemas"]["Ref"] | null;
+            household_role: components["schemas"]["HouseholdRole"] | null;
+            /** Id */
+            id: number;
+            /** Join Date */
+            join_date: string | null;
+            join_method: components["schemas"]["JoinMethod"] | null;
+            /** Last Name */
+            last_name: string;
+            marital_status: components["schemas"]["MaritalStatus"] | null;
+            /** Member No */
+            member_no: string;
+            membership_status: components["schemas"]["MembershipStatus"];
+            /** Middle Name */
+            middle_name: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Occupation */
+            occupation: string | null;
+            /** Phone */
+            phone: string | null;
+            previous_church: components["schemas"]["Ref"] | null;
+            /** Residence */
+            residence: string | null;
+            /** Status History */
+            status_history: components["schemas"]["StatusHistoryOut"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** MemberPage */
+        MemberPage: {
+            /** Items */
+            items: components["schemas"]["MemberListItem"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * MemberStats
+         * @description Totals by status over all records; the other breakdowns count ACTIVE members.
+         */
+        MemberStats: {
+            /** Active By Age Band */
+            active_by_age_band: {
+                [key: string]: number;
+            };
+            /** Active By Gender */
+            active_by_gender: {
+                [key: string]: number;
+            };
+            /** Active By Join Year */
+            active_by_join_year: {
+                [key: string]: number;
+            };
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** Total */
+            total: number;
+        };
+        /**
+         * MemberUpdate
+         * @description PATCH: only the fields sent change. Status changes use POST /members/{id}/status.
+         */
+        MemberUpdate: {
+            /** Alt Phone */
+            alt_phone?: string | null;
+            /** Baptism Date */
+            baptism_date?: string | null;
+            /** Baptism Place */
+            baptism_place?: string | null;
+            /** Baptized By */
+            baptized_by?: string | null;
+            /** Date Of Birth */
+            date_of_birth?: string | null;
+            /** Email */
+            email?: string | null;
+            /** First Name */
+            first_name?: string | null;
+            gender?: components["schemas"]["Gender"] | null;
+            /** Household Id */
+            household_id?: number | null;
+            household_role?: components["schemas"]["HouseholdRole"] | null;
+            /** Join Date */
+            join_date?: string | null;
+            join_method?: components["schemas"]["JoinMethod"] | null;
+            /** Last Name */
+            last_name?: string | null;
+            marital_status?: components["schemas"]["MaritalStatus"] | null;
+            /** Middle Name */
+            middle_name?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Occupation */
+            occupation?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Previous Church Id */
+            previous_church_id?: number | null;
+            /** Residence */
+            residence?: string | null;
+        };
+        /**
+         * MembershipStatus
+         * @enum {string}
+         */
+        MembershipStatus: "ACTIVE" | "INACTIVE" | "TRANSFERRED_OUT" | "DECEASED" | "REMOVED" | "NON_MEMBER";
         /** MfaSetupResponse */
         MfaSetupResponse: {
             /** Otpauth Uri */
@@ -469,6 +1219,13 @@ export interface components {
             /** Description */
             description: string | null;
         };
+        /** Ref */
+        Ref: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
         /** RoleGrantIn */
         RoleGrantIn: {
             /**
@@ -501,6 +1258,42 @@ export interface components {
         RolesUpdate: {
             /** Roles */
             roles: components["schemas"]["RoleGrantIn"][];
+        };
+        /** StatusChange */
+        StatusChange: {
+            /** Board Minute Ref */
+            board_minute_ref?: string | null;
+            /**
+             * Effective Date
+             * Format: date
+             */
+            effective_date: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["MembershipStatus"];
+        };
+        /** StatusHistoryOut */
+        StatusHistoryOut: {
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /** Changed By Name */
+            changed_by_name?: string | null;
+            /**
+             * Effective Date
+             * Format: date
+             */
+            effective_date: string;
+            /** From Status */
+            from_status: string | null;
+            /** Reason */
+            reason: string | null;
+            /** To Status */
+            to_status: string;
         };
         /** TemporaryPasswordOut */
         TemporaryPasswordOut: {
@@ -883,6 +1676,257 @@ export interface operations {
             };
         };
     };
+    get_church_profile_api_v1_church_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChurchProfileOut"];
+                };
+            };
+        };
+    };
+    update_church_profile_api_v1_church_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChurchProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChurchProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_churches_api_v1_churches_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChurchOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_church_api_v1_churches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChurchCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChurchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_church_api_v1_churches__church_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                church_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChurchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChurchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_departments_api_v1_departments_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_department_api_v1_departments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_department_api_v1_departments__department_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                department_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -905,6 +1949,139 @@ export interface operations {
             };
         };
     };
+    list_households_api_v1_households_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                include_inactive?: boolean;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_household_api_v1_households_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseholdCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_household_api_v1_households__household_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                household_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_household_api_v1_households__household_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                household_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseholdUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -921,6 +2098,333 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    update_me_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_members_api_v1_members_get: {
+        parameters: {
+            query?: {
+                order?: "name" | "member_no" | "newest";
+                page?: number;
+                page_size?: number;
+                q?: string | null;
+                status?: components["schemas"]["MembershipStatus"][] | null;
+                gender?: components["schemas"]["Gender"] | null;
+                household_id?: number | null;
+                age_band?: ("0-12" | "13-18" | "19-35" | "36-59" | "60+" | "UNKNOWN") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_member_api_v1_members_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_duplicates_api_v1_members_duplicates_get: {
+        parameters: {
+            query?: {
+                first_name?: string | null;
+                last_name?: string | null;
+                date_of_birth?: string | null;
+                phone?: string | null;
+                exclude_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DuplicateOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_members_api_v1_members_export_get: {
+        parameters: {
+            query?: {
+                lang?: "sw" | "en";
+                q?: string | null;
+                status?: components["schemas"]["MembershipStatus"][] | null;
+                gender?: components["schemas"]["Gender"] | null;
+                household_id?: number | null;
+                age_band?: ("0-12" | "13-18" | "19-35" | "36-59" | "60+" | "UNKNOWN") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excel workbook */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    member_stats_api_v1_members_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberStats"];
+                };
+            };
+        };
+    };
+    get_member_api_v1_members__member_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_member_api_v1_members__member_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    member_history_api_v1_members__member_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryEntry"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_member_status_api_v1_members__member_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

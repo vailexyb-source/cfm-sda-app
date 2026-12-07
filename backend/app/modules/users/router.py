@@ -4,13 +4,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
+from app.core import audit
 from app.core.errors import not_found
-from app.modules.auth.dependencies import ContextDep, SelfDep, SessionDep, require
+from app.modules.auth.dependencies import ContextDep, PrincipalDep, SelfDep, SessionDep, require
 from app.modules.users import repository, service
 from app.modules.users.models import User
 from app.modules.users.repository import Principal, RoleGrant
 from app.modules.users.schemas import (
     MeOut,
+    MeUpdate,
     PermissionOut,
     RoleGrantOut,
     RoleOut,
@@ -35,10 +37,7 @@ def _detail(user: User, grants: list[RoleGrant]) -> UserDetailOut:
     )
 
 
-@router.get("/me")
-async def me(self_: SelfDep) -> MeOut:
-    """Works with limited tokens too, so the UI can show the password / MFA screens."""
-    principal, _ = self_
+def _me(principal: Principal) -> MeOut:
     permissions: dict[str, list[int] | None] = {}
     for code in sorted(principal.permissions):
         scope = principal.department_scope(code)
@@ -48,6 +47,42 @@ async def me(self_: SelfDep) -> MeOut:
         permissions=permissions,
         requires_mfa=principal.requires_mfa,
     )
+
+
+@router.get("/me")
+async def me(self_: SelfDep) -> MeOut:
+    """Works with limited tokens too, so the UI can show the password / MFA screens."""
+    principal, _ = self_
+    return _me(principal)
+
+
+@router.patch("/me")
+async def update_me(
+    body: MeUpdate, session: SessionDep, ctx: ContextDep, principal: PrincipalDep
+) -> MeOut:
+    """The signed-in user's own language and phone. Everything else is set by an admin."""
+    user = principal.user
+    changes = body.model_dump(exclude_unset=True)
+    if changes.get("preferred_language") is None:
+        changes.pop("preferred_language", None)  # cannot be cleared
+    before = {k: str(getattr(user, k)) if getattr(user, k) else None for k in changes}
+    for field, value in changes.items():
+        setattr(user, field, value)
+    after = {k: str(getattr(user, k)) if getattr(user, k) else None for k in changes}
+    if after != before:
+        audit.record(
+            session,
+            ctx,
+            action="UPDATE",
+            entity_type="user",
+            entity_id=user.id,
+            user_id=user.id,
+            before=before,
+            after=after,
+        )
+    await session.commit()
+    await session.refresh(user)
+    return _me(principal)
 
 
 @router.get("/users")

@@ -126,6 +126,7 @@ backend/
 | POST | `/auth/mfa/setup` · `/auth/mfa/verify` | self |
 | POST | `/auth/password/change` | self |
 | GET | `/me` | self |
+| PATCH | `/me` (own language and phone) | self (full session) |
 | GET/POST/PATCH | `/users`, `/users/{id}` | `users.manage` |
 | POST | `/users/{id}/roles` · `/users/{id}/reset-password` · `/users/{id}/unlock` | `users.manage` |
 | GET | `/roles`, `/permissions` | `users.manage` |
@@ -141,7 +142,8 @@ backend/
 | GET/PATCH | `/members/{id}` | `members.read` / `members.write` |
 | POST | `/members/{id}/status` (status change + reason) | `members.status` |
 | GET | `/members/{id}/history` · `/members/{id}/giving` | `members.read` · `giving.read` |
-| GET | `/members/duplicates?first_name=&last_name=&dob=&phone=` | `members.write` |
+| GET | `/members/duplicates?first_name=&last_name=&date_of_birth=&phone=&exclude_id=` | `members.write` |
+| GET | `/members/export?format=xlsx` (same filters as the list; audited) · `/members/stats` | `members.read` (whole church) |
 | GET/POST | `/transfers` | `transfers.manage` |
 | POST | `/transfers/{id}/approve` · `/send-letter` · `/complete` · `/reject` · `/cancel` | `transfers.manage` |
 | GET | `/transfers/{id}/letter.pdf` | `transfers.manage` |

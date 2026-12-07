@@ -79,3 +79,17 @@ def require(permission: str) -> Callable[[Principal], Awaitable[Principal]]:
 
     dependency.__name__ = f"require_{permission.replace('.', '_')}"
     return dependency
+
+
+def require_unscoped(permission: str) -> Callable[[Principal], Awaitable[Principal]]:
+    """Like `require`, but a department-limited grant is not enough. Used where records
+    cannot yet be matched to a department (members, until department membership exists
+    in Phase 3), so a department leader never sees the whole register."""
+
+    async def dependency(principal: PrincipalDep) -> Principal:
+        if not principal.has(permission) or principal.department_scope(permission) is not None:
+            raise forbidden()
+        return principal
+
+    dependency.__name__ = f"require_unscoped_{permission.replace('.', '_')}"
+    return dependency

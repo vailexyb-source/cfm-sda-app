@@ -27,7 +27,7 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | 3b | Native deployment files: systemd units, Nginx site, MariaDB config, `deploy.sh`, `backup.sh`, `restore.sh`; remove Docker files and the CI image job | ✅ | "Add native deployment files" | G11–G13 fixed. Scripts not yet run on Ubuntu (G14) |
 | 4a | Frontend login, password change, MFA enrolment screens | ✅ | "Add sign-in, password change and two-step setup screens" | Generated API client (G9). Not yet tried in a browser against the live API (G17) |
 | 4b | Receipt allocation engine (58/42 split, rounding remainder, effective dates), tests first | ✅ | "Add the receipt allocation engine" | Matches all 46 Sadaka ya Pamoja rows of the workbook to the cent. P1–P5 are total-formula errors: they matter for the import (Phase 4), not for the engine |
-| 5 | Church profile, departments, members and households API + screens | ⬜ | | **Next** |
+| 5 | Church profile, departments, members and households API + screens | 🟡 | "Add church profile, departments, members and households API" | API done and tested; **screens next** |
 | 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ⬜ | | Split change needs treasurer + pastor |
 | 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ⬜ | | Maker-checker in DB already |
 | 8 | Bank deposits and collected-vs-banked | ⬜ | | |
@@ -48,8 +48,8 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 
 | Check | Result | Where it runs |
 |---|---|---|
-| Backend unit tests (schema conventions, reference data, security helpers, settings, CLI, allocation engine) | 234 pass | Anywhere |
-| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests on the stored rules) | 39 pass, also with the accounts at host `'localhost'` as on a server (G12 check) | Needs a migrated MariaDB; skip otherwise |
+| Backend unit tests (schema conventions, reference data, security helpers, settings, CLI, allocation engine, text/phone helpers) | 251 pass | Anywhere |
+| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests, 20 church/department/member/household API tests) | 58 pass, also with the accounts at host `'localhost'` as on a server (G12 check) | Needs a migrated MariaDB; skip otherwise |
 | `alembic check` (models vs migrations) | No drift | Needs MariaDB |
 | Allocation engine vs the workbook's own 58/42 cells | 46 of 46 rows equal (one-off check; the workbook is not in the tests, PDPA) | Dev PC with the workbook |
 | Migration round trip (upgrade → downgrade → upgrade) | Clean | Needs MariaDB |
@@ -120,6 +120,9 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | G16 | Kiswahili screen text was written by the developer, not checked by a native speaker | System Design §6 | Church reviewer (e.g. the Clerk) reads through the screens at UAT, or sooner |
 | G17 | The sign-in screens are tested with a mocked API only; not yet used in a browser against the live API, and no Playwright end-to-end tests exist | Tech Stack §3 | Manual walk-through on the dev PC (needs D8); Playwright with step 10 |
 | G18 | Language choice is kept per device (localStorage), not saved to the user's account as System Design §4.4 says: there is no "update my own profile" endpoint yet | System Design §4.4 | Add `PATCH /me` (language, phone) with step 5 |
+| G20 | Department leaders (`members.read` limited to a department) are refused all member endpoints: members cannot be matched to departments until department membership exists | Security §4.2 | Phase 3 (leadership/department membership), then serve "own department, basic fields" |
+| G21 | Member search has no department filter (BR-MEM-06) for the same reason | BRS BR-MEM-06 | Phase 3 |
+| G22 | Member photo upload (BR-MEM-08, "could") not built | BRS | With attachments (Phase 3 assets) |
 | G19 | The 30-minute idle sign-out is per browser tab; an active second tab does not keep the first one signed in | Security §3 | Accept (safer), or share activity between tabs with `BroadcastChannel` |
 
 ---
@@ -136,6 +139,11 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | Permission matrix expanded to 33 codes, incl. `finance.config_approve` and `assets.update_custody` | DB Design §5.4 |
 | Primary keys left unnamed (MariaDB ignores the names) | — |
 | **No Docker: native install on Ubuntu with systemd** (client decision) | New Deployment Guide; Tech Stack, System Design, Security, README |
+| Member history (BR-MEM-03) is read from the audit log (field-level before/after), plus `member_status_history` for status changes; no separate history table | System Design §2.4 |
+| Duplicate warning is advisory: the form calls `GET /members/duplicates` before saving and the clerk can still save (BR-MEM-07 is a "should") | System Design §2.4 |
+| Phone numbers are stored normalized (`+255…`) so duplicates and searches match however they were typed | — |
+| `PATCH /me` added: users set their own language and phone (fixes G18 on the API side) | System Design §2.4 |
+| `tzdata` added as a dependency so "today in Tanzania" works on Windows development machines too | Tech Stack |
 | Forms in step 4a use plain React state, not React Hook Form + Zod (System Design §4.5): three small forms did not justify the libraries | Adopt with the first data-entry forms (step 5) |
 | openapi-typescript runs from `frontend/tools/openapi/` with TypeScript 5 (it does not work with the app's TypeScript 7) | Tech Stack §1, README |
 | Backups encrypted with age to **public keys** held off the server, not a passphrase (age cannot read a passphrase unattended; a stolen backup is then unreadable) | Deployment Guide §3.4, §6; Security §8 |

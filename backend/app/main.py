@@ -5,12 +5,16 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request, Response
 
+from app import models as all_models  # noqa: F401  (registers every table: all FKs resolve)
 from app.core.audit import new_request_id
 from app.core.config import get_settings
 from app.core.database import get_engine
 from app.core.errors import install_error_handlers
 from app.modules.audit_log.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.church.router import router as church_router
+from app.modules.departments.router import router as departments_router
+from app.modules.members.router import router as members_router
 from app.modules.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
@@ -55,6 +59,9 @@ def create_app() -> FastAPI:
     api.include_router(auth_router)
     api.include_router(users_router)
     api.include_router(audit_router)
+    api.include_router(church_router)
+    api.include_router(departments_router)
+    api.include_router(members_router)
     app.include_router(api)
     return app
 

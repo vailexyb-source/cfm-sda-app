@@ -2,6 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.core.fields import Phone
 from app.modules.users.models import Language
 
 
@@ -44,6 +45,13 @@ class MeOut(UserDetailOut):
         description="Permission code -> department ids it is limited to (null = all)"
     )
     requires_mfa: bool
+
+
+class MeUpdate(BaseModel):
+    """What users may change about themselves (System Design §4.4: language per user)."""
+
+    preferred_language: Language | None = None
+    phone: Phone = None
 
 
 class UserCreate(BaseModel):
