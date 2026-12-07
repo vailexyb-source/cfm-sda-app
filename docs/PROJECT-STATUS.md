@@ -27,8 +27,8 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | 3b | Native deployment files: systemd units, Nginx site, MariaDB config, `deploy.sh`, `backup.sh`, `restore.sh`; remove Docker files and the CI image job | ✅ | "Add native deployment files" | G11–G13 fixed. Scripts not yet run on Ubuntu (G14) |
 | 4a | Frontend login, password change, MFA enrolment screens | ✅ | "Add sign-in, password change and two-step setup screens" | Generated API client (G9). Not yet tried in a browser against the live API (G17) |
 | 4b | Receipt allocation engine (58/42 split, rounding remainder, effective dates), tests first | ✅ | "Add the receipt allocation engine" | Matches all 46 Sadaka ya Pamoja rows of the workbook to the cent. P1–P5 are total-formula errors: they matter for the import (Phase 4), not for the engine |
-| 5 | Church profile, departments, members and households API + screens | 🟡 | "Add church profile, departments, members and households API" | API done and tested; **screens next** |
-| 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ⬜ | | Split change needs treasurer + pastor |
+| 5 | Church profile, departments, members and households API + screens | ✅ | "Add church profile, departments, members and households API", "Add member, household and settings screens" | Screens: member list (search, filters, Excel export), register/edit with duplicate warning, profile with status change and change history, households, church profile, departments; navigation by permission. Tested with a mocked API only (G17) |
+| 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ⬜ | | **Next.** Split change needs treasurer + pastor |
 | 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ⬜ | | Maker-checker in DB already |
 | 8 | Bank deposits and collected-vs-banked | ⬜ | | |
 | 9 | Taarifa ya Mwezi report (screen, PDF, Excel) | ⬜ | | Needs WeasyPrint (+ Pango) |
@@ -54,7 +54,7 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | Allocation engine vs the workbook's own 58/42 cells | 46 of 46 rows equal (one-off check; the workbook is not in the tests, PDPA) | Dev PC with the workbook |
 | Migration round trip (upgrade → downgrade → upgrade) | Clean | Needs MariaDB |
 | Frontend lint, types, build, `npm audit` | Pass | Anywhere |
-| Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard | 16 pass | Anywhere |
+| Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard; permission-gated navigation, member list search and filter, registration with validation and duplicate warning, server rule errors, profile and status change, language saved to the profile, church profile, departments, households | 32 pass | Anywhere |
 | `frontend/openapi.json` and `src/api/schema.d.ts` up to date | Checked in CI | CI |
 | Screens in a real browser against the running API | **Not done yet** (G17) | Needs MariaDB + API + `npm run dev` |
 | ruff, mypy (strict), bandit, pip-audit, npm audit | Clean | Anywhere |
@@ -118,11 +118,12 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | G14 | Deploy files and scripts have not been run on Ubuntu: `deploy.sh`, `backup.sh` (incl. `mariadb-dump --master-data=2` and the `SHOW CREATE ROUTINE` grant), `restore.sh`, the Nginx site (nginx 1.24), the systemd sandboxing | Deployment Guide | Trial install on a VM (D10) before any real server |
 | G15 | A failed backup only shows in journald; nobody is alerted | Security §7.3 | With G4 (notifications), or an `OnFailure=` mail unit |
 | G16 | Kiswahili screen text was written by the developer, not checked by a native speaker | System Design §6 | Church reviewer (e.g. the Clerk) reads through the screens at UAT, or sooner |
-| G17 | The sign-in screens are tested with a mocked API only; not yet used in a browser against the live API, and no Playwright end-to-end tests exist | Tech Stack §3 | Manual walk-through on the dev PC (needs D8); Playwright with step 10 |
-| G18 | Language choice is kept per device (localStorage), not saved to the user's account as System Design §4.4 says: there is no "update my own profile" endpoint yet | System Design §4.4 | Add `PATCH /me` (language, phone) with step 5 |
+| G17 | The sign-in, member, household and settings screens are tested with a mocked API only; not yet used in a browser against the live API, and no Playwright end-to-end tests exist | Tech Stack §3 | Manual walk-through on the dev PC (needs D8); Playwright with step 10 |
+| G18 | ~~Language choice kept per device only~~ ✅ fixed in step 5: the switch also saves it with `PATCH /me` (best effort; the device choice still wins on that device) | System Design §4.4 | — |
 | G20 | Department leaders (`members.read` limited to a department) are refused all member endpoints: members cannot be matched to departments until department membership exists | Security §4.2 | Phase 3 (leadership/department membership), then serve "own department, basic fields" |
 | G21 | Member search has no department filter (BR-MEM-06) for the same reason | BRS BR-MEM-06 | Phase 3 |
 | G22 | Member photo upload (BR-MEM-08, "could") not built | BRS | With attachments (Phase 3 assets) |
+| G23 | Member change history shows a changed household or previous church as its id number, not its name | BRS BR-MEM-03 | Resolve names in `GET /members/{id}/history` when it matters to users |
 | G19 | The 30-minute idle sign-out is per browser tab; an active second tab does not keep the first one signed in | Security §3 | Accept (safer), or share activity between tabs with `BroadcastChannel` |
 
 ---
@@ -144,7 +145,8 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | Phone numbers are stored normalized (`+255…`) so duplicates and searches match however they were typed | — |
 | `PATCH /me` added: users set their own language and phone (fixes G18 on the API side) | System Design §2.4 |
 | `tzdata` added as a dependency so "today in Tanzania" works on Windows development machines too | Tech Stack |
-| Forms in step 4a use plain React state, not React Hook Form + Zod (System Design §4.5): three small forms did not justify the libraries | Adopt with the first data-entry forms (step 5) |
+| Forms in step 4a use plain React state, not React Hook Form + Zod (System Design §4.5): three small forms did not justify the libraries. React Hook Form + Zod adopted in step 5 for the data-entry forms; the sign-in forms stay as they are | System Design §4.5 |
+| Screens after sign-in are loaded on first visit (route code splitting): the first download fell from 195 kB to 151 kB gzipped | — |
 | openapi-typescript runs from `frontend/tools/openapi/` with TypeScript 5 (it does not work with the app's TypeScript 7) | Tech Stack §1, README |
 | Backups encrypted with age to **public keys** held off the server, not a passphrase (age cannot read a passphrase unattended; a stolen backup is then unreadable) | Deployment Guide §3.4, §6; Security §8 |
 | `DB_APP_HOST` setting for the host of the `cfm_app` account; `.env.example` gains `CFM_REPO_URL`, `DB_BACKUP_*`, `BACKUP_AGE_RECIPIENTS_FILE`, loses `CFM_DOMAIN`, `CFM_VERSION`, `DB_ROOT_PASSWORD`, `BACKUP_PASSPHRASE` | Deployment Guide §3.4; Tech Stack §3.2 (now points to `.env.example` instead of copying it) |
@@ -164,3 +166,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-07 | Step 3b: native deploy files and scripts; Docker files and CI image job removed; G11–G13 fixed; G14, G15, D9, D10 added. |
 | 2026-12-07 | Step 4a: sign-in, password change and two-step setup screens; generated API client (G9 fixed); G16–G19 added. |
 | 2026-12-07 | Step 4b: allocation engine with rule-set and schedule checks; reconciled with the workbook's 58/42 cells. |
+| 2026-12-07 | Step 5 done: member, household and settings screens with React Hook Form + Zod; language saved to the profile (G18 fixed); G23 added. |

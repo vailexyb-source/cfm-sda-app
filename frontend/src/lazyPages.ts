@@ -1,0 +1,24 @@
+import { lazy } from 'react'
+
+// Screens past sign-in load on first visit: the sign-in page stays small on slow links.
+export const HouseholdPage = lazy(() =>
+  import('./features/households/HouseholdPage').then((m) => ({ default: m.HouseholdPage })),
+)
+export const HouseholdsPage = lazy(() =>
+  import('./features/households/HouseholdsPage').then((m) => ({ default: m.HouseholdsPage })),
+)
+export const MemberFormPage = lazy(() =>
+  import('./features/members/MemberFormPage').then((m) => ({ default: m.MemberFormPage })),
+)
+export const MemberProfilePage = lazy(() =>
+  import('./features/members/MemberProfilePage').then((m) => ({ default: m.MemberProfilePage })),
+)
+export const MembersListPage = lazy(() =>
+  import('./features/members/MembersListPage').then((m) => ({ default: m.MembersListPage })),
+)
+export const ChurchProfilePage = lazy(() =>
+  import('./features/settings/ChurchProfilePage').then((m) => ({ default: m.ChurchProfilePage })),
+)
+export const DepartmentsPage = lazy(() =>
+  import('./features/settings/DepartmentsPage').then((m) => ({ default: m.DepartmentsPage })),
+)

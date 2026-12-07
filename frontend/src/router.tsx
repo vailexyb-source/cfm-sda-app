@@ -1,11 +1,21 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 
 import { RedirectIfSignedIn, RequireFullSession, RequireStep } from './auth/guards'
+import { MemberScreen, RequirePermission } from './auth/permissions'
 import { AppShell } from './components/layout/AppShell'
 import { ChangePasswordPage } from './features/auth/ChangePasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { MfaSetupPage } from './features/auth/MfaSetupPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
+import {
+  ChurchProfilePage,
+  DepartmentsPage,
+  HouseholdPage,
+  HouseholdsPage,
+  MemberFormPage,
+  MemberProfilePage,
+  MembersListPage,
+} from './lazyPages'
 
 export const routes: RouteObject[] = [
   {
@@ -26,7 +36,73 @@ export const routes: RouteObject[] = [
       {
         path: '/',
         element: <AppShell />,
-        children: [{ index: true, element: <DashboardPage /> }],
+        children: [
+          { index: true, element: <DashboardPage /> },
+          {
+            path: 'members',
+            element: (
+              <MemberScreen>
+                <MembersListPage />
+              </MemberScreen>
+            ),
+          },
+          {
+            path: 'members/new',
+            element: (
+              <MemberScreen write>
+                <MemberFormPage />
+              </MemberScreen>
+            ),
+          },
+          {
+            path: 'members/:id',
+            element: (
+              <MemberScreen>
+                <MemberProfilePage />
+              </MemberScreen>
+            ),
+          },
+          {
+            path: 'members/:id/edit',
+            element: (
+              <MemberScreen write>
+                <MemberFormPage />
+              </MemberScreen>
+            ),
+          },
+          {
+            path: 'households',
+            element: (
+              <MemberScreen>
+                <HouseholdsPage />
+              </MemberScreen>
+            ),
+          },
+          {
+            path: 'households/:id',
+            element: (
+              <MemberScreen>
+                <HouseholdPage />
+              </MemberScreen>
+            ),
+          },
+          {
+            path: 'settings/church',
+            element: (
+              <RequirePermission code="settings.manage">
+                <ChurchProfilePage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'settings/departments',
+            element: (
+              <RequirePermission code="settings.manage">
+                <DepartmentsPage />
+              </RequirePermission>
+            ),
+          },
+        ],
       },
     ],
   },

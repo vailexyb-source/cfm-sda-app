@@ -1,0 +1,25 @@
+// Display formats (System Design §4.4): dates DD/MM/YYYY.
+
+/** "2026-12-05" or an ISO date-time → "05/12/2026". Empty for null. */
+export function formatDate(value: string | null | undefined): string {
+  if (!value) return ''
+  const [y, m, d] = value.slice(0, 10).split('-')
+  return `${d}/${m}/${y}`
+}
+
+/** ISO date-time → "05/12/2026 14:30" in the browser's time zone. */
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return ''
+  const date = new Date(value)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}`
+}
+
+/** Today as YYYY-MM-DD in the browser's time zone (the value of an <input type=date>). */
+export function todayIso(): string {
+  const now = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}

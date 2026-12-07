@@ -1,13 +1,40 @@
+import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 
-import { useAuth } from '../../auth/context'
+import { can, useAuth } from '../../auth/context'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { LanguageSwitch } from './LanguageSwitch'
 
 /** One-off messages passed in navigation state, e.g. after a password change. */
 type Notice = 'passwordChanged'
+
+interface NavItem {
+  to: string
+  label: string
+  /** Hidden from users without it; the server checks every request anyway. */
+  permission?: string
+  options?: { wholeChurch: boolean }
+}
+
+const NAV: NavItem[] = [
+  { to: '/', label: 'nav.dashboard' },
+  {
+    to: '/members',
+    label: 'nav.members',
+    permission: 'members.read',
+    options: { wholeChurch: true },
+  },
+  {
+    to: '/households',
+    label: 'nav.households',
+    permission: 'members.read',
+    options: { wholeChurch: true },
+  },
+  { to: '/settings/church', label: 'nav.churchProfile', permission: 'settings.manage' },
+  { to: '/settings/departments', label: 'nav.departments', permission: 'settings.manage' },
+]
 
 export function AppShell() {
   const { t } = useTranslation()
@@ -23,16 +50,21 @@ export function AppShell() {
           <p className="text-lg font-semibold">{t('app.name')}</p>
           <p className="text-brand-100 text-xs">{t('app.church')}</p>
         </div>
-        <nav className="px-2">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `block rounded-md px-3 py-2 text-sm ${isActive ? 'bg-brand-700' : 'hover:bg-brand-700/60'}`
-            }
-          >
-            {t('nav.dashboard')}
-          </NavLink>
+        <nav aria-label={t('nav.main')} className="space-y-1 px-2">
+          {NAV.filter(
+            (item) => me && (!item.permission || can(me, item.permission, item.options)),
+          ).map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `block rounded-md px-3 py-2 text-sm ${isActive ? 'bg-brand-700' : 'hover:bg-brand-700/60'}`
+              }
+            >
+              {t(item.label)}
+            </NavLink>
+          ))}
         </nav>
       </aside>
       <div className="flex flex-1 flex-col">
@@ -63,7 +95,9 @@ export function AppShell() {
               <Alert tone="success">{t('auth.passwordChanged')}</Alert>
             </div>
           )}
-          <Outlet />
+          <Suspense fallback={<p className="text-sm text-slate-600">{t('common.loading')}</p>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

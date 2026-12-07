@@ -9,10 +9,28 @@
     "cancel": "Cancel",
     "continue": "Continue",
     "retry": "Try again",
-    "language": "Language"
+    "language": "Language",
+    "search": "Search",
+    "all": "All",
+    "choose": "— Choose —",
+    "none": "None",
+    "notRecorded": "Not recorded",
+    "save": "Save",
+    "saved": "Saved.",
+    "edit": "Edit",
+    "inactive": "inactive",
+    "pagination": "Pages",
+    "showing": "{{from}}–{{to}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next"
   },
   "nav": {
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "main": "Main menu",
+    "members": "Members",
+    "households": "Households",
+    "churchProfile": "Church profile",
+    "departments": "Departments"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -84,6 +102,200 @@
     "TOKEN_INVALID": "Your session has ended. Please sign in again.",
     "NOT_AUTHENTICATED": "Please sign in.",
     "FORBIDDEN": "You do not have permission to do this.",
-    "VALIDATION_ERROR": "Some details are not valid. Check the form."
+    "VALIDATION_ERROR": "Some details are not valid. Check the form.",
+    "HTTP_404": "Not found.",
+    "MEMBER_NOT_FOUND": "This member was not found.",
+    "HOUSEHOLD_NOT_FOUND": "This household was not found.",
+    "CHURCH_NOT_FOUND": "The chosen church was not found.",
+    "DEPARTMENT_NOT_FOUND": "This department was not found.",
+    "DEPARTMENT_CODE_TAKEN": "Another department already has this code.",
+    "CHURCH_EXISTS": "A church with this name is already recorded.",
+    "CHURCH_PROFILE_MISSING": "The church profile has not been set up.",
+    "STATUS_UNCHANGED": "The member already has this status.",
+    "EFFECTIVE_DATE_IN_FUTURE": "The effective date cannot be in the future.",
+    "DATE_OF_BIRTH_IN_FUTURE": "The date of birth cannot be in the future.",
+    "JOIN_DATE_IN_FUTURE": "The date joined cannot be in the future.",
+    "BAPTISM_DATE_IN_FUTURE": "The baptism date cannot be in the future.",
+    "DATE_OF_BIRTH_TOO_EARLY": "Check the year of birth.",
+    "JOIN_DATE_BEFORE_BIRTH": "The date joined is before the date of birth.",
+    "BAPTISM_DATE_BEFORE_BIRTH": "The baptism date is before the date of birth.",
+    "HOUSEHOLD_ROLE_WITHOUT_HOUSEHOLD": "Choose the household before the role in it."
+  },
+  "validation": {
+    "required": "Required",
+    "tooLong": "Too long",
+    "phone": "Not a valid phone number",
+    "email": "Not a valid email address",
+    "future": "Cannot be in the future",
+    "householdFirst": "Choose the household before the role in it",
+    "beforeBirth": "Cannot be before the date of birth",
+    "tooEarly": "Check the year",
+    "invalid": "Not valid",
+    "prefix": "2 to 6 capital letters, e.g. MKG",
+    "number": "Enter a whole number",
+    "range": "Between 1 and 365",
+    "code": "Capital letters, digits and _; starts with a letter"
+  },
+  "members": {
+    "title": "Members",
+    "register": "Register member",
+    "export": "Export to Excel",
+    "search": "Search",
+    "searchHint": "Name, member no. or phone",
+    "ageBand": "Age",
+    "none": "No members match.",
+    "editTitle": "Edit {{name}}",
+    "statusOnProfile": "Change it with “Change status” on the profile.",
+    "duplicatesFound": "This may be someone already registered:",
+    "duplicateReason": {
+      "NAME_AND_BIRTH_DATE": "same name and date of birth",
+      "PHONE": "same phone number",
+      "NAME": "same name"
+    },
+    "duplicatesConfirm": "If this is a different person, save again.",
+    "saveAnyway": "Save anyway",
+    "lastUpdated": "Last updated {{date}}",
+    "changeStatus": "Change status",
+    "newStatus": "New status",
+    "effectiveDate": "Effective date",
+    "reason": "Reason",
+    "boardMinuteRef": "Board minute",
+    "boardMinuteHint": "Reference of the church board decision, if any",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "statusHistory": "Status history",
+    "from": "from",
+    "changeHistory": "Change history",
+    "noChanges": "No changes recorded."
+  },
+  "member": {
+    "sections": {
+      "personal": "Personal details",
+      "contact": "Contact",
+      "household": "Household",
+      "membership": "Membership and baptism"
+    },
+    "phoneHint": "e.g. 0712 345 678",
+    "fields": {
+      "member_no": "Member no.",
+      "full_name": "Name",
+      "first_name": "First name",
+      "middle_name": "Middle name",
+      "last_name": "Surname",
+      "gender": "Gender",
+      "age": "Age",
+      "date_of_birth": "Date of birth",
+      "marital_status": "Marital status",
+      "phone": "Phone",
+      "alt_phone": "Other phone",
+      "email": "Email",
+      "residence": "Residence",
+      "occupation": "Occupation",
+      "household_id": "Household",
+      "household_role": "Role in household",
+      "membership_status": "Status",
+      "join_method": "Joined by",
+      "join_date": "Date joined",
+      "baptism_date": "Baptism date",
+      "baptism_place": "Place of baptism",
+      "baptized_by": "Baptised by",
+      "previous_church_id": "Previous church",
+      "notes": "Notes"
+    }
+  },
+  "audit": {
+    "CREATE": "Registered",
+    "UPDATE": "Edited",
+    "STATUS_CHANGE": "Status changed"
+  },
+  "enums": {
+    "status": {
+      "ACTIVE": "Active",
+      "NON_MEMBER": "Non-member",
+      "INACTIVE": "Inactive",
+      "TRANSFERRED_OUT": "Transferred out",
+      "DECEASED": "Deceased",
+      "REMOVED": "Removed"
+    },
+    "gender": {
+      "M": "Male",
+      "F": "Female"
+    },
+    "marital": {
+      "SINGLE": "Single",
+      "MARRIED": "Married",
+      "WIDOWED": "Widowed",
+      "DIVORCED": "Divorced",
+      "SEPARATED": "Separated"
+    },
+    "householdRole": {
+      "HEAD": "Head",
+      "SPOUSE": "Spouse",
+      "CHILD": "Child",
+      "RELATIVE": "Relative",
+      "OTHER": "Other"
+    },
+    "joinMethod": {
+      "BAPTISM": "Baptism",
+      "PROFESSION_OF_FAITH": "Profession of faith",
+      "TRANSFER_IN": "Transfer in",
+      "OTHER": "Other"
+    },
+    "ageBand": {
+      "0-12": "0–12",
+      "13-18": "13–18",
+      "19-35": "19–35",
+      "36-59": "36–59",
+      "60+": "60 and over",
+      "UNKNOWN": "Not known"
+    }
+  },
+  "households": {
+    "title": "Households",
+    "new": "New household",
+    "edit": "Edit household",
+    "name": "Name",
+    "nameHint": "e.g. Family of Mzee Juma",
+    "address": "Address",
+    "phone": "Phone",
+    "active": "Active",
+    "search": "Search by name",
+    "showInactive": "Show inactive",
+    "memberCount": "Members",
+    "none": "No households match.",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "noMembers": "No members in this household yet."
+  },
+  "settings": {
+    "churchTitle": "Church profile",
+    "departmentsTitle": "Departments",
+    "lastUpdated": "Last updated {{date}}",
+    "church": {
+      "name": "Church name",
+      "district": "District",
+      "conference": "Conference",
+      "union": "Union",
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email",
+      "fiscalYearStart": "Financial year starts in",
+      "prefix": "Member number prefix",
+      "prefixHint": "New member numbers look like MKG-00001",
+      "expiryAlertDays": "Warn this many days before a lease or licence expires",
+      "currency": "Currency"
+    },
+    "dept": {
+      "new": "New department",
+      "edit": "Edit department",
+      "code": "Code",
+      "codeHint": "Fixed once saved; reports and imports use it",
+      "name": "Name",
+      "nameSw": "Name in Swahili",
+      "nameEn": "Name in English",
+      "description": "Description",
+      "order": "Order",
+      "active": "Active"
+    }
   }
 }

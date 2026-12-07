@@ -42,3 +42,18 @@ export function requiredStep(purpose: TokenPurpose): string | null {
 export function hasPermission(me: Me, code: string): boolean {
   return code in me.permissions
 }
+
+/**
+ * May the signed-in user use this permission? With `wholeChurch`, a grant limited to some
+ * departments does not count (members, until department membership exists: gap G20).
+ * Only for showing or hiding UI: the server checks every request.
+ */
+export function can(me: Me, code: string, { wholeChurch = false } = {}): boolean {
+  if (!hasPermission(me, code)) return false
+  return !wholeChurch || me.permissions[code] === null
+}
+
+export function useCan(code: string, options?: { wholeChurch?: boolean }): boolean {
+  const { state } = useAuth()
+  return state.status === 'signedIn' && can(state.me, code, options)
+}

@@ -9,10 +9,28 @@
     "cancel": "Ghairi",
     "continue": "Endelea",
     "retry": "Jaribu tena",
-    "language": "Lugha"
+    "language": "Lugha",
+    "search": "Tafuta",
+    "all": "Wote",
+    "choose": "— Chagua —",
+    "none": "Hakuna",
+    "notRecorded": "Haijarekodiwa",
+    "save": "Hifadhi",
+    "saved": "Imehifadhiwa.",
+    "edit": "Hariri",
+    "inactive": "haitumiki",
+    "pagination": "Kurasa",
+    "showing": "{{from}}–{{to}} kati ya {{total}}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata"
   },
   "nav": {
-    "dashboard": "Dashibodi"
+    "dashboard": "Dashibodi",
+    "main": "Menyu kuu",
+    "members": "Waumini",
+    "households": "Familia",
+    "churchProfile": "Taarifa za kanisa",
+    "departments": "Idara"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -84,6 +102,200 @@
     "TOKEN_INVALID": "Muda wa kuingia umeisha. Tafadhali ingia tena.",
     "NOT_AUTHENTICATED": "Tafadhali ingia.",
     "FORBIDDEN": "Huna ruhusa ya kufanya hivi.",
-    "VALIDATION_ERROR": "Baadhi ya taarifa si sahihi. Kagua fomu."
+    "VALIDATION_ERROR": "Baadhi ya taarifa si sahihi. Kagua fomu.",
+    "HTTP_404": "Haikupatikana.",
+    "MEMBER_NOT_FOUND": "Muumini huyu hakupatikana.",
+    "HOUSEHOLD_NOT_FOUND": "Familia hii haikupatikana.",
+    "CHURCH_NOT_FOUND": "Kanisa lililochaguliwa halikupatikana.",
+    "DEPARTMENT_NOT_FOUND": "Idara hii haikupatikana.",
+    "DEPARTMENT_CODE_TAKEN": "Idara nyingine tayari ina msimbo huu.",
+    "CHURCH_EXISTS": "Kanisa lenye jina hili tayari limerekodiwa.",
+    "CHURCH_PROFILE_MISSING": "Taarifa za kanisa bado hazijawekwa.",
+    "STATUS_UNCHANGED": "Muumini tayari ana hali hii.",
+    "EFFECTIVE_DATE_IN_FUTURE": "Tarehe ya kuanza haiwezi kuwa ya baadaye.",
+    "DATE_OF_BIRTH_IN_FUTURE": "Tarehe ya kuzaliwa haiwezi kuwa ya baadaye.",
+    "JOIN_DATE_IN_FUTURE": "Tarehe ya kujiunga haiwezi kuwa ya baadaye.",
+    "BAPTISM_DATE_IN_FUTURE": "Tarehe ya ubatizo haiwezi kuwa ya baadaye.",
+    "DATE_OF_BIRTH_TOO_EARLY": "Hakiki mwaka wa kuzaliwa.",
+    "JOIN_DATE_BEFORE_BIRTH": "Tarehe ya kujiunga iko kabla ya tarehe ya kuzaliwa.",
+    "BAPTISM_DATE_BEFORE_BIRTH": "Tarehe ya ubatizo iko kabla ya tarehe ya kuzaliwa.",
+    "HOUSEHOLD_ROLE_WITHOUT_HOUSEHOLD": "Chagua familia kabla ya nafasi ndani yake."
+  },
+  "validation": {
+    "required": "Inahitajika",
+    "tooLong": "Ni ndefu mno",
+    "phone": "Namba ya simu si sahihi",
+    "email": "Barua pepe si sahihi",
+    "future": "Haiwezi kuwa tarehe ya baadaye",
+    "householdFirst": "Chagua familia kabla ya nafasi ndani yake",
+    "beforeBirth": "Haiwezi kuwa kabla ya tarehe ya kuzaliwa",
+    "tooEarly": "Hakiki mwaka",
+    "invalid": "Si sahihi",
+    "prefix": "Herufi kubwa 2 hadi 6, mfano MKG",
+    "number": "Weka namba kamili",
+    "range": "Kati ya 1 na 365",
+    "code": "Herufi kubwa, tarakimu na _; ianze na herufi"
+  },
+  "members": {
+    "title": "Waumini",
+    "register": "Sajili muumini",
+    "export": "Pakua Excel",
+    "search": "Tafuta",
+    "searchHint": "Jina, namba ya muumini au simu",
+    "ageBand": "Umri",
+    "none": "Hakuna muumini anayelingana.",
+    "editTitle": "Hariri {{name}}",
+    "statusOnProfile": "Ibadilishe kwa “Badilisha hali” kwenye wasifu.",
+    "duplicatesFound": "Huyu anaweza kuwa amesajiliwa tayari:",
+    "duplicateReason": {
+      "NAME_AND_BIRTH_DATE": "jina na tarehe ya kuzaliwa sawa",
+      "PHONE": "namba ya simu sawa",
+      "NAME": "jina sawa"
+    },
+    "duplicatesConfirm": "Kama ni mtu tofauti, hifadhi tena.",
+    "saveAnyway": "Hifadhi hata hivyo",
+    "lastUpdated": "Ilisasishwa {{date}}",
+    "changeStatus": "Badilisha hali",
+    "newStatus": "Hali mpya",
+    "effectiveDate": "Tarehe ya kuanza",
+    "reason": "Sababu",
+    "boardMinuteRef": "Kumbukumbu ya bodi",
+    "boardMinuteHint": "Rejea ya uamuzi wa bodi ya kanisa, kama ipo",
+    "years_one": "mwaka {{count}}",
+    "years_other": "miaka {{count}}",
+    "statusHistory": "Historia ya hali",
+    "from": "kutoka",
+    "changeHistory": "Historia ya mabadiliko",
+    "noChanges": "Hakuna mabadiliko yaliyorekodiwa."
+  },
+  "member": {
+    "sections": {
+      "personal": "Taarifa binafsi",
+      "contact": "Mawasiliano",
+      "household": "Familia",
+      "membership": "Uanachama na ubatizo"
+    },
+    "phoneHint": "mfano 0712 345 678",
+    "fields": {
+      "member_no": "Namba ya muumini",
+      "full_name": "Jina",
+      "first_name": "Jina la kwanza",
+      "middle_name": "Jina la kati",
+      "last_name": "Jina la ukoo",
+      "gender": "Jinsia",
+      "age": "Umri",
+      "date_of_birth": "Tarehe ya kuzaliwa",
+      "marital_status": "Hali ya ndoa",
+      "phone": "Simu",
+      "alt_phone": "Simu nyingine",
+      "email": "Barua pepe",
+      "residence": "Makazi",
+      "occupation": "Kazi",
+      "household_id": "Familia",
+      "household_role": "Nafasi katika familia",
+      "membership_status": "Hali",
+      "join_method": "Alijiunga kwa",
+      "join_date": "Tarehe ya kujiunga",
+      "baptism_date": "Tarehe ya ubatizo",
+      "baptism_place": "Mahali pa ubatizo",
+      "baptized_by": "Alibatizwa na",
+      "previous_church_id": "Kanisa la awali",
+      "notes": "Maelezo"
+    }
+  },
+  "audit": {
+    "CREATE": "Alisajiliwa",
+    "UPDATE": "Alihaririwa",
+    "STATUS_CHANGE": "Hali ilibadilishwa"
+  },
+  "enums": {
+    "status": {
+      "ACTIVE": "Hai",
+      "NON_MEMBER": "Si mshiriki",
+      "INACTIVE": "Hahudhurii",
+      "TRANSFERRED_OUT": "Amehamia kanisa lingine",
+      "DECEASED": "Amefariki",
+      "REMOVED": "Ameondolewa"
+    },
+    "gender": {
+      "M": "Me",
+      "F": "Ke"
+    },
+    "marital": {
+      "SINGLE": "Hajaoa/Hajaolewa",
+      "MARRIED": "Ameoa/Ameolewa",
+      "WIDOWED": "Mjane/Mgane",
+      "DIVORCED": "Ametalikiana",
+      "SEPARATED": "Wametengana"
+    },
+    "householdRole": {
+      "HEAD": "Mkuu wa familia",
+      "SPOUSE": "Mwenzi",
+      "CHILD": "Mtoto",
+      "RELATIVE": "Ndugu",
+      "OTHER": "Mwingine"
+    },
+    "joinMethod": {
+      "BAPTISM": "Ubatizo",
+      "PROFESSION_OF_FAITH": "Ukiri wa imani",
+      "TRANSFER_IN": "Uhamisho",
+      "OTHER": "Njia nyingine"
+    },
+    "ageBand": {
+      "0-12": "0–12",
+      "13-18": "13–18",
+      "19-35": "19–35",
+      "36-59": "36–59",
+      "60+": "60 na zaidi",
+      "UNKNOWN": "Haujulikani"
+    }
+  },
+  "households": {
+    "title": "Familia",
+    "new": "Familia mpya",
+    "edit": "Hariri familia",
+    "name": "Jina",
+    "nameHint": "mfano Familia ya Mzee Juma",
+    "address": "Anwani",
+    "phone": "Simu",
+    "active": "Inatumika",
+    "search": "Tafuta kwa jina",
+    "showInactive": "Onyesha zisizotumika",
+    "memberCount": "Waumini",
+    "none": "Hakuna familia inayolingana.",
+    "members_one": "Muumini {{count}}",
+    "members_other": "Waumini {{count}}",
+    "noMembers": "Bado hakuna waumini katika familia hii."
+  },
+  "settings": {
+    "churchTitle": "Taarifa za kanisa",
+    "departmentsTitle": "Idara",
+    "lastUpdated": "Ilisasishwa {{date}}",
+    "church": {
+      "name": "Jina la kanisa",
+      "district": "Mtaa",
+      "conference": "Konferensi",
+      "union": "Unioni",
+      "address": "Anwani",
+      "phone": "Simu",
+      "email": "Barua pepe",
+      "fiscalYearStart": "Mwaka wa fedha unaanza",
+      "prefix": "Kianzio cha namba ya muumini",
+      "prefixHint": "Namba mpya zitakuwa kama MKG-00001",
+      "expiryAlertDays": "Onya siku hizi kabla mkataba au leseni kuisha",
+      "currency": "Sarafu"
+    },
+    "dept": {
+      "new": "Idara mpya",
+      "edit": "Hariri idara",
+      "code": "Msimbo",
+      "codeHint": "Haubadiliki baada ya kuhifadhi; ripoti na uingizaji huutumia",
+      "name": "Jina",
+      "nameSw": "Jina kwa Kiswahili",
+      "nameEn": "Jina kwa Kiingereza",
+      "description": "Maelezo",
+      "order": "Mpangilio",
+      "active": "Inatumika"
+    }
   }
 }
