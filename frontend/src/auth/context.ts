@@ -1,0 +1,44 @@
+import { createContext, useContext } from 'react'
+
+import type { Schemas } from '../api/client'
+import type { TokenPurpose } from './session'
+
+export type Me = Schemas['MeOut']
+export type TokenResponse = Schemas['TokenResponse']
+
+/** Why the user is on the sign-in screen, when it was not their choice. */
+export type SignedOutReason = 'idle' | 'expired'
+
+export type AuthState =
+  | { status: 'loading' }
+  | { status: 'signedOut'; reason?: SignedOutReason }
+  | { status: 'signedIn'; purpose: TokenPurpose; me: Me }
+
+export interface Auth {
+  state: AuthState
+  /** Stores tokens from login, password change or MFA enrolment and reloads the user. */
+  signIn: (tokens: TokenResponse) => Promise<void>
+  signOut: (reason?: SignedOutReason) => Promise<void>
+  /** Reloads /me, e.g. after the user's own details changed. */
+  reload: () => Promise<void>
+}
+
+export const AuthContext = createContext<Auth | null>(null)
+
+export function useAuth(): Auth {
+  const auth = useContext(AuthContext)
+  if (!auth) throw new Error('useAuth must be used inside <AuthProvider>')
+  return auth
+}
+
+/** The screen a limited token is restricted to, or null for a full session. */
+export function requiredStep(purpose: TokenPurpose): string | null {
+  if (purpose === 'password_change') return '/password'
+  if (purpose === 'mfa_setup') return '/mfa-setup'
+  return null
+}
+
+/** Permission check for showing or hiding UI. The server enforces permissions anyway. */
+export function hasPermission(me: Me, code: string): boolean {
+  return code in me.permissions
+}

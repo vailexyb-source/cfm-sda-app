@@ -56,6 +56,18 @@ cd frontend
 npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 ```
 
+### After changing the API
+
+The frontend's typed client is generated from the API schema; CI fails if either file is stale.
+
+```bash
+cd backend  && uv run python -m app.cli openapi > ../frontend/openapi.json
+cd ../frontend && npm run api:types     # writes src/api/schema.d.ts
+```
+
+`api:types` uses its own small package in `frontend/tools/openapi/` because the generator needs
+TypeScript 5 and the app uses TypeScript 7.
+
 `tests/integration` runs against the migrated database as the `cfm_app` account and proves the
 database itself enforces the rules (append-only audit log, no deletes of business records,
 maker-checker, receipt totals). Those tests skip when no database is reachable.

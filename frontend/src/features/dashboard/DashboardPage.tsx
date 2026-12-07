@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { apiGet } from '../../api/client'
+import { api, unwrap } from '../../api/client'
 
 export function DashboardPage() {
   const { t } = useTranslation()
   const health = useQuery({
     queryKey: ['health'],
-    queryFn: () => apiGet<{ status: string }>('/health'),
+    queryFn: () => unwrap(api.GET('/api/v1/health')),
     retry: false,
   })
 

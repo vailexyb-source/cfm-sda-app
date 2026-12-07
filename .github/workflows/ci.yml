@@ -65,6 +65,13 @@ jobs:
           uv run alembic check
       - name: Test (unit + integration)
         run: uv run pytest -q -rs
+      - name: frontend/openapi.json matches the API
+        run: |
+          uv run python -m app.cli openapi > ../frontend/openapi.json
+          if ! git diff --exit-code -- ../frontend/openapi.json; then
+            echo "Out of date. Run: cd backend && uv run python -m app.cli openapi > ../frontend/openapi.json"
+            exit 1
+          fi
       - name: Dependency audit
         run: uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/req.txt && uv run pip-audit -r /tmp/req.txt --strict
 
@@ -84,6 +91,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      - name: src/api/schema.d.ts matches openapi.json
+        run: npm run api:check
       - run: npm test
       - run: npm run build
       - name: Dependency audit

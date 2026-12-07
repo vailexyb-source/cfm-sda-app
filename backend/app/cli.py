@@ -1,6 +1,7 @@
 """Operator commands.
 
     uv run python -m app.cli create-admin --username admin --full-name "Jina Kamili"
+    uv run python -m app.cli openapi > ../frontend/openapi.json
 
 Creates the first administrator, who has no financial rights (Security §4.2) and must
 change the printed temporary password and enrol MFA at first login. Refuses to run if an
@@ -9,6 +10,7 @@ active ADMIN already exists: further users are created in the app.
 
 import argparse
 import asyncio
+import json
 import sys
 
 from sqlalchemy import select
@@ -70,6 +72,20 @@ async def create_admin(username: str, full_name: str, email: str | None) -> int:
     return 0
 
 
+def export_openapi() -> int:
+    """Prints the API schema the frontend's typed client is generated from (Tech Stack §1).
+
+    Built from the code, not a running server, so it works without a database and in
+    production mode, where the /api/openapi.json route is switched off.
+    """
+    from app.main import create_app
+
+    text = json.dumps(create_app().openapi(), indent=2, sort_keys=True, ensure_ascii=False)
+    # Bytes, so Windows writes the same UTF-8 and LF line ends as Linux (CI compares them).
+    sys.stdout.buffer.write(text.encode("utf-8") + b"\n")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -77,10 +93,13 @@ def main(argv: list[str] | None = None) -> int:
     admin.add_argument("--username", required=True)
     admin.add_argument("--full-name", required=True)
     admin.add_argument("--email")
+    commands.add_parser("openapi", help="print the OpenAPI schema (for the frontend client)")
     args = parser.parse_args(argv)
 
     if args.command == "create-admin":
         return asyncio.run(create_admin(args.username, args.full_name, args.email))
+    if args.command == "openapi":
+        return export_openapi()
     return 2
 
 

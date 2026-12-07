@@ -13,7 +13,7 @@
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| Frontend framework | **React 19** + **TypeScript 5** | SPA user interface |
+| Frontend framework | **React 19** + **TypeScript 7** | SPA user interface |
 | Build tool | **Vite** | Fast dev server and production build |
 | Styling | **Tailwind CSS v4** | Utility-first styling, theme tokens, responsive layout |
 | UI primitives | **Headless UI** or **Radix UI** + custom Tailwind components | Accessible dialogs, menus, comboboxes, tabs |
@@ -26,7 +26,7 @@
 | Charts | **Recharts** | Dashboard trends, Conference vs local charts |
 | i18n | **react-i18next** | Kiswahili (default) and English |
 | Offline drafts | **IndexedDB** via **Dexie.js** | Offline receipt entry queue |
-| API client | **openapi-typescript** + **openapi-fetch** | Typed client generated from the FastAPI OpenAPI schema |
+| API client | **openapi-typescript** + **openapi-fetch** | Typed client generated from the FastAPI OpenAPI schema (`python -m app.cli openapi` → `frontend/openapi.json` → `npm run api:types`). The generator runs from `frontend/tools/openapi/` with its own TypeScript 5, which it needs; the app uses TypeScript 7 |
 | **Backend framework** | **FastAPI** on **Python 3.12+** | REST API, validation, OpenAPI docs |
 | ASGI server | **Uvicorn** workers (`uvicorn-worker`) under **Gunicorn** | Production serving |
 | Validation / settings | **Pydantic v2** · **pydantic-settings** | Request/response schemas; `.env` configuration |

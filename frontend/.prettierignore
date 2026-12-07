@@ -1,3 +1,7 @@
 dist
 node_modules
 package-lock.json
+# Generated
+openapi.json
+src/api/schema.d.ts
+tools/openapi/package-lock.json
