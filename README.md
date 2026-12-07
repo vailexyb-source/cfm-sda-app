@@ -1,7 +1,7 @@
 # CFM — Church Financial, Asset & Membership Management System
 
 For the Seventh-day Adventist Church, Mikongeni. React + Tailwind frontend, FastAPI backend, MariaDB.
-Design documents are in [docs/](docs/README.md).
+Design documents are in [docs/](docs/README.md). Progress, open decisions and known gaps: [docs/PROJECT-STATUS.md](docs/PROJECT-STATUS.md).
 
 ```
 backend/    FastAPI app (uv, SQLAlchemy 2 async, Alembic)

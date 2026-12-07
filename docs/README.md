@@ -9,6 +9,7 @@ Church Financial, Asset & Membership Management System for the Seventh-day Adven
 | 3 | [Security](03-Security.md) | Threat model, authentication, RBAC permission matrix, separation of duties, privacy (PDPA 2022), OWASP controls, audit, backups, incident response |
 | 4 | [Database Design](04-Database-Design.md) | ERDs, full MariaDB DDL, reporting views, seed data from the workbook, integrity rules, backup, Excel migration plan |
 | 5 | [Technology Stack](05-Technology-Stack.md) | React + Tailwind, FastAPI, MariaDB and supporting libraries, with reasons; dev and production environments |
+| — | [Project Status and Tracking](PROJECT-STATUS.md) | Progress by step, test status, open decisions, known gaps, design changes made during build |
 
 ## Source material
 - `HAZINA - ORIGINAL.xlsx`, `HAZINA - ORIGINAL COPY.xlsx`: the current manual treasury workbook (weekly receipts, monthly Conference report, expenditure, YTD vs budget, annual budget).
