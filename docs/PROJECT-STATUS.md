@@ -26,8 +26,8 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | 3 | Login, sessions, MFA, roles and permissions, user admin, audit log API | ✅ | `6ef71d5` | Backend only; gaps in §4 |
 | 3b | Native deployment files: systemd units, Nginx site, MariaDB config, `deploy.sh`, `backup.sh`, `restore.sh`; remove Docker files and the CI image job | ✅ | "Add native deployment files" | G11–G13 fixed. Scripts not yet run on Ubuntu (G14) |
 | 4a | Frontend login, password change, MFA enrolment screens | ✅ | "Add sign-in, password change and two-step setup screens" | Generated API client (G9). Not yet tried in a browser against the live API (G17) |
-| 4b | Receipt allocation engine (58/42 split, rounding remainder, effective dates), tests first | ⬜ | | **Next.** Check against workbook figures (P1–P5) |
-| 5 | Church profile, departments, members and households API + screens | ⬜ | | |
+| 4b | Receipt allocation engine (58/42 split, rounding remainder, effective dates), tests first | ✅ | "Add the receipt allocation engine" | Matches all 46 Sadaka ya Pamoja rows of the workbook to the cent. P1–P5 are total-formula errors: they matter for the import (Phase 4), not for the engine |
+| 5 | Church profile, departments, members and households API + screens | ⬜ | | **Next** |
 | 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ⬜ | | Split change needs treasurer + pastor |
 | 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ⬜ | | Maker-checker in DB already |
 | 8 | Bank deposits and collected-vs-banked | ⬜ | | |
@@ -48,9 +48,10 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 
 | Check | Result | Where it runs |
 |---|---|---|
-| Backend unit tests (schema conventions, reference data, security helpers, settings, CLI) | 198 pass | Anywhere |
-| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests) | 35 pass, also with the accounts at host `'localhost'` as on a server (G12 check) | Needs a migrated MariaDB; skip otherwise |
+| Backend unit tests (schema conventions, reference data, security helpers, settings, CLI, allocation engine) | 234 pass | Anywhere |
+| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests on the stored rules) | 39 pass, also with the accounts at host `'localhost'` as on a server (G12 check) | Needs a migrated MariaDB; skip otherwise |
 | `alembic check` (models vs migrations) | No drift | Needs MariaDB |
+| Allocation engine vs the workbook's own 58/42 cells | 46 of 46 rows equal (one-off check; the workbook is not in the tests, PDPA) | Dev PC with the workbook |
 | Migration round trip (upgrade → downgrade → upgrade) | Clean | Needs MariaDB |
 | Frontend lint, types, build, `npm audit` | Pass | Anywhere |
 | Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard | 16 pass | Anywhere |
@@ -154,3 +155,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-07 | Deployment changed to a native install (no Docker). Deployment Guide added; docs updated; G11–G13 recorded. |
 | 2026-12-07 | Step 3b: native deploy files and scripts; Docker files and CI image job removed; G11–G13 fixed; G14, G15, D9, D10 added. |
 | 2026-12-07 | Step 4a: sign-in, password change and two-step setup screens; generated API client (G9 fixed); G16–G19 added. |
+| 2026-12-07 | Step 4b: allocation engine with rule-set and schedule checks; reconciled with the workbook's 58/42 cells. |

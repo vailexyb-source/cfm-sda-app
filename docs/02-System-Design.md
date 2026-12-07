@@ -263,7 +263,12 @@ def allocate(line: ReceiptLine, on_date: date) -> list[Allocation]:
 
 - Runs on every receipt create or update (DRAFT) inside the same transaction. It also refreshes the cached `total_amount`, `conference_total` and `local_total`.
 - Example: Sadaka ya Pamoja 3,500.00 → Conference 58% = 2,030.00, Local 42% = 1,470.00. This matches the workbook row for CALEB KOLONERY.
-- `on_date` is the batch's `week_ending_date`.
+- `on_date` is the batch's `week_ending_date`. A rule is in effect from `effective_from` to `effective_to` **inclusive**. Because the split is stored with each line (AD-4), a rule change never alters receipts already saved.
+- Implemented in `app/modules/receipts/allocation.py` as pure functions (no database), with `receipts/repository.py` loading the rules in effect for a date. The engine refuses, with a stable error code for the UI:
+  - amounts of 0 or less, or with fractions of a cent (`AMOUNT_NOT_POSITIVE`, `AMOUNT_PRECISION`; BRL-14);
+  - rule sets that do not add up to exactly 100.00 (`RULES_NOT_100`), do not have exactly one remainder rule (`REMAINDER_RULE_COUNT`), name a fund twice (`DUPLICATE_FUND`), or are empty on that date (`NO_RULES`).
+- `schedule_problems()` checks a category's whole rule history (overlaps and gaps between periods). Step 6 uses it before a split change is saved.
+- Checked against the workbook: it reproduces all 46 Sadaka ya Pamoja rows of `HAZINA - ORIGINAL COPY.xlsx` to the cent. The workbook multiplies by 0.58 and 0.42 without rounding; with whole-shilling amounts both shares are exact to the cent, so the rounding rule only matters for amounts with cents.
 
 ### 3.2 State machines
 

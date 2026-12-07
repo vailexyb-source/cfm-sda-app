@@ -96,3 +96,26 @@ def test_split_changes_need_two_people(seed: ModuleType) -> None:
     holders = {code: set(roles) for code, _, roles in seed.PERMISSIONS}
     assert holders["finance.config"] == {"TREASURER"}
     assert holders["finance.config_approve"] == {"PASTOR"}
+
+
+def test_seeded_rules_pass_the_allocation_engine(seed: ModuleType) -> None:
+    """The engine's own checks (sum, one remainder rule, distinct funds) on the seed."""
+    from app.modules.finance_config.models import FundType
+    from app.modules.receipts.allocation import Rule, allocate, schedule_problems
+
+    fund_type = {code: FundType(kind) for code, _, _, kind, _ in seed.FUND_ACCOUNTS}
+    by_category: dict[str, list[Rule]] = defaultdict(list)
+    for i, (category, fund, pct, remainder) in enumerate(seed.ALLOCATION_RULES, start=1):
+        by_category[category].append(
+            Rule(i, i, fund_type[fund], Decimal(pct), remainder, seed.RULES_FROM)
+        )
+    assert set(by_category) == {code for code, *_ in seed.INCOME_CATEGORIES}
+    for category, rules in by_category.items():
+        assert schedule_problems(rules) == [], category
+        shares = allocate(Decimal("3500"), rules)
+        assert sum(a.amount for a in shares) == Decimal("3500.00"), category
+    sadaka = allocate(Decimal("3500"), by_category["SADAKA_PAMOJA"])
+    assert [(a.fund_type, a.amount) for a in sadaka] == [
+        (FundType.CONFERENCE, Decimal("2030.00")),
+        (FundType.LOCAL, Decimal("1470.00")),
+    ]
