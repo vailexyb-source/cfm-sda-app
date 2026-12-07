@@ -16,7 +16,7 @@ flowchart LR
     subgraph Client["Browser (laptop / tablet / phone)"]
         SPA["React SPA<br/>Tailwind CSS<br/>TanStack Query<br/>IndexedDB draft cache"]
     end
-    subgraph Server["Application server (Docker host)"]
+    subgraph Server["Application server (Ubuntu, systemd services)"]
         NGINX["Nginx<br/>TLS, static files,<br/>rate limit, security headers"]
         API["FastAPI (Uvicorn/Gunicorn)<br/>Routers → Services → Repositories"]
         WORKER["Scheduler / worker<br/>(APScheduler)<br/>expiry alerts, backups, reports"]
@@ -444,21 +444,23 @@ Built to be as fast as the Excel sheet:
 
 ```mermaid
 flowchart TB
-    subgraph Host["VPS or on-premise server (Docker Compose)"]
-        N["nginx:stable<br/>:443"] --> F["frontend static build"]
-        N --> B["backend (gunicorn + uvicorn workers)"]
-        B --> M[("mariadb:11.8<br/>volume: db_data")]
-        J["scheduler (same image as backend)"] --> M
-        B --> V[("volume: uploads")]
+    subgraph Host["VPS or on-premise server: Ubuntu 24.04, native install"]
+        N["Nginx<br/>:443"] --> F["frontend static build<br/>/opt/cfm/current/frontend/dist"]
+        N --> B["cfm-api.service<br/>Gunicorn + Uvicorn workers, 127.0.0.1:8000"]
+        B --> M[("MariaDB 11.8<br/>127.0.0.1:3306")]
+        J["cfm-scheduler.service<br/>(same release as the API)"] --> M
+        B --> V[("/var/lib/cfm/uploads")]
     end
     Internet((Users)) --> N
     J --> OFF[("Off-site encrypted backups")]
 ```
 
-- Environments: **dev** (docker compose with hot reload), **staging** (restore of production backup for UAT), **production**.
-- CI (GitHub Actions): lint (ruff, oxlint, prettier), type-check (mypy, tsc), tests (pytest, vitest), build images, dependency scanning. Deployment is a manual approval step.
+- **Native installation, no Docker** (client decision, 2026-12-07): software from apt, the API and scheduler run as systemd services under an unprivileged `cfm` user. Full steps in the [Deployment Guide](06-Deployment.md).
+- Environments: **dev** (MariaDB installed locally, API and SPA with hot reload), **staging** (a second installation restored from a production backup, for UAT), **production**.
+- CI (GitHub Actions): lint (ruff, oxlint, prettier), type-check (mypy, tsc), tests (pytest, vitest), build check, dependency scanning. A release is a git tag on a commit that passed CI; it is installed on the server by `deploy/scripts/deploy.sh` (Deployment Guide §4), a manual step.
 - Configuration comes from environment variables (`.env`, never committed). See the Security Document §8.
-- Database migrations (`alembic upgrade head`) run as a release step before the new backend starts.
+- Configuration on the server lives in `/etc/cfm/cfm.env`.
+- Database migrations (`alembic upgrade head`) run as a release step, after a backup and before the new release is switched live.
 
 ---
 
@@ -467,7 +469,7 @@ flowchart TB
 | Level | Tools | Focus |
 |---|---|---|
 | Unit | pytest | Allocation engine (rounding, remainder, effective dates), state machines, maker-checker, YTD budget maths |
-| API / integration | pytest + httpx + MariaDB test container | Permissions per endpoint, transactions, constraints, closed-period rejection |
+| API / integration | pytest + httpx against a local MariaDB (CI: MariaDB service) | Permissions per endpoint, transactions, constraints, closed-period rejection |
 | Frontend unit | Vitest + Testing Library | Receipt grid calculations, forms, permission rendering |
 | End-to-end | Playwright | Enter batch → verify → post → deposit → monthly report; fund request full chain; transfer out; asset disposal |
 | Reconciliation | Import test | Import a real month from `HAZINA - ORIGINAL COPY.xlsx` and compare weekly totals (known differences come from the P1–P4 formula errors) |

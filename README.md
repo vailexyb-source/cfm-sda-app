@@ -6,15 +6,15 @@ Design documents are in [docs/](docs/README.md). Progress, open decisions and kn
 ```
 backend/    FastAPI app (uv, SQLAlchemy 2 async, Alembic)
 frontend/   React 19 + TypeScript + Tailwind CSS v4 (Vite)
-deploy/     Docker Compose (dev + production), Nginx, MariaDB config
-docs/       Requirements, design, security, database, stack
+deploy/     Native server installation: Nginx, MariaDB config, systemd units, scripts
+docs/       Requirements, design, security, database, stack, deployment
 ```
 
 ## Prerequisites
 
 - [uv](https://docs.astral.sh/uv/) (installs Python 3.12 itself)
 - Node.js 22 LTS or newer
-- Docker Desktop (for MariaDB)
+- MariaDB 11.8 LTS installed locally (Windows MSI installer, Homebrew or apt). No Docker.
 
 ## First-time setup
 
@@ -27,8 +27,8 @@ cd ../frontend && npm install
 ## Run in development
 
 ```bash
-# 1. Database (MariaDB 11.8 on 127.0.0.1:3306; creates cfm_app and cfm_migrate on first start)
-docker compose -f deploy/docker-compose.dev.yml --env-file .env up -d
+# 1. Database (once): as the MariaDB root user, run the SQL in docs/06-Deployment.md §3.3
+#    with the passwords from your .env (creates the cfm database, cfm_app and cfm_migrate).
 
 # 2. Migrations (uses the cfm_migrate account)
 cd backend && uv run alembic upgrade head
@@ -61,5 +61,5 @@ maker-checker, receipt totals). Those tests skip when no database is reachable.
 
 ## Production
 
-See the header of [deploy/docker-compose.yml](deploy/docker-compose.yml): build, run the `migrate`
-release step, then `up -d`. TLS certificates are expected at `/etc/letsencrypt/live/$CFM_DOMAIN/`.
+Native installation on Ubuntu Server 24.04 LTS with systemd services (no Docker). First install,
+releases, rollback and backups: [docs/06-Deployment.md](docs/06-Deployment.md).

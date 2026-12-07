@@ -44,8 +44,8 @@
 | **Database** | **MariaDB 11.8 LTS** (min 11.4 LTS), InnoDB, utf8mb4 | Relational data store |
 | Reverse proxy | **Nginx** (stable) | TLS, static SPA, `/api` proxy, headers, rate limits |
 | TLS | **Let's Encrypt** (certbot) | Free automated certificates |
-| Containers | **Docker** + **Docker Compose** | Same environment for dev, staging and prod |
-| CI/CD | **GitHub Actions** | Lint, test, audit, build images |
+| Installation | **Native** packages (apt) + **systemd** services, no containers | Simple for local administrators to run and inspect; see [06-Deployment.md](06-Deployment.md) |
+| CI/CD | **GitHub Actions** | Lint, test, audit, build check; releases are git tags deployed by script |
 | Package managers | **uv** (Python) · **npm** (Node 22 LTS+) | Reproducible dependency locks |
 
 ---
@@ -75,9 +75,9 @@
 |---|---|---|
 | SQLAlchemy 2.0 + Alembic | SQLModel, Tortoise ORM | Most mature, with first-class MariaDB support and migrations |
 | asyncmy | aiomysql, sync PyMySQL | Fast async driver; aiomysql is a drop-in fallback |
-| WeasyPrint | ReportLab, headless Chrome | HTML/CSS templates are easy to maintain; precise A4 printing; lighter than Chrome. Needs Pango, which is installed in the Docker image |
-| APScheduler (in a scheduler container) | Celery + Redis | Jobs are few and light; avoids running an extra broker |
-| Docker Compose | Kubernetes | One server, small team; simple to operate |
+| WeasyPrint | ReportLab, headless Chrome | HTML/CSS templates are easy to maintain; precise A4 printing; lighter than Chrome. Needs the Pango libraries, installed from apt on the server |
+| APScheduler (in its own systemd service) | Celery + Redis | Jobs are few and light; avoids running an extra broker |
+| Native install with systemd | Docker Compose, Kubernetes | Client's decision (2026-12-07). One server; local administrators manage it with standard Ubuntu tools (`apt`, `systemctl`, `journalctl`) |
 | JWT + rotating refresh cookie | Server sessions in DB/Redis | Stateless API, with revocation still possible through token families and versions |
 
 ---
@@ -86,14 +86,14 @@
 
 | Tool | Version / note |
 |---|---|
-| OS | Windows 11 (with Docker Desktop + WSL2), macOS or Linux |
+| OS | Windows 11, macOS or Linux |
 | Python | 3.12+ managed by **uv** |
 | Node.js | 22 LTS or newer |
-| Docker Desktop | Latest; runs MariaDB for local development |
+| MariaDB | 11.8 LTS installed natively (Windows MSI installer, Homebrew or apt) |
 | Editor | VS Code with extensions: Python, Pylance, Ruff, oxc (oxlint), Tailwind CSS IntelliSense, Prettier |
 | DB client | DBeaver or HeidiSQL (Windows) |
 | Code quality | **Ruff** (lint and format), **mypy** (types), **Bandit** (security) · **oxlint** + **Prettier** + **tsc** |
-| Testing | **pytest**, **pytest-asyncio**, **httpx**, **testcontainers** (MariaDB) · **Vitest**, **Testing Library**, **Playwright** |
+| Testing | **pytest**, **pytest-asyncio**, **httpx** against a local MariaDB (CI: MariaDB service) · **Vitest**, **Testing Library**, **Playwright** |
 | Security scanning | **pip-audit**, **npm audit**, GitHub Dependabot |
 
 ### 3.1 Repository layout
@@ -102,11 +102,11 @@
 cfm-app/
 ├── backend/            # FastAPI app (see Design doc §2.1)
 ├── frontend/           # React + Tailwind app (see Design doc §4.1)
-├── deploy/
-│   ├── docker-compose.yml
-│   ├── docker-compose.dev.yml
+├── deploy/             # native installation (see 06-Deployment.md)
 │   ├── nginx/cfm.conf
-│   └── scripts/        # backup.sh, restore.sh
+│   ├── mariadb/cfm.cnf
+│   ├── systemd/        # cfm-api.service, cfm-scheduler.service, cfm-backup.service/.timer
+│   └── scripts/        # deploy.sh, backup.sh, restore.sh
 ├── docs/               # this documentation + source workbooks
 ├── .env.example        # placeholders only
 └── .gitignore          # includes .env, uploads/, backups/
@@ -114,7 +114,7 @@ cfm-app/
 
 ### 3.2 Environment variables (`.env.example`)
 
-The repository's `.env.example` is the source of truth; this copy is for reference.
+The repository's `.env.example` is the source of truth; this copy is for reference. On the server the file is `/etc/cfm/cfm.env` (Deployment Guide §3.4).
 
 ```dotenv
 # --- Application ---
@@ -122,13 +122,11 @@ APP_ENV=development            # development | staging | production
 APP_BASE_URL=http://localhost:5173
 TZ=Africa/Dar_es_Salaam
 CFM_DOMAIN=cfm.example.org     # production: Nginx server_name and TLS
-CFM_VERSION=latest
 
 # --- Database ---
-DB_HOST=db
+DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_NAME=cfm
-DB_ROOT_PASSWORD=change-me     # MariaDB container first start only
 DB_USER=cfm_app
 DB_PASSWORD=change-me
 DB_MIGRATE_USER=cfm_migrate
@@ -141,7 +139,7 @@ REFRESH_TOKEN_HOURS=8
 ENCRYPTION_KEY=base64-32-byte-key
 
 # --- Files ---
-UPLOAD_DIR=/data/uploads
+UPLOAD_DIR=/var/lib/cfm/uploads
 MAX_UPLOAD_MB=5
 
 # --- Notifications (optional) ---
@@ -153,7 +151,7 @@ SMS_PROVIDER=
 SMS_API_KEY=
 
 # --- Backups ---
-BACKUP_DIR=/data/backups
+BACKUP_DIR=/var/backups/cfm
 BACKUP_PASSPHRASE=change-me
 ```
 
@@ -165,7 +163,9 @@ BACKUP_PASSPHRASE=change-me
 |---|---|
 | Server | 2 vCPU, 4 GB RAM, 40 GB SSD (VPS or on-premise mini-PC with UPS) |
 | OS | Ubuntu Server 24.04 LTS (or newer LTS) |
-| Containers | `nginx`, `frontend` (static build served by nginx), `backend` (2–4 workers), `scheduler`, `mariadb` |
+| Installed software | Nginx, MariaDB 11.8 LTS (MariaDB apt repository), Python 3.12 + uv, Node.js 22 (to build the frontend), certbot, Pango libraries, age |
+| Services | `cfm-api` (Gunicorn, 2–4 workers, 127.0.0.1:8000), `cfm-scheduler`, `cfm-backup.timer`, `mariadb` (127.0.0.1 only), `nginx` |
+| Installation | Native, managed by systemd. Step by step in [06-Deployment.md](06-Deployment.md) |
 | Domain & TLS | e.g. `cfm.<church-domain>` with a Let's Encrypt certificate |
 | Backups | Local encrypted dumps plus an off-site copy (cloud storage or external drive) |
 | Monitoring | Uptime check (e.g. Uptime Kuma), disk-space alert, backup-success alert |

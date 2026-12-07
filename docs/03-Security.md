@@ -137,10 +137,10 @@ The ADMIN role deliberately has **no financial transaction rights**. Technical a
 | A02 Cryptographic Failures | TLS everywhere, Argon2id, AES-GCM for secrets, no home-made crypto, secrets only in env/secret store |
 | A03 Injection | SQLAlchemy ORM / bound parameters only, no string-built SQL; Pydantic validation (types, lengths, enums, `Decimal` ≥ 0); Jinja2 autoescape in PDF templates; Excel exports escape leading `= + - @` (CSV/formula injection) |
 | A04 Insecure Design | Threat model (§2), maker-checker, state machines, immutability of posted records, period close |
-| A05 Security Misconfiguration | Production: `debug=False`, OpenAPI docs disabled for the public, minimal Docker images, non-root containers, DB not exposed publicly, default credentials removed |
+| A05 Security Misconfiguration | Production: `debug=False`, OpenAPI docs disabled for the public, services run as an unprivileged `cfm` user with systemd sandboxing, DB and API bound to 127.0.0.1, default credentials removed |
 | A06 Vulnerable Components | Dependabot / `pip-audit` / `npm audit` in CI; pinned lock files (`uv.lock`, `package-lock.json`); monthly patch window |
 | A07 Identification & Auth Failures | §3 controls: MFA, lockout, rotation, short-lived tokens |
-| A08 Software & Data Integrity | CI builds from protected branches; images built and tagged by CI; migrations reviewed; signed commits recommended. The import feature validates file type and structure and never runs macros (openpyxl, read-only, no formula evaluation) |
+| A08 Software & Data Integrity | CI runs on protected branches; only tagged releases that passed CI are installed; dependencies installed from lock files (`uv sync --frozen`, `npm ci`); migrations reviewed; signed commits recommended. The import feature validates file type and structure and never runs macros (openpyxl, read-only, no formula evaluation) |
 | A09 Logging & Monitoring Failures | Audit log (§7), security event alerts (§7.3), centralized logs |
 | A10 SSRF | The backend makes no requests to user-supplied URLs. Outbound access is only to the configured SMTP/SMS gateway |
 
@@ -180,11 +180,11 @@ Every create, update, status change, void, approval or rejection, post, period c
 | Area | Control |
 |---|---|
 | Hosting | A Linux VPS or on-premise server. Firewall (ufw): open only 443 (and 80 to redirect to 443). SSH on key-only auth, no root login, fail2ban |
-| Containers | Docker Compose; backend and Nginx run as non-root; read-only root file system where possible; resource limits |
-| Database | MariaDB bound to the internal Docker network only (not published). Separate accounts: `cfm_app` (DML only, no `DROP`/`ALTER`, no `DELETE` on finance and audit tables), `cfm_migrate` (DDL, used only during deployment), `cfm_backup` (read + lock). `mariadb-secure-installation` hardening; `local_infile=0` |
-| Secrets | `.env` file with permissions 600, **never committed** (`.gitignore`). `.env.example` contains placeholders only. Secrets: `DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `SMTP_*`, `BACKUP_PASSPHRASE`. Rotate JWT and encryption keys yearly or after any compromise (keys are versioned) |
+| Services | Native install, no containers (Deployment Guide). API and scheduler run under systemd as the no-login `cfm` user with `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`; they can write only to `/var/lib/cfm`. Release folders are owned by root and read-only to the app |
+| Database | MariaDB bound to 127.0.0.1 only (never reachable from the network); the API also listens on 127.0.0.1 behind Nginx. Separate accounts: `cfm_app` (DML only, no `DROP`/`ALTER`, no `DELETE` on finance and audit tables), `cfm_migrate` (DDL, used only during deployment), `cfm_backup` (read + lock). `mariadb-secure-installation` hardening; `local_infile=0` |
+| Secrets | On the server `/etc/cfm/cfm.env` (owner `root:cfm`, mode 640); in development `.env`; **never committed** (`.gitignore`). `.env.example` contains placeholders only. Secrets: `DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `SMTP_*`, `BACKUP_PASSPHRASE`. Rotate JWT and encryption keys yearly or after any compromise (keys are versioned) |
 | TLS certificates | Let's Encrypt (certbot) with auto-renewal |
-| Patching | OS security updates automatic; container base images rebuilt monthly |
+| Patching | OS security updates automatic (`unattended-upgrades`); MariaDB, Nginx and app dependencies (`uv.lock`, `package-lock.json`) updated in a monthly patch window |
 | Time | NTP sync so that audit timestamps are reliable |
 
 ---
