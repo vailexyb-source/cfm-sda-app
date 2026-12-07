@@ -29,6 +29,7 @@ cd ../frontend && npm install
 ```bash
 # 1. Database (once): as the MariaDB root user, run the SQL in docs/06-Deployment.md §3.3
 #    with the passwords from your .env (creates the cfm database, cfm_app and cfm_migrate).
+#    The accounts' host must match DB_APP_HOST in .env (default localhost).
 
 # 2. Migrations (uses the cfm_migrate account)
 cd backend && uv run alembic upgrade head

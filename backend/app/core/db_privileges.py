@@ -1,6 +1,6 @@
 """Table-level privileges for the runtime account (cfm_app). Used only by Alembic migrations.
 
-The account has no database-wide privileges (deploy/mariadb/init/01-users.sh), so each
+The account has no database-wide privileges (Deployment Guide §3.3), so each
 table gets exactly what the app needs (Security §7.2 and §8; Database Design §6):
 
 - Business data is never deleted (Database Design §1 rule 4): SELECT, INSERT, UPDATE.
@@ -19,8 +19,9 @@ FULL_DML = "SELECT, INSERT, UPDATE, DELETE"
 
 
 def _app_account() -> str:
-    user = get_settings().db_user.replace("'", "''")
-    return f"'{user}'@'%'"
+    settings = get_settings()
+    user = settings.db_user.replace("'", "''")
+    return f"'{user}'@'{settings.db_app_host}'"  # host is validated in Settings
 
 
 def grant(privileges: str, *tables: str) -> None:

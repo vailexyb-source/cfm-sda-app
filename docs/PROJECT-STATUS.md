@@ -21,11 +21,11 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | Step | Work | Status | Commit | Notes |
 |---|---|---|---|---|
 | 0 | Requirements, design, security, database and stack documents | ✅ | `fdaf8f7` | Church sign-off still pending (§3) |
-| 1 | Repo setup: FastAPI backend, React + Tailwind frontend, deploy files, CI | 🟡 | `77ed04e` | Deploy files are Docker-based and must be replaced for the native install (G11) |
+| 1 | Repo setup: FastAPI backend, React + Tailwind frontend, deploy files, CI | ✅ | `77ed04e` | Docker deploy files replaced by native ones in step 3b |
 | 2 | Phase 1 database: 25 tables, reporting views, per-table privileges, reference data | ✅ | `d979d30`, `c26e2b4` | Verified on MariaDB 11.8: up/down/up, no model drift |
 | 3 | Login, sessions, MFA, roles and permissions, user admin, audit log API | ✅ | `6ef71d5` | Backend only; gaps in §4 |
-| 3b | Native deployment files: systemd units, Nginx site, MariaDB config, `deploy.sh`, `backup.sh`, `restore.sh`; remove Docker files and the CI image job | ⬜ | | Deployment Guide written; files not yet (G11, G12) |
-| 4a | Frontend login, password change, MFA enrolment screens | ⬜ | | Next |
+| 3b | Native deployment files: systemd units, Nginx site, MariaDB config, `deploy.sh`, `backup.sh`, `restore.sh`; remove Docker files and the CI image job | ✅ | "Add native deployment files" | G11–G13 fixed. Scripts not yet run on Ubuntu (G14) |
+| 4a | Frontend login, password change, MFA enrolment screens | ⬜ | | **Next** |
 | 4b | Receipt allocation engine (58/42 split, rounding remainder, effective dates), tests first | ⬜ | | Check against workbook figures (P1–P5) |
 | 5 | Church profile, departments, members and households API + screens | ⬜ | | |
 | 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ⬜ | | Split change needs treasurer + pastor |
@@ -48,14 +48,16 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 
 | Check | Result | Where it runs |
 |---|---|---|
-| Backend unit tests (schema conventions, reference data, security helpers) | 185 pass | Anywhere |
-| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests) | 35 pass | Needs a migrated MariaDB; skip otherwise |
+| Backend unit tests (schema conventions, reference data, security helpers, settings) | 197 pass | Anywhere |
+| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests) | 35 pass, also with the accounts at host `'localhost'` as on a server (G12 check) | Needs a migrated MariaDB; skip otherwise |
 | `alembic check` (models vs migrations) | No drift | Needs MariaDB |
 | Migration round trip (upgrade → downgrade → upgrade) | Clean | Needs MariaDB |
 | Frontend lint, types, tests (2), build | Pass | Anywhere |
 | ruff, mypy (strict), bandit, pip-audit, npm audit | Clean | Anywhere |
 | CI on GitHub | **Not run yet** | First push |
-| Native installation on Ubuntu (Deployment Guide) | **Not done yet** | Needs the deploy files (G11) and a test server or VM |
+| Deploy scripts: bash syntax (`bash -n`), settings-file loader | Pass | Anywhere with bash |
+| Deploy scripts: shellcheck | **Not run yet** (CI job `deploy-scripts` added) | CI |
+| Native installation on Ubuntu (Deployment Guide), backup and restore | **Not done yet** (G14) | Needs a test server or VM |
 
 Local database testing so far used a portable MariaDB 11.8.10 in a temporary folder (port 3316). Developers should now install MariaDB 11.8 natively (Deployment Guide §9).
 
@@ -72,6 +74,8 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | D3 | ~~Install Docker Desktop~~: replaced. Deployment is a native install, no Docker | — | ✅ Decided 2026-12-07 |
 | D7 | Confirm the server OS is Ubuntu Server 24.04 LTS (the guide assumes it) and where it runs (cloud VPS or on-premise PC) | Windows Server would need a different app server and PDF setup | ⬜ Open |
 | D8 | Install MariaDB 11.8 natively on the development PC | Needed for integration tests and running the app locally | ⬜ Open |
+| D9 | Who holds the backup private keys (suggested: Treasurer and Pastor, one key each) and where the monthly off-site copy goes | Without a key no backup can be restored; with the key on the server a stolen backup could be read | ⬜ Open: needed before go-live |
+| D10 | A test Ubuntu 24.04 VM or spare PC for a trial installation | Closes G14 before a real server is set up | ⬜ Open |
 | D4 | Split rules start date (currently 1 Jan 2000) | If past rates differed, older rules must be added before importing old workbooks | ⬜ Open (depends on Q1) |
 | D5 | Conference name spelling: workbook "Southern-East" vs BRS "South-East" | Appears on the Conference report; editable later in settings | ⬜ Open |
 | D6 | App may delete receipt lines/splits in DRAFT batches only; no delete anywhere else in finance | Lets draft receipts be edited | ⬜ Open (implemented this way) |
@@ -100,13 +104,15 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | G4 | Security alerts not built (failed-login bursts, new device, role granted, …) | Security §7.3 | With notifications (Phase 2) |
 | G5 | Audit hash chain not built | Security §7.2 (optional) | Decide whether needed |
 | G6 | Permissions are loaded on every request (no 60 s cache) | System Design §2.2 | Fine at current scale; add if needed |
-| G7 | Backup and restore scripts (`deploy/scripts/`) not written | DB Design §8 | Before go-live |
-| G8 | Scheduler container (APScheduler jobs) not set up | System Design §3.4 | When the first job is needed |
+| G7 | ~~Backup and restore scripts not written~~ ✅ written in step 3b; a restore has not been tested yet (part of G14) | DB Design §8 | Quarterly restore test after go-live |
+| G8 | Scheduler (`app.jobs`, APScheduler) not built; `cfm-scheduler.service` is shipped but not enabled | System Design §3.4 | When the first job is needed; then add APScheduler and enable the unit |
 | G9 | Frontend uses a hand-written fetch wrapper, not the generated OpenAPI client | Tech Stack §1 | Switch in step 4a |
 | G10 | `opening_balances` table for go-live balances not created | DB Design §4 | Before go-live / with import |
-| G11 | `deploy/` holds Docker files (Compose, Dockerfiles, container Nginx template, init script) and CI has a Docker image job; the native install needs systemd units, a host Nginx site, `deploy.sh`, `backup.sh`, `restore.sh` | Deployment Guide | Step 3b |
-| G12 | Migrations grant to `'cfm_app'@'%'`; the native install creates `'cfm_app'@'localhost'`, so grants would fail. Make the account host a setting (e.g. `DB_APP_HOST`, default `localhost`) | Deployment Guide §3.3 | Step 3b, before any server install |
-| G13 | `.env.example` still has container-era values (`DB_ROOT_PASSWORD`, `CFM_VERSION`, `/data/...` paths) | Tech Stack §3.2 | Step 3b |
+| G11 | ~~`deploy/` held Docker files; no native unit files or scripts~~ ✅ fixed in step 3b | Deployment Guide | — |
+| G12 | ~~Migrations granted to `'cfm_app'@'%'`~~ ✅ fixed in step 3b: host is the `DB_APP_HOST` setting (default `localhost`, validated); CI uses `%` | Deployment Guide §3.3 | — |
+| G13 | ~~`.env.example` had container-era values and inline comments (systemd rejects those)~~ ✅ fixed in step 3b | Tech Stack §3.2 | — |
+| G14 | Deploy files and scripts have not been run on Ubuntu: `deploy.sh`, `backup.sh` (incl. `mariadb-dump --master-data=2` and the `SHOW CREATE ROUTINE` grant), `restore.sh`, the Nginx site (nginx 1.24), the systemd sandboxing | Deployment Guide | Trial install on a VM (D10) before any real server |
+| G15 | A failed backup only shows in journald; nobody is alerted | Security §7.3 | With G4 (notifications), or an `OnFailure=` mail unit |
 
 ---
 
@@ -122,6 +128,11 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | Permission matrix expanded to 33 codes, incl. `finance.config_approve` and `assets.update_custody` | DB Design §5.4 |
 | Primary keys left unnamed (MariaDB ignores the names) | — |
 | **No Docker: native install on Ubuntu with systemd** (client decision) | New Deployment Guide; Tech Stack, System Design, Security, README |
+| Backups encrypted with age to **public keys** held off the server, not a passphrase (age cannot read a passphrase unattended; a stolen backup is then unreadable) | Deployment Guide §3.4, §6; Security §8 |
+| `DB_APP_HOST` setting for the host of the `cfm_app` account; `.env.example` gains `CFM_REPO_URL`, `DB_BACKUP_*`, `BACKUP_AGE_RECIPIENTS_FILE`, loses `CFM_DOMAIN`, `CFM_VERSION`, `DB_ROOT_PASSWORD`, `BACKUP_PASSPHRASE` | Deployment Guide §3.4; Tech Stack §3.2 (now points to `.env.example` instead of copying it) |
+| `cfm_backup` also gets `SHOW CREATE ROUTINE` (for `--routines`) | Deployment Guide §3.3 |
+| TLS certificate requested with certbot's webroot method before the CFM site is enabled | Deployment Guide §3.6 |
+| Backup timer runs at 02:00 church time (`Africa/Dar_es_Salaam`) although the server clock is UTC | Deployment Guide §5 |
 
 ---
 
@@ -132,3 +143,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-06 | Docs committed (`fdaf8f7`). Steps 1–3 built on `phase-1/foundation`. |
 | 2026-12-07 | This tracking file added. |
 | 2026-12-07 | Deployment changed to a native install (no Docker). Deployment Guide added; docs updated; G11–G13 recorded. |
+| 2026-12-07 | Step 3b: native deploy files and scripts; Docker files and CI image job removed; G11–G13 fixed; G14, G15, D9, D10 added. |

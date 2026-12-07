@@ -1,0 +1,18 @@
+# Install to /etc/systemd/system/ (Deployment Guide §6). Started by cfm-backup.timer and by
+# deploy.sh before every migration.
+[Unit]
+Description=CFM backup (encrypted database dump and uploads)
+After=mariadb.service
+Requires=mariadb.service
+
+[Service]
+Type=oneshot
+# Runs as root: reads the uploads and the cfm_app grants over MariaDB's root socket.
+ExecStart=/opt/cfm/current/deploy/scripts/backup.sh
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/backups/cfm
+NoNewPrivileges=yes

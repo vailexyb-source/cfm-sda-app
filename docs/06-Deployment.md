@@ -7,9 +7,7 @@
 | Target OS | Ubuntu Server 24.04 LTS (or newer LTS) |
 | Related | [02-System-Design.md](02-System-Design.md) §8, [03-Security.md](03-Security.md) §8–9, [05-Technology-Stack.md](05-Technology-Stack.md) §4 |
 
-> **Status:** the scripts and unit files named here (`deploy/…`) are still to be written. The repository currently holds Docker files from an earlier plan, which this guide replaces (see [PROJECT-STATUS.md](PROJECT-STATUS.md)).
->
-> **Until gap G12 is fixed,** the migrations grant to `'cfm_app'@'%'`. On a development machine, create `cfm_app` and `cfm_migrate` with host `'%'` instead of `'localhost'` in §3.3 (MariaDB still listens on 127.0.0.1 only). Do not install a server before G12 is fixed.
+> **Status:** the files named here are in `deploy/` (Nginx site, MariaDB settings, systemd units, `deploy.sh`, `backup.sh`, `restore.sh`). They have not yet been run on a real Ubuntu server: do a full trial install on a test VM first (see [PROJECT-STATUS.md](PROJECT-STATUS.md)).
 
 ---
 
@@ -52,7 +50,9 @@ Only ports 22 (SSH), 80 and 443 are open in the firewall. MariaDB and the API ar
 | `/etc/cfm/cfm.env` | `root:cfm` 640 | Production settings and secrets (the `.env` of this server) |
 | `/var/lib/cfm/uploads/` | `cfm:cfm` 750 | Attachments and photos (outside the web root) |
 | `/var/backups/cfm/` | `root:root` 700 | Encrypted database dumps and upload archives |
+| `/etc/cfm/backup-recipients.txt` | `root:root` 644 | age public keys that backups are encrypted to (§3.4) |
 | `/etc/nginx/sites-available/cfm.conf` | `root:root` 644 | Nginx site (from `deploy/nginx/cfm.conf`) |
+| `/etc/nginx/snippets/cfm-proxy.conf` | `root:root` 644 | Proxy settings for `/api/` (from `deploy/nginx/cfm-proxy.conf`) |
 | `/etc/systemd/system/cfm-*.service`, `cfm-backup.timer` | `root:root` 644 | Service units (from `deploy/systemd/`) |
 | `/etc/mysql/mariadb.conf.d/90-cfm.cnf` | `root:root` 644 | MariaDB settings (from `deploy/mariadb/cfm.cnf`) |
 | Logs | journald; `/var/log/nginx/` | `journalctl -u cfm-api`, `journalctl -u cfm-scheduler` |
@@ -114,9 +114,10 @@ apt install nodejs
 
    -- Backups only.
    CREATE USER 'cfm_backup'@'localhost' IDENTIFIED BY '<backup password>';
-   GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT ON cfm.* TO 'cfm_backup'@'localhost';
+   GRANT SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT, SHOW CREATE ROUTINE ON cfm.* TO 'cfm_backup'@'localhost';
    GRANT RELOAD, BINLOG MONITOR ON *.* TO 'cfm_backup'@'localhost';
    ```
+   Migrations grant to `'<DB_USER>'@'<DB_APP_HOST>'`, so the host here must match `DB_APP_HOST` in `cfm.env` (`localhost`, the default). The app connects over TCP to 127.0.0.1, which MariaDB matches to `localhost`; do not turn on `skip-name-resolve`, or that match stops working.
 
 ### 3.4 Settings file
 Create `/etc/cfm/cfm.env` from `.env.example` (`chown root:cfm`, `chmod 640`) and set at least:
@@ -125,42 +126,68 @@ Create `/etc/cfm/cfm.env` from `.env.example` (`chown root:cfm`, `chmod 640`) an
 |---|---|
 | `APP_ENV` | `production` |
 | `APP_BASE_URL` | `https://<domain>` |
-| `CFM_DOMAIN` | `<domain>` |
 | `DB_HOST` / `DB_PORT` | `127.0.0.1` / `3306` |
-| `DB_PASSWORD`, `DB_MIGRATE_PASSWORD` | the passwords from §3.3 |
+| `DB_APP_HOST` | `localhost` (must match the account host in §3.3) |
+| `DB_PASSWORD`, `DB_MIGRATE_PASSWORD`, `DB_BACKUP_PASSWORD` | the passwords from §3.3 |
 | `JWT_SECRET` | `python3 -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `ENCRYPTION_KEY` | `python3 -c "import base64, os; print(base64.b64encode(os.urandom(32)).decode())"` |
 | `UPLOAD_DIR` | `/var/lib/cfm/uploads` |
-| `BACKUP_DIR` / `BACKUP_PASSPHRASE` | `/var/backups/cfm` / see §6 |
+| `CFM_REPO_URL` | the repository `deploy.sh` clones releases from |
+| `BACKUP_DIR` / `BACKUP_AGE_RECIPIENTS_FILE` | `/var/backups/cfm` / `/etc/cfm/backup-recipients.txt` (§6) |
+
+The file format is plain `KEY=value`: comments only on their own lines (systemd does not allow a comment after a value), no quotes or spaces in values. Passwords made with `secrets.token_urlsafe` are safe.
 
 Keep a sealed paper or password-manager copy of `ENCRYPTION_KEY`: without it, MFA secrets cannot be read after a restore.
 
+**Backup keys.** Backups are encrypted with [age](https://age-encryption.org) to public keys; the private keys never stay on the server, so a stolen backup cannot be read. On a computer the Treasurer or Pastor controls (not the server), each keyholder runs `age-keygen -o cfm-backup-key.txt` and stores that file safely (password manager plus a printed copy). Put the public keys (`age1…`, printed by `age-keygen`) one per line in `/etc/cfm/backup-recipients.txt` (`chmod 644`). Any one private key can restore.
+
 ### 3.5 First release
-Follow §4 (steps 1–5) for the first version, then:
+Run `deploy.sh` from a checkout of the tag (there is no `/opt/cfm/current` yet). It builds the release, runs the migrations and creates the `current` link; it skips the backup and the restart because no services are installed yet.
 ```bash
-# Services
+git clone --depth 1 --branch v1.0.0 <repository> /tmp/cfm-install
+/tmp/cfm-install/deploy/scripts/deploy.sh v1.0.0 && rm -rf /tmp/cfm-install
+
+# Services. cfm-scheduler is installed but not enabled until it has jobs (status gap G8).
 cp /opt/cfm/current/deploy/systemd/cfm-*.{service,timer} /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now cfm-api cfm-scheduler cfm-backup.timer
+systemctl enable --now cfm-api cfm-backup.timer
+curl -fsS http://127.0.0.1:8000/api/v1/health
+
+# First backup now, to check the backup settings and keys
+systemctl start cfm-backup.service && ls -l /var/backups/cfm/daily
 
 # First administrator (prints a temporary password once)
 cd /opt/cfm/current/backend
-set -a; . /etc/cfm/cfm.env; set +a
-.venv/bin/python -m app.cli create-admin --username admin --full-name "<name>"
+sudo -u cfm sh -c 'set -a; . /etc/cfm/cfm.env; set +a; exec .venv/bin/python -m app.cli create-admin --username admin --full-name "<name>"'
 ```
 
 ### 3.6 Nginx and TLS
-1. Copy `deploy/nginx/cfm.conf` to `/etc/nginx/sites-available/cfm.conf`, set the domain, link it into `sites-enabled`, remove the default site.
-2. Certificate: `certbot --nginx -d <domain>` (renewal runs from certbot's own systemd timer).
-3. `nginx -t && systemctl reload nginx`.
+The certificate is requested first, while Ubuntu's default site still answers on port 80, because the CFM site refers to the certificate files and Nginx will not load it without them.
+1. Certificate: `certbot certonly --webroot -w /var/www/html -d <domain> --deploy-hook "systemctl reload nginx"`. Renewal runs from certbot's own systemd timer, with the same webroot, which the CFM site also serves for `/.well-known/acme-challenge/`.
+2. Site:
+   ```bash
+   cp /opt/cfm/current/deploy/nginx/cfm-proxy.conf /etc/nginx/snippets/
+   cp /opt/cfm/current/deploy/nginx/cfm.conf /etc/nginx/sites-available/
+   sed -i 's/cfm\.example\.org/<domain>/g' /etc/nginx/sites-available/cfm.conf
+   ln -s /etc/nginx/sites-available/cfm.conf /etc/nginx/sites-enabled/
+   rm /etc/nginx/sites-enabled/default
+   nginx -t && systemctl reload nginx
+   ```
+3. Check: `curl -fsS https://<domain>/api/v1/health`, then `certbot renew --dry-run`.
 
-The site config serves `/opt/cfm/current/frontend/dist`, proxies `/api/` to `127.0.0.1:8000`, and adds the security headers and rate limits from Security §6.1.
+The site serves `/opt/cfm/current/frontend/dist`, proxies `/api/` to `127.0.0.1:8000`, and adds the security headers and rate limits from Security §6.1. It is written for nginx 1.24 (Ubuntu 24.04).
 
 ---
 
 ## 4. Releasing a new version
 
 Releases are git tags on commits that passed CI (for example `v1.2.0`). Downtime is a few seconds (service restart).
+
+```bash
+sudo /opt/cfm/current/deploy/scripts/deploy.sh v1.2.0
+```
+
+`deploy.sh` runs the steps below in order and stops at the first failure. A failure before step 5 removes the half-built release and leaves the live version untouched. It also builds with the system Python only and copies packages out of uv's cache, so the `cfm` user can run the virtual environment, and it prints a note when a unit file or the proxy snippet in the release differs from the installed copy (copy those by hand, then `systemctl daemon-reload`). What it does, for reference:
 
 ```bash
 V=v1.2.0
@@ -189,13 +216,12 @@ systemctl restart cfm-api cfm-scheduler && systemctl reload nginx
 curl -fsS https://<domain>/api/v1/health
 ```
 
-`deploy/scripts/deploy.sh <version>` will run these steps in order and stop at the first failure.
 
 ### 4.1 Rolling back
 - **No migration in the release:** point `/opt/cfm/current` back to the previous release folder and restart `cfm-api` and `cfm-scheduler`.
 - **The release migrated the database:** stop `cfm-api` and `cfm-scheduler`, restore the backup taken in step 4 (§6.2), point `current` back, start the services. Entries made after the backup must be re-entered.
 
-Keep the last three release folders; delete older ones.
+`deploy.sh` keeps the last three release folders and deletes older ones (never the live or the previous one).
 
 ---
 
@@ -204,10 +230,10 @@ Keep the last three release folders; delete older ones.
 | Unit | What it runs | Notes |
 |---|---|---|
 | `cfm-api.service` | `.venv/bin/gunicorn app.main:app -k uvicorn_worker.UvicornWorker -w 2 -b 127.0.0.1:8000 --forwarded-allow-ips 127.0.0.1` | `Restart=on-failure`; 2–4 workers |
-| `cfm-scheduler.service` | `.venv/bin/python -m app.jobs` | One instance only, so jobs never run twice |
-| `cfm-backup.service` + `cfm-backup.timer` | `deploy/scripts/backup.sh` daily at 02:00 | Also started by hand before each release |
+| `cfm-scheduler.service` | `.venv/bin/python -m app.jobs` | One instance only, so jobs never run twice. Not enabled until `app.jobs` exists (status gap G8) |
+| `cfm-backup.service` + `cfm-backup.timer` | `deploy/scripts/backup.sh` daily at 02:00 church time (`Africa/Dar_es_Salaam`) | Runs as root; also started by `deploy.sh` before each migration |
 
-Both app services use `User=cfm`, `EnvironmentFile=/etc/cfm/cfm.env`, `WorkingDirectory=/opt/cfm/current/backend`, and systemd sandboxing: `NoNewPrivileges=yes`, `ProtectSystem=strict`, `ReadWritePaths=/var/lib/cfm`, `ProtectHome=yes`, `PrivateTmp=yes`.
+Both app services use `User=cfm`, `EnvironmentFile=/etc/cfm/cfm.env`, `WorkingDirectory=/opt/cfm/current/backend`, and systemd sandboxing: `NoNewPrivileges=yes`, `ProtectSystem=strict`, `ReadWritePaths=/var/lib/cfm`, `ProtectHome=yes`, `PrivateTmp=yes`, `PrivateDevices=yes`, the kernel protections, no capabilities, and `UMask=0027`. `systemd-analyze security cfm-api` shows the result.
 
 Useful commands: `systemctl status cfm-api`, `journalctl -u cfm-api -f`, `systemctl list-timers cfm-backup.timer`.
 
@@ -216,20 +242,34 @@ Useful commands: `systemctl status cfm-api`, `journalctl -u cfm-api -f`, `system
 ## 6. Backups and restore
 
 ### 6.1 Daily backup (`deploy/scripts/backup.sh`)
-1. `mariadb-dump --single-transaction --routines --triggers --events cfm` as `cfm_backup`, compressed and encrypted with **age** (passphrase or public key from `cfm.env`).
-2. The `cfm_app` grants (`SHOW GRANTS FOR 'cfm_app'@'localhost'`), saved next to the dump: `mariadb-dump` does not include grants.
-3. A `tar` of `/var/lib/cfm/uploads`, encrypted the same way.
-4. Retention: 30 daily, 12 monthly, 1 yearly kept for 10 years (Database Design §8).
-5. Monthly off-site copy (cloud storage or an external drive held by the Treasurer or Pastor).
-6. Failure is logged to journald and alerts the admin (Security §7.3).
+Each run writes three files to `/var/backups/cfm/daily/`, all named `cfm-<UTC time>.…` and encrypted with **age** to the public keys in `/etc/cfm/backup-recipients.txt` (§3.4):
 
-Binary logs (7 days) allow recovery to a point in time between daily dumps.
+| File | Contents |
+|---|---|
+| `….db.sql.gz.age` | `mariadb-dump --single-transaction --routines --triggers --events --master-data=2 cfm` as `cfm_backup` (password passed in a temporary options file, never on the command line) |
+| `….grants.sql.age` | The `cfm_app` grants (`SHOW GRANTS`, read over root's socket login): `mariadb-dump` does not include grants |
+| `….uploads.tar.gz.age` | `/var/lib/cfm/uploads` |
 
-### 6.2 Restore (`deploy/scripts/restore.sh <backup file>`)
-1. Stop `cfm-api` and `cfm-scheduler`.
-2. Decrypt, then load into a fresh `cfm` database (`sudo mariadb cfm < dump.sql`); restore uploads.
-3. Grants: on the **same server** the `cfm_app` table grants survive, because MariaDB keeps them in its own grant tables. On a **new server**, create the accounts as in §3.3, then run the saved grants file.
-4. Start the services and compare report totals with the last printed Taarifa ya Mwezi.
+1. Files are written under a `.part` name and renamed when complete, so a file without `.part` is a whole backup. `/var/backups/cfm/last-success` is touched at the end of a good run.
+2. Retention (Database Design §8): the first backup of each month is hard-linked into `monthly/`, the first of each year into `yearly/`. `daily/` keeps 30 days, `monthly/` about a year, `yearly/` 10 years.
+3. Monthly off-site copy (cloud storage or an external drive held by the Treasurer or Pastor): copy `monthly/` as it is; the files are already encrypted.
+4. A failure ends the unit with an error in journald (`systemctl status cfm-backup`). An alert to the admin comes with notifications (status gap G4).
+
+Binary logs (7 days) allow recovery to a point in time between daily dumps; the dump records its binary-log position in a comment (`--master-data=2`).
+
+### 6.2 Restore (`deploy/scripts/restore.sh`)
+Bring one keyholder's private key (§3.4) to the server for the restore only, then:
+```bash
+sudo /opt/cfm/current/deploy/scripts/restore.sh --identity /root/cfm-backup-key.txt \
+     /var/backups/cfm/daily/cfm-2026-12-07T230000Z          # add --grants on a new server
+shred -u /root/cfm-backup-key.txt
+```
+1. Decrypts all three files and checks the dump is complete **before** changing anything, then asks you to type the database name.
+2. Stops `cfm-api` and `cfm-scheduler`, and takes a backup of the current state (best effort).
+3. Drops and recreates the `cfm` database and loads the dump.
+4. Grants: on the **same server** the `cfm_app` table grants survive, because MariaDB keeps them in its own grant tables. On a **new server**, create the accounts as in §3.3 first and pass `--grants`: the saved grants are applied, except the line that would reset the account's password.
+5. Moves the current uploads folder aside (`uploads.before-restore-<time>`) and unpacks the saved one.
+6. Starts the services again. Then compare report totals with the last printed Taarifa ya Mwezi.
 
 Test a restore every quarter on a separate machine (Security §9).
 
@@ -248,7 +288,7 @@ A second, smaller installation (VM or old PC) set up the same way, restored from
 | Site up | External uptime check on `/api/v1/health` (e.g. Uptime Kuma) |
 | Services running | `systemctl is-active cfm-api cfm-scheduler mariadb nginx` |
 | Disk space | Alert below 20 % free on `/` and `/var` |
-| Backups | `cfm-backup.timer` last run succeeded; newest file in `/var/backups/cfm` < 26 h old |
+| Backups | `cfm-backup.timer` last run succeeded; `/var/backups/cfm/last-success` < 26 h old |
 | Certificate | certbot renewal timer active; expiry > 14 days |
 | Updates | `unattended-upgrades` log; monthly window for MariaDB, Nginx and app dependency updates |
 
@@ -256,4 +296,4 @@ A second, smaller installation (VM or old PC) set up the same way, restored from
 
 ## 9. Development machines
 
-Developers install the same software natively (no Docker): MariaDB 11.8 (Windows MSI installer, Homebrew or apt), Python via uv, Node.js 22. Create the `cfm` database and accounts with the SQL in §3.3 (using the passwords in the local `.env`), then follow the root `README.md`. CI on GitHub runs the same tests against a MariaDB 11.8 service provided by GitHub Actions; that is part of CI only, not of deployment.
+Developers install the same software natively (no Docker): MariaDB 11.8 (Windows MSI installer, Homebrew or apt), Python via uv, Node.js 22. Create the `cfm` database and accounts with the SQL in §3.3 (using the passwords in the local `.env`; `cfm_backup` is not needed), then follow the root `README.md`. If the local accounts were created with host `'%'` instead, set `DB_APP_HOST=%` in `.env`. CI on GitHub runs the same tests against a MariaDB 11.8 service provided by GitHub Actions; that is part of CI only, not of deployment.

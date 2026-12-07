@@ -103,10 +103,10 @@ cfm-app/
 ├── backend/            # FastAPI app (see Design doc §2.1)
 ├── frontend/           # React + Tailwind app (see Design doc §4.1)
 ├── deploy/             # native installation (see 06-Deployment.md)
-│   ├── nginx/cfm.conf
+│   ├── nginx/          # cfm.conf (site), cfm-proxy.conf (snippet)
 │   ├── mariadb/cfm.cnf
 │   ├── systemd/        # cfm-api.service, cfm-scheduler.service, cfm-backup.service/.timer
-│   └── scripts/        # deploy.sh, backup.sh, restore.sh
+│   └── scripts/        # deploy.sh, backup.sh, restore.sh, lib.sh (shared helpers)
 ├── docs/               # this documentation + source workbooks
 ├── .env.example        # placeholders only
 └── .gitignore          # includes .env, uploads/, backups/
@@ -114,46 +114,18 @@ cfm-app/
 
 ### 3.2 Environment variables (`.env.example`)
 
-The repository's `.env.example` is the source of truth; this copy is for reference. On the server the file is `/etc/cfm/cfm.env` (Deployment Guide §3.4).
+The repository's [`.env.example`](../.env.example) is the only list of settings, with a comment on each; it is not copied here so the two cannot drift apart. On the server the file is `/etc/cfm/cfm.env` (Deployment Guide §3.4). Groups:
 
-```dotenv
-# --- Application ---
-APP_ENV=development            # development | staging | production
-APP_BASE_URL=http://localhost:5173
-TZ=Africa/Dar_es_Salaam
-CFM_DOMAIN=cfm.example.org     # production: Nginx server_name and TLS
+| Group | Settings |
+|---|---|
+| Application | `APP_ENV`, `APP_BASE_URL`, `TZ` |
+| Database | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_APP_HOST` (host of the `cfm_app` account that migrations grant to), `DB_MIGRATE_USER`, `DB_MIGRATE_PASSWORD` |
+| Security | `JWT_SECRET`, `ACCESS_TOKEN_MINUTES`, `REFRESH_TOKEN_HOURS`, `ENCRYPTION_KEY` |
+| Files | `UPLOAD_DIR`, `MAX_UPLOAD_MB` |
+| Notifications (optional) | `SMTP_*`, `SMS_PROVIDER`, `SMS_API_KEY` |
+| Server only (deploy scripts) | `CFM_REPO_URL`, `DB_BACKUP_USER`, `DB_BACKUP_PASSWORD`, `BACKUP_DIR`, `BACKUP_AGE_RECIPIENTS_FILE` |
 
-# --- Database ---
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_NAME=cfm
-DB_USER=cfm_app
-DB_PASSWORD=change-me
-DB_MIGRATE_USER=cfm_migrate
-DB_MIGRATE_PASSWORD=change-me
-
-# --- Security ---
-JWT_SECRET=generate-a-64-char-random-string
-ACCESS_TOKEN_MINUTES=15
-REFRESH_TOKEN_HOURS=8
-ENCRYPTION_KEY=base64-32-byte-key
-
-# --- Files ---
-UPLOAD_DIR=/var/lib/cfm/uploads
-MAX_UPLOAD_MB=5
-
-# --- Notifications (optional) ---
-SMTP_HOST=
-SMTP_PORT=587
-SMTP_USER=
-SMTP_PASSWORD=
-SMS_PROVIDER=
-SMS_API_KEY=
-
-# --- Backups ---
-BACKUP_DIR=/var/backups/cfm
-BACKUP_PASSPHRASE=change-me
-```
+Comments go on their own lines only: systemd reads the server copy and does not allow a comment after a value.
 
 ---
 

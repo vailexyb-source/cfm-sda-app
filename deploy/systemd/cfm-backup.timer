@@ -1,0 +1,12 @@
+# Install to /etc/systemd/system/, then: systemctl enable --now cfm-backup.timer
+# 02:00 church time, whatever the server clock zone (UTC on the server).
+[Unit]
+Description=Daily CFM backup at 02:00
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Africa/Dar_es_Salaam
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

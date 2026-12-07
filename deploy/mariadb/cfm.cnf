@@ -1,7 +1,14 @@
+# CFM settings for MariaDB 11.8. Install as /etc/mysql/mariadb.conf.d/90-cfm.cnf
+# (Deployment Guide §3.3), then: systemctl restart mariadb
 [mariadb]
+# Never reachable from the network: the API connects over 127.0.0.1 (Security §8).
+bind-address         = 127.0.0.1
 character-set-server = utf8mb4
 collation-server     = utf8mb4_unicode_ci
 default-time-zone    = '+00:00'
 local_infile         = 0
-log_bin              = mariadb-bin
-binlog_format        = ROW
+
+# Binary logs allow point-in-time recovery between daily dumps (Security §9).
+log_bin                    = mariadb-bin
+binlog_format              = ROW
+binlog_expire_logs_seconds = 604800   # 7 days

@@ -2,15 +2,17 @@
 
 import base64
 import binascii
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+_ACCOUNT_HOST = re.compile(r"[A-Za-z0-9._:%-]{1,255}")
 
 
 class Settings(BaseSettings):
@@ -31,6 +33,10 @@ class Settings(BaseSettings):
     db_name: str = "cfm"
     db_user: str = "cfm_app"
     db_password: SecretStr = SecretStr("")
+    # Host part of the runtime account that migrations grant to: 'cfm_app'@'<DB_APP_HOST>'.
+    # "localhost" on a server (Deployment Guide §3.3); "%" where the app connects over a
+    # network, e.g. CI's MariaDB service container.
+    db_app_host: str = "localhost"
     db_migrate_user: str = "cfm_migrate"
     db_migrate_password: SecretStr = SecretStr("")
 
@@ -43,6 +49,14 @@ class Settings(BaseSettings):
     # --- Files ---
     upload_dir: Path = Path("./data/uploads")
     max_upload_mb: int = 5
+
+    @field_validator("db_app_host")
+    @classmethod
+    def _check_db_app_host(cls, value: str) -> str:
+        # Interpolated into GRANT statements, so allow only host-name and wildcard characters.
+        if not _ACCOUNT_HOST.fullmatch(value):
+            raise ValueError("DB_APP_HOST may contain only letters, digits and . _ - : %")
+        return value
 
     @property
     def is_production(self) -> bool:
