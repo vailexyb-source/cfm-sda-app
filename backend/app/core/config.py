@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -57,6 +57,19 @@ class Settings(BaseSettings):
         if not _ACCOUNT_HOST.fullmatch(value):
             raise ValueError("DB_APP_HOST may contain only letters, digits and . _ - : %")
         return value
+
+    @model_validator(mode="after")
+    def _limited_account_outside_development(self) -> "Settings":
+        # Root (or the migration account) for the app is a development shortcut only: the
+        # database's own safeguards (Security §8) exist only for the limited account.
+        if self.app_privileged and self.app_env in ("staging", "production"):
+            raise ValueError("DB_USER must be the limited runtime account (cfm_app) here")
+        return self
+
+    @property
+    def app_privileged(self) -> bool:
+        """The app connects as root or as the migration account (development only)."""
+        return self.db_user in ("root", self.db_migrate_user)
 
     @property
     def is_production(self) -> bool:

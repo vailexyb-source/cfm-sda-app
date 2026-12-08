@@ -148,6 +148,7 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | Forms in step 4a use plain React state, not React Hook Form + Zod (System Design §4.5): three small forms did not justify the libraries. React Hook Form + Zod adopted in step 5 for the data-entry forms; the sign-in forms stay as they are | System Design §4.5 |
 | Screens after sign-in are loaded on first visit (route code splitting): the first download fell from 195 kB to 151 kB gzipped | — |
 | openapi-typescript runs from `frontend/tools/openapi/` with TypeScript 5 (it does not work with the app's TypeScript 7) | Tech Stack §1, README |
+| Development PCs may run the app and migrations as `root` (grants skipped, privilege tests skipped); refused when `APP_ENV` is staging or production. This PC uses that, on a native MariaDB at port 3306 (being upgraded from 10.4 to 11.8) | Deployment Guide §9 |
 | Backups encrypted with age to **public keys** held off the server, not a passphrase (age cannot read a passphrase unattended; a stolen backup is then unreadable) | Deployment Guide §3.4, §6; Security §8 |
 | `DB_APP_HOST` setting for the host of the `cfm_app` account; `.env.example` gains `CFM_REPO_URL`, `DB_BACKUP_*`, `BACKUP_AGE_RECIPIENTS_FILE`, loses `CFM_DOMAIN`, `CFM_VERSION`, `DB_ROOT_PASSWORD`, `BACKUP_PASSPHRASE` | Deployment Guide §3.4; Tech Stack §3.2 (now points to `.env.example` instead of copying it) |
 | `cfm_backup` also gets `SHOW CREATE ROUTINE` (for `--routines`) | Deployment Guide §3.3 |
@@ -167,3 +168,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-07 | Step 4a: sign-in, password change and two-step setup screens; generated API client (G9 fixed); G16–G19 added. |
 | 2026-12-07 | Step 4b: allocation engine with rule-set and schedule checks; reconciled with the workbook's 58/42 cells. |
 | 2026-12-07 | Step 5 done: member, household and settings screens with React Hook Form + Zod; language saved to the profile (G18 fixed); G23 added. |
+| 2026-12-08 | Development database moved to the native MariaDB on port 3306 with `root`; root-as-app allowed in development only. |

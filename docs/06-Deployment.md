@@ -296,4 +296,8 @@ A second, smaller installation (VM or old PC) set up the same way, restored from
 
 ## 9. Development machines
 
-Developers install the same software natively (no Docker): MariaDB 11.8 (Windows MSI installer, Homebrew or apt), Python via uv, Node.js 22. Create the `cfm` database and accounts with the SQL in §3.3 (using the passwords in the local `.env`; `cfm_backup` is not needed), then follow the root `README.md`. If the local accounts were created with host `'%'` instead, set `DB_APP_HOST=%` in `.env`. CI on GitHub runs the same tests against a MariaDB 11.8 service provided by GitHub Actions; that is part of CI only, not of deployment.
+Developers install the same software natively (no Docker): MariaDB 11.8 (Windows MSI installer, Homebrew or apt), Python via uv, Node.js 22. Create the `cfm` database and accounts with the SQL in §3.3 (using the passwords in the local `.env`; `cfm_backup` is not needed), then follow the root `README.md`. If the local accounts were created with host `'%'` instead, set `DB_APP_HOST=%` in `.env`.
+
+Shortcut for a development PC only: the app and migrations may both use `root` (`DB_USER=root`, `DB_MIGRATE_USER=root`, both passwords the root password). Migrations then skip the table grants, and the integration tests that prove the limited account's refusals (append-only audit log, no deletes, no schema changes) are skipped, so those safeguards are not exercised locally; CI still checks them. The app refuses to start with `root` (or the migration account) as `DB_USER` when `APP_ENV` is `staging` or `production`.
+
+CI on GitHub runs the same tests against a MariaDB 11.8 service provided by GitHub Actions; that is part of CI only, not of deployment.

@@ -13,7 +13,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from app.core.config import get_settings
+
 pytestmark = pytest.mark.integration
+
+# With root as the app account (development shortcut) these statements would really run.
+limited_account = pytest.mark.skipif(
+    get_settings().app_privileged, reason="app connects as root: no limited account to test"
+)
 
 ACCESS_DENIED = 1142  # "command denied to user ... for table"
 CHECK_FAILED = 4025  # "CONSTRAINT ... failed"
@@ -81,6 +88,7 @@ async def test_active_split_rules_sum_to_100_per_category(conn: AsyncConnection)
 # --- Privileges of the runtime account -----------------------------------------------
 
 
+@limited_account
 async def test_audit_log_is_append_only(conn: AsyncConnection) -> None:
     await conn.execute(text("INSERT INTO audit_logs (action, entity_type) VALUES ('TEST', 'test')"))
     for statement in ("UPDATE audit_logs SET action = 'X'", "DELETE FROM audit_logs"):
@@ -89,6 +97,7 @@ async def test_audit_log_is_append_only(conn: AsyncConnection) -> None:
         assert _errno(caught.value) == ACCESS_DENIED, statement
 
 
+@limited_account
 @pytest.mark.parametrize(
     "table",
     ["members", "receipts", "collection_batches", "bank_deposits", "allocation_rules", "users"],
@@ -99,6 +108,7 @@ async def test_business_records_cannot_be_deleted(conn: AsyncConnection, table: 
     assert _errno(caught.value) == ACCESS_DENIED
 
 
+@limited_account
 async def test_runtime_account_cannot_change_the_schema(conn: AsyncConnection) -> None:
     with pytest.raises(DBAPIError) as caught:
         await conn.execute(text("ALTER TABLE members ADD COLUMN x INT"))

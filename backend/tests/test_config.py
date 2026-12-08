@@ -20,3 +20,24 @@ def test_db_app_host_accepts_hosts_and_wildcards(host: str) -> None:
 def test_db_app_host_rejects_sql_metacharacters(host: str) -> None:
     with pytest.raises(ValidationError):
         Settings(_env_file=None, db_app_host=host)  # type: ignore[call-arg]
+
+
+def _settings(**values: str) -> Settings:
+    return Settings(_env_file=None, **values)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("db_user", "migrate_user", "privileged"),
+    [("cfm_app", "cfm_migrate", False), ("root", "root", True), ("dev", "dev", True)],
+)
+def test_app_privileged_when_app_uses_root_or_the_migration_account(
+    db_user: str, migrate_user: str, privileged: bool
+) -> None:
+    settings = _settings(db_user=db_user, db_migrate_user=migrate_user, app_env="development")
+    assert settings.app_privileged is privileged
+
+
+@pytest.mark.parametrize("env", ["staging", "production"])
+def test_root_as_app_account_is_refused_outside_development(env: str) -> None:
+    with pytest.raises(ValidationError, match="limited runtime account"):
+        _settings(db_user="root", app_env=env)

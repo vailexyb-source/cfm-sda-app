@@ -7,6 +7,9 @@ table gets exactly what the app needs (Security §7.2 and §8; Database Design �
 - audit_logs: SELECT, INSERT only.
 - Only short-lived or derived rows can be deleted: refresh tokens, role links, and
   receipt lines/allocations of DRAFT batches (the service enforces the DRAFT rule).
+
+When the app itself connects as root or as the migration account (allowed in development
+only, see Settings), there is no limited account: grants are skipped.
 """
 
 from alembic import op
@@ -25,12 +28,16 @@ def _app_account() -> str:
 
 
 def grant(privileges: str, *tables: str) -> None:
+    if get_settings().app_privileged:
+        return
     account = _app_account()
     for table in tables:
         op.execute(f"GRANT {privileges} ON `{table}` TO {account}")
 
 
 def revoke_all(*tables: str) -> None:
+    if get_settings().app_privileged:
+        return
     account = _app_account()
     for table in tables:
         op.execute(f"REVOKE ALL PRIVILEGES ON `{table}` FROM {account}")
