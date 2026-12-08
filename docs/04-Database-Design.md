@@ -52,6 +52,8 @@ erDiagram
 ```mermaid
 erDiagram
     income_categories ||--o{ allocation_rules : "split by"
+    income_categories ||--o{ allocation_rule_proposals : "split changes"
+    allocation_rule_proposals ||--|{ allocation_rule_proposal_lines : "proposes"
     fund_accounts ||--o{ allocation_rules : "receives"
     departments ||--o{ fund_accounts : "earmarked"
     collection_batches ||--o{ receipts : "contains"
@@ -588,6 +590,44 @@ CREATE TABLE allocation_rules (
 );
 -- Service-layer invariant: for any category and date, active rules sum to exactly 100.00
 -- and exactly one rule has receives_remainder = TRUE.
+
+-- A split change is proposed (finance.config, the treasurer) and approved by someone else
+-- (finance.config_approve, the pastor; Security §4.2). Approval closes the category's open
+-- rules the day before effective_from and inserts the proposed lines as new rules. The
+-- service requires effective_from to be after every existing rule start and after the
+-- week of every batch holding the category, so stored allocations never disagree with
+-- the rule of their date (BR-CFG-04). Added in migration 0006.
+CREATE TABLE allocation_rule_proposals (
+  id                  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  income_category_id  BIGINT UNSIGNED NOT NULL,
+  effective_from      DATE NOT NULL,
+  reason              VARCHAR(500) NOT NULL,
+  status              ENUM('PENDING','APPROVED','REJECTED','CANCELLED') NOT NULL DEFAULT 'PENDING',
+  proposed_by         BIGINT UNSIGNED NOT NULL,
+  decided_by          BIGINT UNSIGNED NULL,        -- approver or rejecter; NULL when cancelled
+  decided_at          DATETIME(6) NULL,
+  decision_note       VARCHAR(500) NULL,
+  created_at          DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  KEY ix_alloc_proposals_category (income_category_id, status),
+  CONSTRAINT ck_allocation_rule_proposals_maker_checker
+    CHECK (decided_by IS NULL OR decided_by <> proposed_by),
+  CONSTRAINT fk_alloc_proposals_category FOREIGN KEY (income_category_id) REFERENCES income_categories(id),
+  CONSTRAINT fk_alloc_proposals_proposed_by FOREIGN KEY (proposed_by) REFERENCES users(id),
+  CONSTRAINT fk_alloc_proposals_decided_by FOREIGN KEY (decided_by) REFERENCES users(id)
+);
+-- App account: SELECT, INSERT, UPDATE (a proposal keeps its outcome; never deleted).
+
+CREATE TABLE allocation_rule_proposal_lines (
+  id                  BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  proposal_id         BIGINT UNSIGNED NOT NULL,
+  fund_account_id     BIGINT UNSIGNED NOT NULL,
+  percentage          DECIMAL(5,2) NOT NULL CHECK (percentage > 0 AND percentage <= 100),
+  receives_remainder  BOOLEAN NOT NULL DEFAULT FALSE,
+  UNIQUE KEY uq_alloc_proposal_lines_fund (proposal_id, fund_account_id),
+  CONSTRAINT fk_alloc_proposal_lines_proposal FOREIGN KEY (proposal_id) REFERENCES allocation_rule_proposals(id),
+  CONSTRAINT fk_alloc_proposal_lines_fund FOREIGN KEY (fund_account_id) REFERENCES fund_accounts(id)
+);
+-- App account: SELECT, INSERT only (lines never change once written).
 
 CREATE TABLE bank_accounts (
   id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

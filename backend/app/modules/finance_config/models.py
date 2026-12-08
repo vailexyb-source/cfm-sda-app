@@ -3,7 +3,7 @@
 Database Design §3.5. Workbook columns are rows here, not schema (AD-3).
 """
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 
@@ -18,6 +18,7 @@ from app.core.types import (
     CreatedAtMixin,
     Percent,
     SmallUnsigned,
+    Timestamp,
     str_enum,
 )
 
@@ -25,6 +26,13 @@ from app.core.types import (
 class FundType(StrEnum):
     CONFERENCE = "CONFERENCE"  # Fedha za Amana (trust funds)
     LOCAL = "LOCAL"  # Fedha za Kanisa Mahalia
+
+
+class ProposalStatus(StrEnum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
 
 
 class BankAccountType(StrEnum):
@@ -86,6 +94,58 @@ class AllocationRule(CreatedAtMixin, Base):
     effective_from: Mapped[date] = mapped_column(Date)
     effective_to: Mapped[date | None] = mapped_column(Date)
     created_by: Mapped[int | None] = mapped_column(BigUnsigned)
+
+
+class AllocationRuleProposal(CreatedAtMixin, Base):
+    """A new split for one income category from a date, proposed by the treasurer and
+    approved by someone else (Security §4.2: Pastor co-approval). Approval closes the
+    category's current rules the day before and inserts the proposed ones."""
+
+    __tablename__ = "allocation_rule_proposals"
+    __table_args__ = (
+        CheckConstraint("decided_by IS NULL OR decided_by <> proposed_by", name="maker_checker"),
+        Index("ix_alloc_proposals_category", "income_category_id", "status"),
+        TABLE_OPTS,
+    )
+
+    id: Mapped[BigPK]
+    # Explicit names: the conventional ones exceed MariaDB's 64 characters.
+    income_category_id: Mapped[int] = mapped_column(
+        BigUnsigned, ForeignKey("income_categories.id", name="fk_alloc_proposals_category")
+    )
+    effective_from: Mapped[date] = mapped_column(Date)
+    reason: Mapped[str] = mapped_column(String(500))
+    status: Mapped[ProposalStatus] = mapped_column(
+        str_enum(ProposalStatus), server_default=ProposalStatus.PENDING.value
+    )
+    proposed_by: Mapped[int] = mapped_column(
+        BigUnsigned, ForeignKey("users.id", name="fk_alloc_proposals_proposed_by")
+    )
+    decided_by: Mapped[int | None] = mapped_column(
+        BigUnsigned, ForeignKey("users.id", name="fk_alloc_proposals_decided_by")
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    decision_note: Mapped[str | None] = mapped_column(String(500))
+
+
+class AllocationRuleProposalLine(Base):
+    __tablename__ = "allocation_rule_proposal_lines"
+    __table_args__ = (
+        UniqueConstraint("proposal_id", "fund_account_id", name="uq_alloc_proposal_lines_fund"),
+        CheckConstraint("percentage > 0 AND percentage <= 100", name="percentage_range"),
+        TABLE_OPTS,
+    )
+
+    id: Mapped[BigPK]
+    proposal_id: Mapped[int] = mapped_column(
+        BigUnsigned,
+        ForeignKey("allocation_rule_proposals.id", name="fk_alloc_proposal_lines_proposal"),
+    )
+    fund_account_id: Mapped[int] = mapped_column(
+        BigUnsigned, ForeignKey("fund_accounts.id", name="fk_alloc_proposal_lines_fund")
+    )
+    percentage: Mapped[Decimal] = mapped_column(Percent)
+    receives_remainder: Mapped[bool] = mapped_column(Boolean, server_default="0")
 
 
 class BankAccount(Base):

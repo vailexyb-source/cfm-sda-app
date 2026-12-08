@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next'
 
 import { useCan } from './context'
 
-/** Renders children only for users with the permission; otherwise a short notice. */
+/** Renders children only for users with the permission (or any of a list); otherwise a
+ * short notice. */
 export function RequirePermission({
   code,
   wholeChurch,
   children,
 }: {
-  code: string
+  code: string | readonly string[]
   wholeChurch?: boolean
   children: ReactNode
 }) {

@@ -135,6 +135,191 @@
         "title": "AuditLogPage",
         "type": "object"
       },
+      "BankAccountCreate": {
+        "properties": {
+          "account_no_last4": {
+            "anyOf": [
+              {
+                "description": "Last 4 digits only (Security §6)",
+                "pattern": "^\\d{4}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account No Last4"
+          },
+          "account_type": {
+            "$ref": "#/components/schemas/BankAccountType"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "institution": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Institution",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "institution",
+          "account_type",
+          "fund_type"
+        ],
+        "title": "BankAccountCreate",
+        "type": "object"
+      },
+      "BankAccountOut": {
+        "properties": {
+          "account_no_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account No Last4"
+          },
+          "account_type": {
+            "$ref": "#/components/schemas/BankAccountType"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "institution": {
+            "title": "Institution",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "institution",
+          "account_type",
+          "account_no_last4",
+          "fund_type",
+          "is_active"
+        ],
+        "title": "BankAccountOut",
+        "type": "object"
+      },
+      "BankAccountType": {
+        "enum": [
+          "BANK",
+          "MOBILE_MONEY",
+          "CASH"
+        ],
+        "title": "BankAccountType",
+        "type": "string"
+      },
+      "BankAccountUpdate": {
+        "properties": {
+          "account_no_last4": {
+            "anyOf": [
+              {
+                "description": "Last 4 digits only (Security §6)",
+                "pattern": "^\\d{4}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account No Last4"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "BankAccountUpdate",
+        "type": "object"
+      },
+      "CategoryRules": {
+        "description": "A category's whole split history, newest first, and its open proposal.",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/IncomeCategoryOut"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "category",
+          "rules",
+          "proposals"
+        ],
+        "title": "CategoryRules",
+        "type": "object"
+      },
       "ChurchCreate": {
         "properties": {
           "address": {
@@ -797,6 +982,186 @@
         "title": "FieldChange",
         "type": "object"
       },
+      "FundAccountCreate": {
+        "properties": {
+          "code": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,29}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "display_order": {
+            "default": 0,
+            "maximum": 9999.0,
+            "minimum": 0.0,
+            "title": "Display Order",
+            "type": "integer"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "name_en": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name_sw",
+          "name_en",
+          "fund_type"
+        ],
+        "title": "FundAccountCreate",
+        "type": "object"
+      },
+      "FundAccountOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "display_order": {
+            "title": "Display Order",
+            "type": "integer"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name_sw",
+          "name_en",
+          "fund_type",
+          "department_id",
+          "display_order",
+          "is_active"
+        ],
+        "title": "FundAccountOut",
+        "type": "object"
+      },
+      "FundAccountUpdate": {
+        "description": "The code and type are fixed once created: reports group by them.",
+        "properties": {
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "display_order": {
+            "anyOf": [
+              {
+                "maximum": 9999.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Order"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_sw": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Sw"
+          }
+        },
+        "title": "FundAccountUpdate",
+        "type": "object"
+      },
+      "FundType": {
+        "enum": [
+          "CONFERENCE",
+          "LOCAL"
+        ],
+        "title": "FundType",
+        "type": "string"
+      },
       "Gender": {
         "enum": [
           "M",
@@ -1102,6 +1467,165 @@
           }
         },
         "title": "HouseholdUpdate",
+        "type": "object"
+      },
+      "IncomeCategoryCreate": {
+        "description": "A new category has no split until a split proposal for it is approved.",
+        "properties": {
+          "code": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,29}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "display_order": {
+            "default": 0,
+            "maximum": 9999.0,
+            "minimum": 0.0,
+            "title": "Display Order",
+            "type": "integer"
+          },
+          "grid_group": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "name_en": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name_sw",
+          "name_en",
+          "grid_group"
+        ],
+        "title": "IncomeCategoryCreate",
+        "type": "object"
+      },
+      "IncomeCategoryOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "current_rules": {
+            "description": "The split in effect today (church time)",
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Current Rules",
+            "type": "array"
+          },
+          "display_order": {
+            "title": "Display Order",
+            "type": "integer"
+          },
+          "grid_group": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          },
+          "pending_proposal_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Proposal Id"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name_sw",
+          "name_en",
+          "grid_group",
+          "display_order",
+          "is_active",
+          "current_rules"
+        ],
+        "title": "IncomeCategoryOut",
+        "type": "object"
+      },
+      "IncomeCategoryUpdate": {
+        "description": "The code and grid group are fixed once created.",
+        "properties": {
+          "display_order": {
+            "anyOf": [
+              {
+                "maximum": 9999.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Order"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_sw": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Sw"
+          }
+        },
+        "title": "IncomeCategoryUpdate",
         "type": "object"
       },
       "JoinMethod": {
@@ -2378,6 +2902,273 @@
         "title": "PermissionOut",
         "type": "object"
       },
+      "ProposalCreate": {
+        "properties": {
+          "effective_from": {
+            "format": "date",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalLineIn"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "effective_from",
+          "reason",
+          "lines"
+        ],
+        "title": "ProposalCreate",
+        "type": "object"
+      },
+      "ProposalDecision": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "ProposalDecision",
+        "type": "object"
+      },
+      "ProposalLineIn": {
+        "properties": {
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "percentage": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Percentage"
+          },
+          "receives_remainder": {
+            "default": false,
+            "title": "Receives Remainder",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fund_account_id",
+          "percentage"
+        ],
+        "title": "ProposalLineIn",
+        "type": "object"
+      },
+      "ProposalLineOut": {
+        "properties": {
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "fund_code": {
+            "title": "Fund Code",
+            "type": "string"
+          },
+          "fund_name_en": {
+            "title": "Fund Name En",
+            "type": "string"
+          },
+          "fund_name_sw": {
+            "title": "Fund Name Sw",
+            "type": "string"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "percentage": {
+            "title": "Percentage",
+            "type": "string"
+          },
+          "receives_remainder": {
+            "title": "Receives Remainder",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fund_account_id",
+          "fund_code",
+          "fund_name_sw",
+          "fund_name_en",
+          "fund_type",
+          "percentage",
+          "receives_remainder"
+        ],
+        "title": "ProposalLineOut",
+        "type": "object"
+      },
+      "ProposalOut": {
+        "properties": {
+          "category_code": {
+            "title": "Category Code",
+            "type": "string"
+          },
+          "category_name_en": {
+            "title": "Category Name En",
+            "type": "string"
+          },
+          "category_name_sw": {
+            "title": "Category Name Sw",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_rules": {
+            "description": "The category's split in effect today, to compare with the proposal",
+            "items": {
+              "$ref": "#/components/schemas/RuleOut"
+            },
+            "title": "Current Rules",
+            "type": "array"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "effective_from": {
+            "format": "date",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "income_category_id": {
+            "title": "Income Category Id",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "proposed_by": {
+            "title": "Proposed By",
+            "type": "integer"
+          },
+          "proposed_by_name": {
+            "title": "Proposed By Name",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          }
+        },
+        "required": [
+          "id",
+          "income_category_id",
+          "category_code",
+          "category_name_sw",
+          "category_name_en",
+          "effective_from",
+          "reason",
+          "status",
+          "proposed_by",
+          "proposed_by_name",
+          "created_at",
+          "decided_by_name",
+          "decided_at",
+          "decision_note",
+          "lines",
+          "current_rules"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
+      "ProposalRejection": {
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "ProposalRejection",
+        "type": "object"
+      },
+      "ProposalStatus": {
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED",
+          "CANCELLED"
+        ],
+        "title": "ProposalStatus",
+        "type": "string"
+      },
       "Ref": {
         "properties": {
           "id": {
@@ -2499,6 +3290,72 @@
           "roles"
         ],
         "title": "RolesUpdate",
+        "type": "object"
+      },
+      "RuleOut": {
+        "properties": {
+          "effective_from": {
+            "format": "date",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective To"
+          },
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "fund_code": {
+            "title": "Fund Code",
+            "type": "string"
+          },
+          "fund_name_en": {
+            "title": "Fund Name En",
+            "type": "string"
+          },
+          "fund_name_sw": {
+            "title": "Fund Name Sw",
+            "type": "string"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "percentage": {
+            "title": "Percentage",
+            "type": "string"
+          },
+          "receives_remainder": {
+            "title": "Receives Remainder",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "fund_account_id",
+          "fund_code",
+          "fund_name_sw",
+          "fund_name_en",
+          "fund_type",
+          "percentage",
+          "receives_remainder",
+          "effective_from",
+          "effective_to"
+        ],
+        "title": "RuleOut",
         "type": "object"
       },
       "StatusChange": {
@@ -3136,6 +3993,284 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/allocation-rule-proposals": {
+      "get": {
+        "description": "Pending proposals by default: the pastor's to-do list.",
+        "operationId": "list_proposals_api_v1_allocation_rule_proposals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProposalStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "PENDING",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProposalOut"
+                  },
+                  "title": "Response List Proposals Api V1 Allocation Rule Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Proposals",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/allocation-rule-proposals/{proposal_id}": {
+      "get": {
+        "operationId": "get_proposal_api_v1_allocation_rule_proposals__proposal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Proposal",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/allocation-rule-proposals/{proposal_id}/approve": {
+      "post": {
+        "operationId": "approve_proposal_api_v1_allocation_rule_proposals__proposal_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Proposal",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/allocation-rule-proposals/{proposal_id}/cancel": {
+      "post": {
+        "operationId": "cancel_proposal_api_v1_allocation_rule_proposals__proposal_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Proposal",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/allocation-rule-proposals/{proposal_id}/reject": {
+      "post": {
+        "operationId": "reject_proposal_api_v1_allocation_rule_proposals__proposal_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalRejection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Proposal",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
     "/api/v1/audit-logs": {
       "get": {
         "operationId": "list_audit_logs_api_v1_audit_logs_get",
@@ -3564,6 +4699,159 @@
         ]
       }
     },
+    "/api/v1/bank-accounts": {
+      "get": {
+        "operationId": "list_bank_accounts_api_v1_bank_accounts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BankAccountOut"
+                  },
+                  "title": "Response List Bank Accounts Api V1 Bank Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Bank Accounts",
+        "tags": [
+          "finance-config"
+        ]
+      },
+      "post": {
+        "operationId": "create_bank_account_api_v1_bank_accounts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankAccountCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Bank Account",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/bank-accounts/{account_id}": {
+      "patch": {
+        "operationId": "update_bank_account_api_v1_bank_accounts__account_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankAccountUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Bank Account",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
     "/api/v1/church-profile": {
       "get": {
         "operationId": "get_church_profile_api_v1_church_profile_get",
@@ -3947,6 +5235,159 @@
         ]
       }
     },
+    "/api/v1/fund-accounts": {
+      "get": {
+        "operationId": "list_fund_accounts_api_v1_fund_accounts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FundAccountOut"
+                  },
+                  "title": "Response List Fund Accounts Api V1 Fund Accounts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Fund Accounts",
+        "tags": [
+          "finance-config"
+        ]
+      },
+      "post": {
+        "operationId": "create_fund_account_api_v1_fund_accounts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundAccountCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Fund Account",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/fund-accounts/{fund_id}": {
+      "patch": {
+        "operationId": "update_fund_account_api_v1_fund_accounts__fund_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "title": "Fund Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundAccountUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Fund Account",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "health_api_v1_health_get",
@@ -4203,6 +5644,264 @@
         "summary": "Update Household",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/income-categories": {
+      "get": {
+        "operationId": "list_income_categories_api_v1_income_categories_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IncomeCategoryOut"
+                  },
+                  "title": "Response List Income Categories Api V1 Income Categories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Income Categories",
+        "tags": [
+          "finance-config"
+        ]
+      },
+      "post": {
+        "operationId": "create_income_category_api_v1_income_categories_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncomeCategoryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeCategoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Income Category",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/income-categories/{category_id}": {
+      "patch": {
+        "operationId": "update_income_category_api_v1_income_categories__category_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "title": "Category Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncomeCategoryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeCategoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Income Category",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/income-categories/{category_id}/allocation-rule-proposals": {
+      "post": {
+        "operationId": "propose_split_api_v1_income_categories__category_id__allocation_rule_proposals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "title": "Category Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Propose Split",
+        "tags": [
+          "finance-config"
+        ]
+      }
+    },
+    "/api/v1/income-categories/{category_id}/allocation-rules": {
+      "get": {
+        "description": "The category's split history (newest first) and its proposals (newest first).",
+        "operationId": "category_rules_api_v1_income_categories__category_id__allocation_rules_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "title": "Category Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryRules"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Category Rules",
+        "tags": [
+          "finance-config"
         ]
       }
     },

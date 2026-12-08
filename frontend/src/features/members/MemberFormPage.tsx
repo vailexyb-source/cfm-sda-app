@@ -230,6 +230,13 @@ function MemberForm({ member }: { member?: Member }) {
   }
   const churchOptions = (churches.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))
 
+  // A <select> shows its saved value only if that option exists when it first renders.
+  const listsFailed = households.error ?? churches.error
+  if (listsFailed) return <Alert tone="error">{errorMessage(listsFailed)}</Alert>
+  if (!households.data || !churches.data) {
+    return <p className="text-sm text-slate-600">{t('common.loading')}</p>
+  }
+
   return (
     <>
       <PageHeader

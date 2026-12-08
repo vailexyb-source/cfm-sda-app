@@ -175,8 +175,15 @@ backend/
 **Finance configuration**
 | Method | Path | Permission |
 |---|---|---|
-| GET/POST/PATCH | `/income-categories`, `/fund-accounts`, `/bank-accounts` | `finance.config` |
-| GET/POST | `/income-categories/{id}/allocation-rules` (new effective-dated version) | `finance.config` |
+| GET | `/income-categories`, `/fund-accounts` (with each category's split in effect today) | any signed-in user |
+| POST/PATCH | `/income-categories`, `/fund-accounts` (code and type fixed once created) | `finance.config` |
+| GET | `/income-categories/{id}/allocation-rules` (split history and proposals) | any signed-in user |
+| POST | `/income-categories/{id}/allocation-rule-proposals` (new split from a date) | `finance.config` |
+| GET | `/allocation-rule-proposals` (pending by default), `/allocation-rule-proposals/{id}` | `finance.config` or `finance.config_approve` |
+| POST | `/allocation-rule-proposals/{id}/approve`, `/reject` (note required); proposer cannot decide | `finance.config_approve` |
+| POST | `/allocation-rule-proposals/{id}/cancel` | `finance.config` |
+| GET | `/bank-accounts` | `finance.config` or `banking.manage` |
+| POST/PATCH | `/bank-accounts` (last 4 digits only) | `finance.config` |
 
 **Receipting**
 | Method | Path | Permission |

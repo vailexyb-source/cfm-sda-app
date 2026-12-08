@@ -93,3 +93,16 @@ def require_unscoped(permission: str) -> Callable[[Principal], Awaitable[Princip
 
     dependency.__name__ = f"require_unscoped_{permission.replace('.', '_')}"
     return dependency
+
+
+def require_any(*permissions: str) -> Callable[[Principal], Awaitable[Principal]]:
+    """The caller must hold at least one of the permissions (e.g. the treasurer who
+    proposes a split change and the pastor who approves it both see proposals)."""
+
+    async def dependency(principal: PrincipalDep) -> Principal:
+        if not any(principal.has(p) for p in permissions):
+            raise forbidden()
+        return principal
+
+    dependency.__name__ = "require_any_" + "_".join(p.replace(".", "_") for p in permissions)
+    return dependency

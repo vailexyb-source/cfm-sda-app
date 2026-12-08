@@ -16,7 +16,19 @@ export const HOUSEHOLD_ROLES = ['HEAD', 'SPOUSE', 'CHILD', 'RELATIVE', 'OTHER'] 
 export const JOIN_METHODS = ['BAPTISM', 'PROFESSION_OF_FAITH', 'TRANSFER_IN', 'OTHER'] as const
 export const AGE_BANDS = ['0-12', '13-18', '19-35', '36-59', '60+', 'UNKNOWN'] as const
 
-export type EnumGroup = 'status' | 'gender' | 'marital' | 'householdRole' | 'joinMethod' | 'ageBand'
+export type EnumGroup =
+  | 'status'
+  | 'gender'
+  | 'marital'
+  | 'householdRole'
+  | 'joinMethod'
+  | 'ageBand'
+  | 'fundType'
+  | 'bankType'
+  | 'proposalStatus'
+
+export const FUND_TYPES = ['CONFERENCE', 'LOCAL'] as const
+export const BANK_TYPES = ['BANK', 'MOBILE_MONEY', 'CASH'] as const
 
 /** Fields whose stored values are enum codes, for showing them in the change history. */
 export const ENUM_FIELDS: Record<string, EnumGroup> = {

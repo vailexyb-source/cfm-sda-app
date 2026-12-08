@@ -44,16 +44,24 @@ export function hasPermission(me: Me, code: string): boolean {
 }
 
 /**
- * May the signed-in user use this permission? With `wholeChurch`, a grant limited to some
- * departments does not count (members, until department membership exists: gap G20).
- * Only for showing or hiding UI: the server checks every request.
+ * May the signed-in user use this permission (or, given a list, any of them)? With
+ * `wholeChurch`, a grant limited to some departments does not count (members, until
+ * department membership exists: gap G20). Only for showing or hiding UI: the server
+ * checks every request.
  */
-export function can(me: Me, code: string, { wholeChurch = false } = {}): boolean {
-  if (!hasPermission(me, code)) return false
-  return !wholeChurch || me.permissions[code] === null
+export function can(
+  me: Me,
+  code: string | readonly string[],
+  { wholeChurch = false } = {},
+): boolean {
+  const codes = typeof code === 'string' ? [code] : code
+  return codes.some((c) => hasPermission(me, c) && (!wholeChurch || me.permissions[c] === null))
 }
 
-export function useCan(code: string, options?: { wholeChurch?: boolean }): boolean {
+export function useCan(
+  code: string | readonly string[],
+  options?: { wholeChurch?: boolean },
+): boolean {
   const { state } = useAuth()
   return state.status === 'signedIn' && can(state.me, code, options)
 }

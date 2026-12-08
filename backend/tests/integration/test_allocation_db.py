@@ -24,7 +24,11 @@ async def category_ids(session: AsyncSession) -> dict[str, int]:
 async def test_every_seeded_category_has_a_valid_rule_schedule(conn: AsyncConnection) -> None:
     session = AsyncSession(bind=conn)
     rules = await repository.all_rules(session)
-    assert len(rules) == len(await category_ids(session))
+    # API tests add T_... categories, some never given a split; every seeded one has one.
+    seeded = {
+        cid for code, cid in (await category_ids(session)).items() if not code.startswith("T_")
+    }
+    assert seeded <= rules.keys()
     assert {cid: schedule_problems(r) for cid, r in rules.items() if schedule_problems(r)} == {}
 
 

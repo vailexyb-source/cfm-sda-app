@@ -14,7 +14,7 @@ interface NavItem {
   to: string
   label: string
   /** Hidden from users without it; the server checks every request anyway. */
-  permission?: string
+  permission?: string | readonly string[]
   options?: { wholeChurch: boolean }
 }
 
@@ -31,6 +31,18 @@ const NAV: NavItem[] = [
     label: 'nav.households',
     permission: 'members.read',
     options: { wholeChurch: true },
+  },
+  { to: '/finance/categories', label: 'nav.categories', permission: 'finance.config' },
+  { to: '/finance/funds', label: 'nav.funds', permission: 'finance.config' },
+  {
+    to: '/finance/proposals',
+    label: 'nav.proposals',
+    permission: ['finance.config', 'finance.config_approve'],
+  },
+  {
+    to: '/finance/bank-accounts',
+    label: 'nav.bankAccounts',
+    permission: ['finance.config', 'banking.manage'],
   },
   { to: '/settings/church', label: 'nav.churchProfile', permission: 'settings.manage' },
   { to: '/settings/departments', label: 'nav.departments', permission: 'settings.manage' },

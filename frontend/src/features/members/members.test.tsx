@@ -206,6 +206,56 @@ describe('registering a member', () => {
   })
 })
 
+describe('editing a member', () => {
+  it('shows the saved household and previous church once their lists arrive', async () => {
+    mockApi({
+      ...session(),
+      'GET /api/v1/members/7': () =>
+        json(200, member({ previous_church: { id: 4, name: 'Kanisa la Zamani' } })),
+      'GET /api/v1/households': () =>
+        json(200, {
+          items: [
+            {
+              id: 2,
+              name: 'Familia Nyingine',
+              address: null,
+              phone: null,
+              is_active: true,
+              member_count: 1,
+            },
+            {
+              id: 3,
+              name: 'Familia ya Mfano',
+              address: null,
+              phone: null,
+              is_active: true,
+              member_count: 2,
+            },
+          ],
+          total: 2,
+          page: 1,
+          page_size: 200,
+        }),
+      'GET /api/v1/churches': () =>
+        json(200, [
+          {
+            id: 4,
+            name: 'Kanisa la Zamani',
+            district_name: null,
+            conference_name: null,
+            address: null,
+            phone: null,
+            email: null,
+          },
+        ]),
+    })
+    renderApp('/members/7/edit')
+    expect(await screen.findByLabelText('Familia')).toHaveValue('3')
+    expect(screen.getByLabelText('Kanisa la awali')).toHaveValue('4')
+    expect(screen.getByLabelText('Hali ya ndoa')).toHaveValue('MARRIED')
+  })
+})
+
 describe('member profile', () => {
   it('shows details, status history and change history', async () => {
     mockApi({

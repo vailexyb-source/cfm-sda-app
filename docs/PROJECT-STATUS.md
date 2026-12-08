@@ -28,8 +28,8 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | 4a | Frontend login, password change, MFA enrolment screens | ✅ | "Add sign-in, password change and two-step setup screens" | Generated API client (G9). Not yet tried in a browser against the live API (G17) |
 | 4b | Receipt allocation engine (58/42 split, rounding remainder, effective dates), tests first | ✅ | "Add the receipt allocation engine" | Matches all 46 Sadaka ya Pamoja rows of the workbook to the cent. P1–P5 are total-formula errors: they matter for the import (Phase 4), not for the engine |
 | 5 | Church profile, departments, members and households API + screens | ✅ | "Add church profile, departments, members and households API", "Add member, household and settings screens" | Screens: member list (search, filters, Excel export), register/edit with duplicate warning, profile with status change and change history, households, church profile, departments; navigation by permission. Tested with a mocked API only (G17) |
-| 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ⬜ | | **Next.** Split change needs treasurer + pastor |
-| 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ⬜ | | Maker-checker in DB already |
+| 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ✅ | "Add finance configuration: categories, funds, split approvals, bank accounts" | A split change is a proposal the pastor approves (new tables, migration 0006); it may not start before existing rules or receipts, so history never changes. Tested on MariaDB 11.8 at port 3306 |
+| 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ⬜ | | **Next.** Maker-checker in DB already |
 | 8 | Bank deposits and collected-vs-banked | ⬜ | | |
 | 9 | Taarifa ya Mwezi report (screen, PDF, Excel) | ⬜ | | Needs WeasyPrint (+ Pango) |
 | 10 | Phase 1 end-to-end tests and user acceptance with the treasurer | ⬜ | | One month in parallel with Excel |
@@ -48,15 +48,15 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 
 | Check | Result | Where it runs |
 |---|---|---|
-| Backend unit tests (schema conventions, reference data, security helpers, settings, CLI, allocation engine, text/phone helpers) | 251 pass | Anywhere |
-| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests, 20 church/department/member/household API tests) | 58 pass, also with the accounts at host `'localhost'` as on a server (G12 check) | Needs a migrated MariaDB; skip otherwise |
+| Backend unit tests (schema conventions, reference data, security helpers, settings, CLI, allocation engine, text/phone helpers, settings for root on development PCs) | 267 pass | Anywhere |
+| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests, 20 church/department/member/household API tests, 6 finance configuration API tests) | 57 pass and 8 skip on this PC (root account: the 8 limited-account privilege tests skip). The step 6 tests and the grants of migration 0006 have **not yet run as `cfm_app`**; CI does that on first push | Needs a migrated MariaDB; skip otherwise |
 | `alembic check` (models vs migrations) | No drift | Needs MariaDB |
 | Allocation engine vs the workbook's own 58/42 cells | 46 of 46 rows equal (one-off check; the workbook is not in the tests, PDPA) | Dev PC with the workbook |
 | Migration round trip (upgrade → downgrade → upgrade) | Clean | Needs MariaDB |
 | Frontend lint, types, build, `npm audit` | Pass | Anywhere |
-| Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard; permission-gated navigation, member list search and filter, registration with validation and duplicate warning, server rule errors, profile and status change, language saved to the profile, church profile, departments, households | 32 pass | Anywhere |
+| Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard; permission-gated navigation, member list search and filter, registration with validation and duplicate warning, server rule errors, profile and status change, language saved to the profile, church profile, departments, households; finance navigation, category list, split proposal with total check and server errors, pastor approval and rejection, no self-approval, bank account last 4 digits; member edit form shows saved choices | 41 pass | Anywhere |
 | `frontend/openapi.json` and `src/api/schema.d.ts` up to date | Checked in CI | CI |
-| Screens in a real browser against the running API | **Not done yet** (G17) | Needs MariaDB + API + `npm run dev` |
+| Screens in a real browser against the running API | **Not done yet** (G17) | MariaDB 11.8 now runs on this PC; needs the API + `npm run dev` |
 | ruff, mypy (strict), bandit, pip-audit, npm audit | Clean | Anywhere |
 | CI on GitHub | **Not run yet** | First push |
 | Deploy scripts: bash syntax (`bash -n`), settings-file loader | Pass | Anywhere with bash |
@@ -123,6 +123,7 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | G20 | Department leaders (`members.read` limited to a department) are refused all member endpoints: members cannot be matched to departments until department membership exists | Security §4.2 | Phase 3 (leadership/department membership), then serve "own department, basic fields" |
 | G21 | Member search has no department filter (BR-MEM-06) for the same reason | BRS BR-MEM-06 | Phase 3 |
 | G22 | Member photo upload (BR-MEM-08, "could") not built | BRS | With attachments (Phase 3 assets) |
+| G24 | Security §7.3 wants an alert when an allocation rule changes; changes are only in the audit log and the proposal history | Security §7.3 | With G4 (notifications) |
 | G23 | Member change history shows a changed household or previous church as its id number, not its name | BRS BR-MEM-03 | Resolve names in `GET /members/{id}/history` when it matters to users |
 | G19 | The 30-minute idle sign-out is per browser tab; an active second tab does not keep the first one signed in | Security §3 | Accept (safer), or share activity between tabs with `BroadcastChannel` |
 
@@ -149,6 +150,9 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | Screens after sign-in are loaded on first visit (route code splitting): the first download fell from 195 kB to 151 kB gzipped | — |
 | openapi-typescript runs from `frontend/tools/openapi/` with TypeScript 5 (it does not work with the app's TypeScript 7) | Tech Stack §1, README |
 | Development PCs may run the app and migrations as `root` (grants skipped, privilege tests skipped); refused when `APP_ENV` is staging or production. This PC uses that, on a native MariaDB at port 3306 (being upgraded from 10.4 to 11.8) | Deployment Guide §9 |
+| Split changes go through `allocation_rule_proposals` (+ lines): proposed with `finance.config`, approved or rejected by another user with `finance.config_approve`; approval closes the open rules the day before and inserts the new ones. A new split may not start on or before an existing rule start or a week that already has receipts for the category | DB Design §3.5, System Design §2.4 |
+| A new income category has no split until its first proposal is approved | DB Design §3.5 |
+| Fund account code and type, category code and receipt section, bank account type and fund type are fixed once created (reports and deposits group by them) | System Design §2.4 |
 | Backups encrypted with age to **public keys** held off the server, not a passphrase (age cannot read a passphrase unattended; a stolen backup is then unreadable) | Deployment Guide §3.4, §6; Security §8 |
 | `DB_APP_HOST` setting for the host of the `cfm_app` account; `.env.example` gains `CFM_REPO_URL`, `DB_BACKUP_*`, `BACKUP_AGE_RECIPIENTS_FILE`, loses `CFM_DOMAIN`, `CFM_VERSION`, `DB_ROOT_PASSWORD`, `BACKUP_PASSPHRASE` | Deployment Guide §3.4; Tech Stack §3.2 (now points to `.env.example` instead of copying it) |
 | `cfm_backup` also gets `SHOW CREATE ROUTINE` (for `--routines`) | Deployment Guide §3.3 |
@@ -169,3 +173,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-07 | Step 4b: allocation engine with rule-set and schedule checks; reconciled with the workbook's 58/42 cells. |
 | 2026-12-07 | Step 5 done: member, household and settings screens with React Hook Form + Zod; language saved to the profile (G18 fixed); G23 added. |
 | 2026-12-08 | Development database moved to the native MariaDB on port 3306 with `root`; root-as-app allowed in development only. |
+| 2026-12-08 | Development database: native MariaDB 11.8.10 on port 3306 (upgraded from 10.4), migrated, full suite passing. Step 6 done: finance configuration API and screens with pastor approval of split changes (migration 0006); G24 added. |

@@ -30,7 +30,11 @@
     "members": "Waumini",
     "households": "Familia",
     "churchProfile": "Taarifa za kanisa",
-    "departments": "Idara"
+    "departments": "Idara",
+    "categories": "Aina za mapato",
+    "funds": "Mifuko ya fedha",
+    "proposals": "Idhini ya mgawanyo",
+    "bankAccounts": "Akaunti za benki"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -119,7 +123,27 @@
     "DATE_OF_BIRTH_TOO_EARLY": "Hakiki mwaka wa kuzaliwa.",
     "JOIN_DATE_BEFORE_BIRTH": "Tarehe ya kujiunga iko kabla ya tarehe ya kuzaliwa.",
     "BAPTISM_DATE_BEFORE_BIRTH": "Tarehe ya ubatizo iko kabla ya tarehe ya kuzaliwa.",
-    "HOUSEHOLD_ROLE_WITHOUT_HOUSEHOLD": "Chagua familia kabla ya nafasi ndani yake."
+    "HOUSEHOLD_ROLE_WITHOUT_HOUSEHOLD": "Chagua familia kabla ya nafasi ndani yake.",
+    "FUND_CODE_TAKEN": "Mfuko mwingine tayari una msimbo huu.",
+    "FUND_NOT_FOUND": "Mfuko haukupatikana.",
+    "FUND_INACTIVE": "Mmoja wa mifuko hautumiki tena.",
+    "FUND_IN_USE": "Mfuko huu uko kwenye mgawanyo wa sasa au ujao. Badilisha migawanyo hiyo kwanza.",
+    "DEPARTMENT_ON_CONFERENCE_FUND": "Mfuko wa kanisa mahalia tu ndio unaweza kuwa wa idara.",
+    "CATEGORY_CODE_TAKEN": "Aina nyingine ya mapato tayari ina msimbo huu.",
+    "CATEGORY_NOT_FOUND": "Aina ya mapato haikupatikana.",
+    "CATEGORY_INACTIVE": "Aina hii ya mapato haitumiki.",
+    "PROPOSAL_PENDING": "Badiliko la mgawanyo wa aina hii tayari linasubiri idhini.",
+    "PROPOSAL_NOT_FOUND": "Pendekezo la mgawanyo halikupatikana.",
+    "PROPOSAL_NOT_PENDING": "Pendekezo hili limekwisha amuliwa.",
+    "PROPOSER_CANNOT_DECIDE": "Wewe ndiye uliyependekeza; mtu mwingine aidhinishe au akatae.",
+    "EFFECTIVE_FROM_NOT_AFTER_CURRENT": "Mgawanyo mpya uanze baada ya tarehe ya kuanza ya mgawanyo wa sasa.",
+    "EFFECTIVE_FROM_BEFORE_RECEIPTS": "Kuna risiti za aina hii tarehe hiyo au baadaye. Chagua tarehe ya baadaye: takwimu za nyuma hazibadiliki.",
+    "RULES_NOT_100": "Asilimia lazima zijumlishe 100 kamili.",
+    "REMAINDER_RULE_COUNT": "Mfuko mmoja tu upokee salio la kuzungushwa.",
+    "DUPLICATE_FUND": "Mfuko mmoja umeonekana mara mbili.",
+    "PERCENTAGE_RANGE": "Kila asilimia iwe kati ya 0.01 na 100.",
+    "NO_RULES": "Aina hii haina mgawanyo kwa tarehe hiyo.",
+    "BANK_ACCOUNT_NOT_FOUND": "Akaunti ya benki haikupatikana."
   },
   "validation": {
     "required": "Inahitajika",
@@ -134,7 +158,12 @@
     "prefix": "Herufi kubwa 2 hadi 6, mfano MKG",
     "number": "Weka namba kamili",
     "range": "Kati ya 1 na 365",
-    "code": "Herufi kubwa, tarakimu na _; ianze na herufi"
+    "code": "Herufi kubwa, tarakimu na _; ianze na herufi",
+    "percentage": "Asilimia kati ya 0.01 na 100, desimali 2 tu",
+    "total100": "Asilimia lazima zijumlishe 100 kamili",
+    "fundTwice": "Kila mfuko uonekane mara moja tu",
+    "remainder": "Chagua mfuko unaopokea salio la kuzungushwa",
+    "last4": "Tarakimu 4 kamili"
   },
   "members": {
     "title": "Waumini",
@@ -248,6 +277,21 @@
       "36-59": "36–59",
       "60+": "60 na zaidi",
       "UNKNOWN": "Haujulikani"
+    },
+    "fundType": {
+      "CONFERENCE": "Konferensi (fedha za amana)",
+      "LOCAL": "Kanisa mahalia"
+    },
+    "bankType": {
+      "BANK": "Benki",
+      "MOBILE_MONEY": "Pesa kwa simu",
+      "CASH": "Taslimu"
+    },
+    "proposalStatus": {
+      "PENDING": "Inasubiri idhini",
+      "APPROVED": "Imeidhinishwa",
+      "REJECTED": "Imekataliwa",
+      "CANCELLED": "Imeondolewa"
     }
   },
   "households": {
@@ -296,6 +340,83 @@
       "description": "Maelezo",
       "order": "Mpangilio",
       "active": "Inatumika"
+    }
+  },
+  "finance": {
+    "code": "Msimbo",
+    "codeHint": "Haubadiliki baada ya kuhifadhi; ripoti na uingizaji huutumia",
+    "name": "Jina",
+    "nameSw": "Jina kwa Kiswahili",
+    "nameEn": "Jina kwa Kiingereza",
+    "fundType": "Aina ya mfuko",
+    "fund": "Mfuko",
+    "share": "Sehemu",
+    "inUse": "Inatumika",
+    "remainder": "salio",
+    "remainderHint": "Sehemu zinazungushwa hadi senti; mfuko wenye “salio” hupokea kinachobaki, hivyo sehemu hujumlisha kiasi kilichotolewa kila mara.",
+    "funds": {
+      "title": "Mifuko ya fedha",
+      "explain": "Fedha zinapokwenda: mistari ya taarifa za Konferensi na za kanisa mahalia.",
+      "new": "Mfuko mpya",
+      "edit": "Hariri mfuko",
+      "department": "Idara"
+    },
+    "bank": {
+      "title": "Akaunti za benki",
+      "explain": "Akaunti ambazo kanisa huweka fedha. Tarakimu 4 za mwisho tu za namba huhifadhiwa.",
+      "new": "Akaunti mpya",
+      "edit": "Hariri akaunti",
+      "none": "Bado hakuna akaunti za benki.",
+      "institution": "Benki au mtoa huduma",
+      "type": "Aina ya akaunti",
+      "number": "Namba",
+      "last4": "Tarakimu 4 za mwisho za namba ya akaunti",
+      "last4Hint": "Zinatosha kutambua akaunti kwenye risiti ya benki; namba kamili haihifadhiwi",
+      "nameHint": "mfano Akaunti ya kanisa mahalia"
+    },
+    "categories": {
+      "title": "Aina za mapato",
+      "explain": "Watoaji wanachotolea: safu za risiti. Kila aina hugawanywa kwenye mifuko.",
+      "new": "Aina mpya ya mapato",
+      "edit": "Hariri aina ya mapato",
+      "currentSplit": "Mgawanyo wa sasa",
+      "noSplit": "Bado haina mgawanyo: risiti haziwezi kuitumia",
+      "grid": "Sehemu ya risiti",
+      "splitAfter": "Baada ya kuhifadhi, fungua aina hii upendekeze mgawanyo wake; utaanza kutumika mchungaji akiidhinisha.",
+      "history": "Historia ya mgawanyo",
+      "from": "Kuanzia",
+      "to": "Hadi",
+      "open": "unaendelea"
+    },
+    "proposals": {
+      "title": "Idhini ya mgawanyo",
+      "explain": "Mabadiliko ya jinsi sadaka zinavyogawanywa huanza tu mchungaji akiyaidhinisha. Risiti zilizokwisha ingizwa hubaki na mgawanyo wa tarehe yake.",
+      "none": "Hakuna mabadiliko ya mgawanyo yanayosubiri.",
+      "awaiting": "Inasubiri idhini",
+      "new": "Pendekeza mgawanyo mpya",
+      "lines": "Mifuko na asilimia",
+      "fund": "Mfuko {{n}}",
+      "percent": "% {{n}}",
+      "removeLine": "Ondoa mstari {{n}}",
+      "addLine": "+ Ongeza mfuko",
+      "total": "Jumla: {{total}}%",
+      "effectiveFrom": "Unaanza tarehe",
+      "effectiveHint": "Iwe baada ya mwanzo wa mgawanyo wa sasa na baada ya wiki ya mwisho yenye risiti za aina hii",
+      "reason": "Sababu",
+      "send": "Tuma kwa idhini",
+      "cardLabel": "Badiliko la mgawanyo wa {{category}}",
+      "from": "Kuanzia {{date}}",
+      "by": "imependekezwa na {{name}} tarehe {{date}}",
+      "proposed": "Mgawanyo unaopendekezwa",
+      "decision": "Uamuzi",
+      "approve": "Idhinisha",
+      "reject": "Kataa",
+      "withdraw": "Ondoa pendekezo",
+      "ownProposal": "Wewe ndiye uliyependekeza badiliko hili, hivyo mtu mwingine aliidhinishe.",
+      "approveWarning": "Kuanzia {{date}}, risiti mpya za aina hii zitagawanywa hivi. Haiwezi kutenduliwa; badiliko jingine litahitaji pendekezo jipya.",
+      "rejectNote": "Kwa nini linakataliwa?",
+      "note": "Maelezo (si lazima)",
+      "past": "Mapendekezo ya awali"
     }
   }
 }

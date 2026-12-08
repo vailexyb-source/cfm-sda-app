@@ -15,7 +15,15 @@ import {
   MemberFormPage,
   MemberProfilePage,
   MembersListPage,
+  BankAccountsPage,
+  CategoriesPage,
+  CategoryPage,
+  FundAccountsPage,
+  ProposalsPage,
 } from './lazyPages'
+
+// The treasurer proposes split changes; the pastor reviews them (Security §4.2).
+const FINANCE_REVIEW = ['finance.config', 'finance.config_approve']
 
 export const routes: RouteObject[] = [
   {
@@ -91,6 +99,46 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code="settings.manage">
                 <ChurchProfilePage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'finance/categories',
+            element: (
+              <RequirePermission code="finance.config">
+                <CategoriesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'finance/categories/:id',
+            element: (
+              <RequirePermission code={FINANCE_REVIEW}>
+                <CategoryPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'finance/funds',
+            element: (
+              <RequirePermission code="finance.config">
+                <FundAccountsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'finance/proposals',
+            element: (
+              <RequirePermission code={FINANCE_REVIEW}>
+                <ProposalsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'finance/bank-accounts',
+            element: (
+              <RequirePermission code={['finance.config', 'banking.manage']}>
+                <BankAccountsPage />
               </RequirePermission>
             ),
           },

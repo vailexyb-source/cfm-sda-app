@@ -56,8 +56,10 @@ async def _make_batch(conn: AsyncConnection, prepared_by: int) -> int:
 
 
 async def test_reference_data_is_seeded(conn: AsyncConnection) -> None:
-    # API tests add departments with codes T_... and cannot delete them: count the seed only.
-    only_seed = {"departments": r" WHERE code NOT LIKE 'T\_%'"}
+    # API tests add departments, funds and categories with codes T_... and cannot delete
+    # them: count the seed only.
+    not_test = r" WHERE code NOT LIKE 'T\_%'"
+    only_seed = {t: not_test for t in ("departments", "fund_accounts", "income_categories")}
     counts = {
         table: (
             await conn.execute(text(f"SELECT COUNT(*) FROM {table}{only_seed.get(table, '')}"))

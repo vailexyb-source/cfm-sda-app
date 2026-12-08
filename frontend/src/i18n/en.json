@@ -30,7 +30,11 @@
     "members": "Members",
     "households": "Households",
     "churchProfile": "Church profile",
-    "departments": "Departments"
+    "departments": "Departments",
+    "categories": "Income categories",
+    "funds": "Fund accounts",
+    "proposals": "Split approvals",
+    "bankAccounts": "Bank accounts"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -119,7 +123,27 @@
     "DATE_OF_BIRTH_TOO_EARLY": "Check the year of birth.",
     "JOIN_DATE_BEFORE_BIRTH": "The date joined is before the date of birth.",
     "BAPTISM_DATE_BEFORE_BIRTH": "The baptism date is before the date of birth.",
-    "HOUSEHOLD_ROLE_WITHOUT_HOUSEHOLD": "Choose the household before the role in it."
+    "HOUSEHOLD_ROLE_WITHOUT_HOUSEHOLD": "Choose the household before the role in it.",
+    "FUND_CODE_TAKEN": "Another fund account already has this code.",
+    "FUND_NOT_FOUND": "The fund account was not found.",
+    "FUND_INACTIVE": "One of the fund accounts is no longer in use.",
+    "FUND_IN_USE": "This fund is in a current or future split. Change those splits first.",
+    "DEPARTMENT_ON_CONFERENCE_FUND": "Only a local fund can belong to a department.",
+    "CATEGORY_CODE_TAKEN": "Another income category already has this code.",
+    "CATEGORY_NOT_FOUND": "The income category was not found.",
+    "CATEGORY_INACTIVE": "This income category is not in use.",
+    "PROPOSAL_PENDING": "A split change for this category is already waiting for approval.",
+    "PROPOSAL_NOT_FOUND": "The split proposal was not found.",
+    "PROPOSAL_NOT_PENDING": "This proposal has already been decided.",
+    "PROPOSER_CANNOT_DECIDE": "You proposed this change; someone else must approve or reject it.",
+    "EFFECTIVE_FROM_NOT_AFTER_CURRENT": "The new split must start after the current split's start date.",
+    "EFFECTIVE_FROM_BEFORE_RECEIPTS": "Receipts for this category exist on or after that date. Choose a later date: past figures never change.",
+    "RULES_NOT_100": "The percentages must add up to exactly 100.",
+    "REMAINDER_RULE_COUNT": "Exactly one fund must take the rounding remainder.",
+    "DUPLICATE_FUND": "A fund account appears twice.",
+    "PERCENTAGE_RANGE": "Each percentage must be from 0.01 to 100.",
+    "NO_RULES": "This category has no split for that date.",
+    "BANK_ACCOUNT_NOT_FOUND": "The bank account was not found."
   },
   "validation": {
     "required": "Required",
@@ -134,7 +158,12 @@
     "prefix": "2 to 6 capital letters, e.g. MKG",
     "number": "Enter a whole number",
     "range": "Between 1 and 365",
-    "code": "Capital letters, digits and _; starts with a letter"
+    "code": "Capital letters, digits and _; starts with a letter",
+    "percentage": "A percentage from 0.01 to 100, at most 2 decimals",
+    "total100": "The percentages must add up to exactly 100",
+    "fundTwice": "Each fund account may appear only once",
+    "remainder": "Choose the fund that takes the rounding remainder",
+    "last4": "Exactly 4 digits"
   },
   "members": {
     "title": "Members",
@@ -248,6 +277,21 @@
       "36-59": "36–59",
       "60+": "60 and over",
       "UNKNOWN": "Not known"
+    },
+    "fundType": {
+      "CONFERENCE": "Conference (trust funds)",
+      "LOCAL": "Local church"
+    },
+    "bankType": {
+      "BANK": "Bank",
+      "MOBILE_MONEY": "Mobile money",
+      "CASH": "Cash"
+    },
+    "proposalStatus": {
+      "PENDING": "Awaiting approval",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Withdrawn"
     }
   },
   "households": {
@@ -296,6 +340,83 @@
       "description": "Description",
       "order": "Order",
       "active": "Active"
+    }
+  },
+  "finance": {
+    "code": "Code",
+    "codeHint": "Fixed once saved; reports and imports use it",
+    "name": "Name",
+    "nameSw": "Name in Swahili",
+    "nameEn": "Name in English",
+    "fundType": "Fund type",
+    "fund": "Fund account",
+    "share": "Share",
+    "inUse": "In use",
+    "remainder": "remainder",
+    "remainderHint": "Shares are rounded to the cent; the fund marked “remainder” receives what rounding leaves, so the shares always add up to the amount given.",
+    "funds": {
+      "title": "Fund accounts",
+      "explain": "Where money lands: the lines of the Conference and local reports.",
+      "new": "New fund account",
+      "edit": "Edit fund account",
+      "department": "Department"
+    },
+    "bank": {
+      "title": "Bank accounts",
+      "explain": "Accounts the church deposits into. Only the last 4 digits of a number are kept.",
+      "new": "New bank account",
+      "edit": "Edit bank account",
+      "none": "No bank accounts yet.",
+      "institution": "Bank or provider",
+      "type": "Account type",
+      "number": "Number",
+      "last4": "Last 4 digits of the account number",
+      "last4Hint": "Enough to recognise the account on a slip; the full number is never stored",
+      "nameHint": "e.g. Local fund account"
+    },
+    "categories": {
+      "title": "Income categories",
+      "explain": "What givers give towards: the columns of the receipt. Each splits into fund accounts.",
+      "new": "New income category",
+      "edit": "Edit income category",
+      "currentSplit": "Current split",
+      "noSplit": "No split yet: receipts cannot use this category",
+      "grid": "Receipt section",
+      "splitAfter": "After saving, open the category and propose its split; it applies once the pastor approves it.",
+      "history": "Split history",
+      "from": "From",
+      "to": "To",
+      "open": "open"
+    },
+    "proposals": {
+      "title": "Split approvals",
+      "explain": "Changes to how offerings are split take effect only after the pastor approves them. Receipts already entered keep the split of their date.",
+      "none": "No split changes are waiting.",
+      "awaiting": "Awaiting approval",
+      "new": "Propose a new split",
+      "lines": "Fund accounts and percentages",
+      "fund": "Fund account {{n}}",
+      "percent": "% {{n}}",
+      "removeLine": "Remove line {{n}}",
+      "addLine": "+ Add a fund account",
+      "total": "Total: {{total}}%",
+      "effectiveFrom": "Applies from",
+      "effectiveHint": "Must be after the current split's start and after the last week with receipts for this category",
+      "reason": "Reason",
+      "send": "Send for approval",
+      "cardLabel": "Split change for {{category}}",
+      "from": "From {{date}}",
+      "by": "proposed by {{name}} on {{date}}",
+      "proposed": "Proposed split",
+      "decision": "Decision",
+      "approve": "Approve",
+      "reject": "Reject",
+      "withdraw": "Withdraw",
+      "ownProposal": "You proposed this change, so someone else must approve it.",
+      "approveWarning": "From {{date}}, new receipts in this category will be split this way. This cannot be undone; a later change needs a new proposal.",
+      "rejectNote": "Why is it rejected?",
+      "note": "Note (optional)",
+      "past": "Earlier proposals"
     }
   }
 }

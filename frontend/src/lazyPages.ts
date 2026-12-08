@@ -22,3 +22,18 @@ export const ChurchProfilePage = lazy(() =>
 export const DepartmentsPage = lazy(() =>
   import('./features/settings/DepartmentsPage').then((m) => ({ default: m.DepartmentsPage })),
 )
+export const BankAccountsPage = lazy(() =>
+  import('./features/finance/BankAccountsPage').then((m) => ({ default: m.BankAccountsPage })),
+)
+export const CategoriesPage = lazy(() =>
+  import('./features/finance/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
+)
+export const CategoryPage = lazy(() =>
+  import('./features/finance/CategoryPage').then((m) => ({ default: m.CategoryPage })),
+)
+export const FundAccountsPage = lazy(() =>
+  import('./features/finance/FundAccountsPage').then((m) => ({ default: m.FundAccountsPage })),
+)
+export const ProposalsPage = lazy(() =>
+  import('./features/finance/ProposalsPage').then((m) => ({ default: m.ProposalsPage })),
+)

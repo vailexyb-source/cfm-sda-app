@@ -4,6 +4,94 @@
  */
 
 export interface paths {
+    "/api/v1/allocation-rule-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Proposals
+         * @description Pending proposals by default: the pastor's to-do list.
+         */
+        get: operations["list_proposals_api_v1_allocation_rule_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/allocation-rule-proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Proposal */
+        get: operations["get_proposal_api_v1_allocation_rule_proposals__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/allocation-rule-proposals/{proposal_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Proposal */
+        post: operations["approve_proposal_api_v1_allocation_rule_proposals__proposal_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/allocation-rule-proposals/{proposal_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Proposal */
+        post: operations["cancel_proposal_api_v1_allocation_rule_proposals__proposal_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/allocation-rule-proposals/{proposal_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Proposal */
+        post: operations["reject_proposal_api_v1_allocation_rule_proposals__proposal_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-logs": {
         parameters: {
             query?: never;
@@ -123,6 +211,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bank-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Bank Accounts */
+        get: operations["list_bank_accounts_api_v1_bank_accounts_get"];
+        put?: never;
+        /** Create Bank Account */
+        post: operations["create_bank_account_api_v1_bank_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bank-accounts/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Bank Account */
+        patch: operations["update_bank_account_api_v1_bank_accounts__account_id__patch"];
+        trace?: never;
+    };
     "/api/v1/church-profile": {
         parameters: {
             query?: never;
@@ -211,6 +334,41 @@ export interface paths {
         patch: operations["update_department_api_v1_departments__department_id__patch"];
         trace?: never;
     };
+    "/api/v1/fund-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Fund Accounts */
+        get: operations["list_fund_accounts_api_v1_fund_accounts_get"];
+        put?: never;
+        /** Create Fund Account */
+        post: operations["create_fund_account_api_v1_fund_accounts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-accounts/{fund_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Fund Account */
+        patch: operations["update_fund_account_api_v1_fund_accounts__fund_id__patch"];
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -262,6 +420,78 @@ export interface paths {
         head?: never;
         /** Update Household */
         patch: operations["update_household_api_v1_households__household_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/income-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Income Categories */
+        get: operations["list_income_categories_api_v1_income_categories_get"];
+        put?: never;
+        /** Create Income Category */
+        post: operations["create_income_category_api_v1_income_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/income-categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Income Category */
+        patch: operations["update_income_category_api_v1_income_categories__category_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/income-categories/{category_id}/allocation-rule-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Split */
+        post: operations["propose_split_api_v1_income_categories__category_id__allocation_rule_proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/income-categories/{category_id}/allocation-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Category Rules
+         * @description The category's split history (newest first) and its proposals (newest first).
+         */
+        get: operations["category_rules_api_v1_income_categories__category_id__allocation_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/me": {
@@ -615,6 +845,59 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** BankAccountCreate */
+        BankAccountCreate: {
+            /** Account No Last4 */
+            account_no_last4?: string | null;
+            account_type: components["schemas"]["BankAccountType"];
+            fund_type: components["schemas"]["FundType"];
+            /** Institution */
+            institution: string;
+            /** Name */
+            name: string;
+        };
+        /** BankAccountOut */
+        BankAccountOut: {
+            /** Account No Last4 */
+            account_no_last4: string | null;
+            account_type: components["schemas"]["BankAccountType"];
+            fund_type: components["schemas"]["FundType"];
+            /** Id */
+            id: number;
+            /** Institution */
+            institution: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+        };
+        /**
+         * BankAccountType
+         * @enum {string}
+         */
+        BankAccountType: "BANK" | "MOBILE_MONEY" | "CASH";
+        /** BankAccountUpdate */
+        BankAccountUpdate: {
+            /** Account No Last4 */
+            account_no_last4?: string | null;
+            /** Institution */
+            institution?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name */
+            name?: string | null;
+        };
+        /**
+         * CategoryRules
+         * @description A category's whole split history, newest first, and its open proposal.
+         */
+        CategoryRules: {
+            category: components["schemas"]["IncomeCategoryOut"];
+            /** Proposals */
+            proposals: components["schemas"]["ProposalOut"][];
+            /** Rules */
+            rules: components["schemas"]["RuleOut"][];
+        };
         /** ChurchCreate */
         ChurchCreate: {
             /** Address */
@@ -791,6 +1074,62 @@ export interface components {
             /** Field */
             field: string;
         };
+        /** FundAccountCreate */
+        FundAccountCreate: {
+            /** Code */
+            code: string;
+            /** Department Id */
+            department_id?: number | null;
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number;
+            fund_type: components["schemas"]["FundType"];
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /** FundAccountOut */
+        FundAccountOut: {
+            /** Code */
+            code: string;
+            /** Department Id */
+            department_id: number | null;
+            /** Display Order */
+            display_order: number;
+            fund_type: components["schemas"]["FundType"];
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /**
+         * FundAccountUpdate
+         * @description The code and type are fixed once created: reports group by them.
+         */
+        FundAccountUpdate: {
+            /** Department Id */
+            department_id?: number | null;
+            /** Display Order */
+            display_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Sw */
+            name_sw?: string | null;
+        };
+        /**
+         * FundType
+         * @enum {string}
+         */
+        FundType: "CONFERENCE" | "LOCAL";
         /**
          * Gender
          * @enum {string}
@@ -888,6 +1227,61 @@ export interface components {
             name?: string | null;
             /** Phone */
             phone?: string | null;
+        };
+        /**
+         * IncomeCategoryCreate
+         * @description A new category has no split until a split proposal for it is approved.
+         */
+        IncomeCategoryCreate: {
+            /** Code */
+            code: string;
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number;
+            grid_group: components["schemas"]["FundType"];
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /** IncomeCategoryOut */
+        IncomeCategoryOut: {
+            /** Code */
+            code: string;
+            /**
+             * Current Rules
+             * @description The split in effect today (church time)
+             */
+            current_rules: components["schemas"]["RuleOut"][];
+            /** Display Order */
+            display_order: number;
+            grid_group: components["schemas"]["FundType"];
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+            /** Pending Proposal Id */
+            pending_proposal_id?: number | null;
+        };
+        /**
+         * IncomeCategoryUpdate
+         * @description The code and grid group are fixed once created.
+         */
+        IncomeCategoryUpdate: {
+            /** Display Order */
+            display_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Sw */
+            name_sw?: string | null;
         };
         /**
          * JoinMethod
@@ -1219,6 +1613,104 @@ export interface components {
             /** Description */
             description: string | null;
         };
+        /** ProposalCreate */
+        ProposalCreate: {
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Lines */
+            lines: components["schemas"]["ProposalLineIn"][];
+            /** Reason */
+            reason: string;
+        };
+        /** ProposalDecision */
+        ProposalDecision: {
+            /** Note */
+            note?: string | null;
+        };
+        /** ProposalLineIn */
+        ProposalLineIn: {
+            /** Fund Account Id */
+            fund_account_id: number;
+            /** Percentage */
+            percentage: number | string;
+            /**
+             * Receives Remainder
+             * @default false
+             */
+            receives_remainder: boolean;
+        };
+        /** ProposalLineOut */
+        ProposalLineOut: {
+            /** Fund Account Id */
+            fund_account_id: number;
+            /** Fund Code */
+            fund_code: string;
+            /** Fund Name En */
+            fund_name_en: string;
+            /** Fund Name Sw */
+            fund_name_sw: string;
+            fund_type: components["schemas"]["FundType"];
+            /** Percentage */
+            percentage: string;
+            /** Receives Remainder */
+            receives_remainder: boolean;
+        };
+        /** ProposalOut */
+        ProposalOut: {
+            /** Category Code */
+            category_code: string;
+            /** Category Name En */
+            category_name_en: string;
+            /** Category Name Sw */
+            category_name_sw: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Current Rules
+             * @description The category's split in effect today, to compare with the proposal
+             */
+            current_rules: components["schemas"]["RuleOut"][];
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By Name */
+            decided_by_name: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Id */
+            id: number;
+            /** Income Category Id */
+            income_category_id: number;
+            /** Lines */
+            lines: components["schemas"]["ProposalLineOut"][];
+            /** Proposed By */
+            proposed_by: number;
+            /** Proposed By Name */
+            proposed_by_name: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["ProposalStatus"];
+        };
+        /** ProposalRejection */
+        ProposalRejection: {
+            /** Note */
+            note: string;
+        };
+        /**
+         * ProposalStatus
+         * @enum {string}
+         */
+        ProposalStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
         /** Ref */
         Ref: {
             /** Id */
@@ -1258,6 +1750,31 @@ export interface components {
         RolesUpdate: {
             /** Roles */
             roles: components["schemas"]["RoleGrantIn"][];
+        };
+        /** RuleOut */
+        RuleOut: {
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Fund Account Id */
+            fund_account_id: number;
+            /** Fund Code */
+            fund_code: string;
+            /** Fund Name En */
+            fund_name_en: string;
+            /** Fund Name Sw */
+            fund_name_sw: string;
+            fund_type: components["schemas"]["FundType"];
+            /** Id */
+            id: number;
+            /** Percentage */
+            percentage: string;
+            /** Receives Remainder */
+            receives_remainder: boolean;
         };
         /** StatusChange */
         StatusChange: {
@@ -1457,6 +1974,173 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_proposals_api_v1_allocation_rule_proposals_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ProposalStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_proposal_api_v1_allocation_rule_proposals__proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_proposal_api_v1_allocation_rule_proposals__proposal_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_proposal_api_v1_allocation_rule_proposals__proposal_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_proposal_api_v1_allocation_rule_proposals__proposal_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalRejection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_audit_logs_api_v1_audit_logs_get: {
         parameters: {
             query?: {
@@ -1663,6 +2347,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bank_accounts_api_v1_bank_accounts_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccountOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_bank_account_api_v1_bank_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankAccountCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_bank_account_api_v1_bank_accounts__account_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankAccountUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccountOut"];
                 };
             };
             /** @description Validation Error */
@@ -1927,6 +2710,105 @@ export interface operations {
             };
         };
     };
+    list_fund_accounts_api_v1_fund_accounts_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundAccountOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_fund_account_api_v1_fund_accounts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundAccountCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_fund_account_api_v1_fund_accounts__fund_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fund_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundAccountUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -2069,6 +2951,171 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HouseholdDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_income_categories_api_v1_income_categories_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeCategoryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_income_category_api_v1_income_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncomeCategoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeCategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_income_category_api_v1_income_categories__category_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncomeCategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeCategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_split_api_v1_income_categories__category_id__allocation_rule_proposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    category_rules_api_v1_income_categories__category_id__allocation_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryRules"];
                 };
             };
             /** @description Validation Error */
