@@ -323,7 +323,7 @@ async def history(session: AsyncSession, member_id: int) -> list[HistoryEntry]:
         .order_by(AuditLog.id.desc())
         .limit(500)
     )
-    return [
+    entries = [
         HistoryEntry(
             occurred_at=log.occurred_at,
             action=log.action,
@@ -332,6 +332,39 @@ async def history(session: AsyncSession, member_id: int) -> list[HistoryEntry]:
         )
         for log, name in rows
     ]
+    await _label_references(session, [c for e in entries for c in e.changes])
+    return entries
+
+
+# Audited fields that hold an id, and the table whose name to show for it.
+_REFERENCES: dict[str, type[Household] | type[Church]] = {
+    "household_id": Household,
+    "previous_church_id": Church,
+}
+
+
+async def _label_references(session: AsyncSession, changes: Sequence[FieldChange]) -> None:
+    """Fills before_label / after_label with the household or church name (G23)."""
+    for field, model in _REFERENCES.items():
+        ids = {
+            value
+            for c in changes
+            if c.field == field
+            for value in (c.before, c.after)
+            if isinstance(value, int)
+        }
+        if not ids:
+            continue
+        names: dict[int, str] = {
+            row_id: name
+            for row_id, name in await session.execute(
+                select(model.id, model.name).where(model.id.in_(ids))
+            )
+        }
+        for c in changes:
+            if c.field == field:
+                c.before_label = names.get(c.before) if isinstance(c.before, int) else None
+                c.after_label = names.get(c.after) if isinstance(c.after, int) else None
 
 
 async def household_member_counts(

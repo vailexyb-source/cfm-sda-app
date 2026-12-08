@@ -1069,8 +1069,12 @@ export interface components {
         FieldChange: {
             /** After */
             after: unknown;
+            /** After Label */
+            after_label?: string | null;
             /** Before */
             before: unknown;
+            /** Before Label */
+            before_label?: string | null;
             /** Field */
             field: string;
         };

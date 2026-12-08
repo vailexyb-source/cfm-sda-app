@@ -267,7 +267,16 @@ describe('member profile', () => {
             occurred_at: '2026-12-02T08:00:00Z',
             action: 'UPDATE',
             user_name: 'Karani',
-            changes: [{ field: 'marital_status', before: 'SINGLE', after: 'MARRIED' }],
+            changes: [
+              { field: 'marital_status', before: 'SINGLE', after: 'MARRIED' },
+              {
+                field: 'household_id',
+                before: null,
+                after: 3,
+                before_label: null,
+                after_label: 'Familia ya Mfano',
+              },
+            ],
           },
         ]),
     })
@@ -279,6 +288,7 @@ describe('member profile', () => {
       '/households/3',
     )
     expect(await screen.findByText('Hajaoa/Hajaolewa → Ameoa/Ameolewa')).toBeInTheDocument()
+    expect(screen.getByText('— → Familia ya Mfano')).toBeInTheDocument()
   })
 
   it('records a status change with its date and reason', async () => {

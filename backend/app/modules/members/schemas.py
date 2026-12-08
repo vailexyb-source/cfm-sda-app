@@ -148,6 +148,9 @@ class FieldChange(BaseModel):
     field: str
     before: Any
     after: Any
+    # For fields that store an id (household, previous church): the name it refers to.
+    before_label: str | None = None
+    after_label: str | None = None
 
 
 class HistoryEntry(BaseModel):

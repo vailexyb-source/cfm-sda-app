@@ -179,7 +179,8 @@ function ChangeHistory({ id }: { id: number }) {
                     <span className="text-slate-600">
                       {t(`member.fields.${c.field}`, { defaultValue: c.field })}:
                     </span>{' '}
-                    {value(c.field, c.before)} → {value(c.field, c.after)}
+                    {c.before_label ?? value(c.field, c.before)} →{' '}
+                    {c.after_label ?? value(c.field, c.after)}
                   </li>
                 ))}
               </ul>

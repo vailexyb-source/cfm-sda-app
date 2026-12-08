@@ -257,6 +257,19 @@ async def test_edits_are_kept_in_history(client: AsyncClient, make_user: MakeUse
     assert changes == {"occupation": ("Mwalimu", "Mkulima"), "residence": (None, "Mikongeni")}
     assert history[0]["user_name"]
 
+    # A household change shows the household's name, not only its id (G23).
+    name = unique("Familia")
+    household = (await client.post(f"{API}/households", json={"name": name}, headers=clerk)).json()
+    moved = await client.patch(
+        f"{API}/members/{member['id']}", json={"household_id": household["id"]}, headers=clerk
+    )
+    assert moved.status_code == 200, moved.text
+    history = (await client.get(f"{API}/members/{member['id']}/history", headers=clerk)).json()
+    [change] = history[0]["changes"]
+    assert change["field"] == "household_id"
+    assert (change["before"], change["after"]) == (None, household["id"])
+    assert (change["before_label"], change["after_label"]) == (None, name)
+
 
 async def test_status_changes(client: AsyncClient, make_user: MakeUser) -> None:
     clerk = await as_user(client, make_user, "CLERK")

@@ -966,8 +966,30 @@
           "after": {
             "title": "After"
           },
+          "after_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Label"
+          },
           "before": {
             "title": "Before"
+          },
+          "before_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Label"
           },
           "field": {
             "title": "Field",

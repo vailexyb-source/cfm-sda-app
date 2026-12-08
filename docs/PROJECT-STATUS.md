@@ -124,7 +124,7 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | G21 | Member search has no department filter (BR-MEM-06) for the same reason | BRS BR-MEM-06 | Phase 3 |
 | G22 | Member photo upload (BR-MEM-08, "could") not built | BRS | With attachments (Phase 3 assets) |
 | G24 | Security §7.3 wants an alert when an allocation rule changes; changes are only in the audit log and the proposal history | Security §7.3 | With G4 (notifications) |
-| G23 | Member change history shows a changed household or previous church as its id number, not its name | BRS BR-MEM-03 | Resolve names in `GET /members/{id}/history` when it matters to users |
+| G23 | ~~Member change history showed a household or previous church as its id~~ ✅ fixed: the history API adds `before_label`/`after_label` with the name | BRS BR-MEM-03 | — |
 | G19 | The 30-minute idle sign-out is per browser tab; an active second tab does not keep the first one signed in | Security §3 | Accept (safer), or share activity between tabs with `BroadcastChannel` |
 
 ---
@@ -174,3 +174,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-07 | Step 5 done: member, household and settings screens with React Hook Form + Zod; language saved to the profile (G18 fixed); G23 added. |
 | 2026-12-08 | Development database moved to the native MariaDB on port 3306 with `root`; root-as-app allowed in development only. |
 | 2026-12-08 | Development database: native MariaDB 11.8.10 on port 3306 (upgraded from 10.4), migrated, full suite passing. Step 6 done: finance configuration API and screens with pastor approval of split changes (migration 0006); G24 added. |
+| 2026-12-08 | G23 fixed (names in member change history). |
