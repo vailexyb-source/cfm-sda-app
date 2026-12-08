@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 
 import { can, useAuth } from '../../auth/context'
+import { BANKING_READERS } from '../../features/banking/api'
 import { RECEIPT_READERS } from '../../features/receipts/api'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
@@ -34,6 +35,8 @@ const NAV: NavItem[] = [
     options: { wholeChurch: true },
   },
   { to: '/receipts', label: 'nav.receipts', permission: RECEIPT_READERS },
+  { to: '/deposits', label: 'nav.deposits', permission: BANKING_READERS },
+  { to: '/banking', label: 'nav.banking', permission: BANKING_READERS },
   { to: '/finance/categories', label: 'nav.categories', permission: 'finance.config' },
   { to: '/finance/funds', label: 'nav.funds', permission: 'finance.config' },
   {

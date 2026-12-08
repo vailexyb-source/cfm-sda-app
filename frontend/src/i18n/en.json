@@ -35,7 +35,9 @@
     "funds": "Fund accounts",
     "proposals": "Split approvals",
     "bankAccounts": "Bank accounts",
-    "receipts": "Weekly receipts"
+    "receipts": "Weekly receipts",
+    "deposits": "Bank deposits",
+    "banking": "Collected vs banked"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -171,7 +173,17 @@
     "RECEIPT_NOT_FOUND": "Receipt not found.",
     "RECEIPT_NOT_POSTED": "Change the receipt in its batch until it is posted.",
     "RECEIPT_ALREADY_VOID": "This receipt is already void.",
-    "RANGE_INVALID": "Choose a range of at most 10,000 numbers."
+    "RANGE_INVALID": "Choose a range of at most 10,000 numbers.",
+    "BANK_ACCOUNT_INACTIVE": "Choose an active bank account.",
+    "DEPOSIT_DATE_FUTURE": "The deposit date cannot be in the future.",
+    "DEPOSIT_BATCH_REPEATED": "Each batch may appear only once in a deposit.",
+    "DEPOSIT_TOTAL_MISMATCH": "The batch amounts must add up to the slip total.",
+    "DEPOSIT_SLIP_TAKEN": "This slip number is already recorded for this account.",
+    "DEPOSIT_BATCH_NOT_VERIFIED": "Only verified or posted batches can be banked.",
+    "DEPOSIT_BEFORE_COLLECTION": "The deposit date is before the batch date.",
+    "DEPOSIT_EXCEEDS_COLLECTED": "That is more than the batch has left to bank. Refresh and try again.",
+    "DEPOSIT_NOT_FOUND": "Deposit not found.",
+    "DEPOSIT_ALREADY_VOID": "This deposit is already void."
   },
   "validation": {
     "required": "Required",
@@ -345,6 +357,10 @@
       "MOBILE_MONEY": "Mobile money",
       "BANK_TRANSFER": "Bank",
       "CHEQUE": "Cheque"
+    },
+    "recordStatus": {
+      "ACTIVE": "Active",
+      "VOID": "Void"
     }
   },
   "households": {
@@ -537,5 +553,52 @@
     "notCounted": "Not yet",
     "difference": "Difference",
     "saveCount": "Save count"
+  },
+  "deposits": {
+    "title": "Bank deposits",
+    "explain": "Record each bank slip and the batches its money came from. See also:",
+    "new": "Record deposit",
+    "date": "Deposit date",
+    "account": "Account",
+    "slip": "Slip number",
+    "batches": "Batches",
+    "amount": "Amount",
+    "recordedBy": "Recorded by",
+    "none": "No deposits yet.",
+    "voided": "Void ({{name}})",
+    "voidTitle": "Void deposit",
+    "voidIntro": "The deposit of {{amount}} to {{account}} stays on record but no longer counts as banked.",
+    "depositedBy": "Deposited by",
+    "whichBatches": "Batches with {{fund}} money still to bank",
+    "nothingToBank": "Every verified batch is fully banked for this fund type.",
+    "left": "Left to bank: {{amount}}",
+    "amountFor": "Amount from batch {{batch}}",
+    "slipTotal": "Slip total",
+    "slipTotalHint": "As printed on the bank slip",
+    "batchesAddUp": "The batches add up to",
+    "notes": "Notes (optional)",
+    "save": "Save deposit",
+    "problems": {
+      "noBatches": "Tick at least one batch.",
+      "badAmount": "Type an amount above zero for every ticked batch.",
+      "tooMuch": "An amount is more than its batch has left to bank.",
+      "totalMismatch": "The slip total and the batch amounts differ."
+    }
+  },
+  "banking": {
+    "title": "Collected vs banked",
+    "explain": "Money counted in verified and posted batches against the money banked. Record deposits in:",
+    "month": "Month",
+    "byWeek": "By week",
+    "byBatch": "By batch",
+    "week": "Week ending",
+    "batch": "Batch",
+    "trust": "Trust funds (Conference)",
+    "local": "Local church funds",
+    "collected": "Collected",
+    "banked": "Banked",
+    "difference": "Difference",
+    "monthTotal": "Month total",
+    "noBatches": "No verified or posted batches in this month."
   }
 }

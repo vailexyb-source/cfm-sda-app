@@ -3,14 +3,22 @@
 Conference remittances and bank balance snapshots come in Phase 2.
 """
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import CheckConstraint, Date, ForeignKey, Index, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.core.types import TABLE_OPTS, BigPK, BigUnsigned, CreatedAtMixin, Money, str_enum
+from app.core.types import (
+    TABLE_OPTS,
+    BigPK,
+    BigUnsigned,
+    CreatedAtMixin,
+    Money,
+    Timestamp,
+    str_enum,
+)
 from app.modules.finance_config.models import FundType
 from app.modules.receipts.models import RecordStatus
 
@@ -34,6 +42,10 @@ class BankDeposit(CreatedAtMixin, Base):
         str_enum(RecordStatus), server_default=RecordStatus.ACTIVE.value
     )
     notes: Mapped[str | None] = mapped_column(String(500))
+    # A wrong deposit is voided with a reason, never edited or deleted (migration 0008).
+    void_reason: Mapped[str | None] = mapped_column(String(500))
+    voided_by: Mapped[int | None] = mapped_column(BigUnsigned, ForeignKey("users.id"))
+    voided_at: Mapped[datetime | None] = mapped_column(Timestamp)
     created_by: Mapped[int] = mapped_column(BigUnsigned, ForeignKey("users.id"))
 
 

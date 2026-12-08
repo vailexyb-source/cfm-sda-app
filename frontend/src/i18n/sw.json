@@ -35,7 +35,9 @@
     "funds": "Mifuko ya fedha",
     "proposals": "Idhini ya mgawanyo",
     "bankAccounts": "Akaunti za benki",
-    "receipts": "Michango ya wiki"
+    "receipts": "Michango ya wiki",
+    "deposits": "Zilizopelekwa benki",
+    "banking": "Makusanyo na benki"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -171,7 +173,17 @@
     "RECEIPT_NOT_FOUND": "Risiti haikupatikana.",
     "RECEIPT_NOT_POSTED": "Risiti hubadilishwa kwenye kundi lake hadi lichapishwe.",
     "RECEIPT_ALREADY_VOID": "Risiti hii tayari imebatilishwa.",
-    "RANGE_INVALID": "Chagua kipindi cha namba zisizozidi 10,000."
+    "RANGE_INVALID": "Chagua kipindi cha namba zisizozidi 10,000.",
+    "BANK_ACCOUNT_INACTIVE": "Chagua akaunti ya benki inayotumika.",
+    "DEPOSIT_DATE_FUTURE": "Tarehe ya kupeleka benki haiwezi kuwa ya baadaye.",
+    "DEPOSIT_BATCH_REPEATED": "Kila kundi linaweza kuonekana mara moja tu kwenye amana.",
+    "DEPOSIT_TOTAL_MISMATCH": "Viasi vya makundi lazima vijumlishe jumla ya stakabadhi ya benki.",
+    "DEPOSIT_SLIP_TAKEN": "Namba hii ya stakabadhi imeshaandikwa kwa akaunti hii.",
+    "DEPOSIT_BATCH_NOT_VERIFIED": "Makundi yaliyohakikiwa au kuchapishwa tu ndiyo yanapelekwa benki.",
+    "DEPOSIT_BEFORE_COLLECTION": "Tarehe ya kupeleka benki ni kabla ya tarehe ya kundi.",
+    "DEPOSIT_EXCEEDS_COLLECTED": "Kiasi hicho ni zaidi ya kilichobaki kwenye kundi. Onyesha upya kisha ujaribu tena.",
+    "DEPOSIT_NOT_FOUND": "Amana haikupatikana.",
+    "DEPOSIT_ALREADY_VOID": "Amana hii imeshabatilishwa."
   },
   "validation": {
     "required": "Inahitajika",
@@ -345,6 +357,10 @@
       "MOBILE_MONEY": "Pesa kwa simu",
       "BANK_TRANSFER": "Benki",
       "CHEQUE": "Hundi"
+    },
+    "recordStatus": {
+      "ACTIVE": "Hai",
+      "VOID": "Imebatilishwa"
     }
   },
   "households": {
@@ -537,5 +553,52 @@
     "notCounted": "Bado",
     "difference": "Tofauti",
     "saveCount": "Hifadhi hesabu"
+  },
+  "deposits": {
+    "title": "Zilizopelekwa benki",
+    "explain": "Andika kila stakabadhi ya benki na makundi ambayo fedha zake zilitoka. Tazama pia:",
+    "new": "Andika amana",
+    "date": "Tarehe ya kupeleka",
+    "account": "Akaunti",
+    "slip": "Namba ya stakabadhi",
+    "batches": "Makundi",
+    "amount": "Kiasi",
+    "recordedBy": "Imeandikwa na",
+    "none": "Bado hakuna fedha zilizopelekwa benki.",
+    "voided": "Imebatilishwa ({{name}})",
+    "voidTitle": "Batilisha amana",
+    "voidIntro": "Amana ya {{amount}} kwenda {{account}} itabaki kwenye kumbukumbu lakini haitahesabiwa tena kuwa imepelekwa benki.",
+    "depositedBy": "Aliyepeleka",
+    "whichBatches": "Makundi yenye fedha za {{fund}} ambazo bado hazijapelekwa benki",
+    "nothingToBank": "Makundi yote yaliyohakikiwa yamepelekwa benki kikamilifu kwa aina hii ya mfuko.",
+    "left": "Kilichobaki: {{amount}}",
+    "amountFor": "Kiasi kutoka kundi la {{batch}}",
+    "slipTotal": "Jumla ya stakabadhi",
+    "slipTotalHint": "Kama ilivyoandikwa kwenye stakabadhi ya benki",
+    "batchesAddUp": "Makundi yanajumlisha",
+    "notes": "Maelezo (si lazima)",
+    "save": "Hifadhi amana",
+    "problems": {
+      "noBatches": "Chagua angalau kundi moja.",
+      "badAmount": "Andika kiasi zaidi ya sifuri kwa kila kundi lililochaguliwa.",
+      "tooMuch": "Kiasi kimoja ni zaidi ya kilichobaki kwenye kundi lake.",
+      "totalMismatch": "Jumla ya stakabadhi na viasi vya makundi havilingani."
+    }
+  },
+  "banking": {
+    "title": "Makusanyo na benki",
+    "explain": "Fedha zilizohesabiwa kwenye makundi yaliyohakikiwa na kuchapishwa, dhidi ya zilizopelekwa benki. Andika amana kwenye:",
+    "month": "Mwezi",
+    "byWeek": "Kwa wiki",
+    "byBatch": "Kwa kundi",
+    "week": "Wiki inayoishia",
+    "batch": "Kundi",
+    "trust": "Fedha za Amana (Konferensi)",
+    "local": "Fedha za Kanisa Mahalia",
+    "collected": "Zilizokusanywa",
+    "banked": "Zilizopelekwa benki",
+    "difference": "Tofauti",
+    "monthTotal": "Jumla ya mwezi",
+    "noBatches": "Hakuna makundi yaliyohakikiwa au kuchapishwa mwezi huu."
   }
 }

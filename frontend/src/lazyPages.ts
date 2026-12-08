@@ -40,6 +40,14 @@ export const ProposalsPage = lazy(() =>
 export const BatchesPage = lazy(() =>
   import('./features/receipts/BatchesPage').then((m) => ({ default: m.BatchesPage })),
 )
+export const DepositsPage = lazy(() =>
+  import('./features/banking/DepositsPage').then((m) => ({ default: m.DepositsPage })),
+)
+export const CollectedVsBankedPage = lazy(() =>
+  import('./features/banking/CollectedVsBankedPage').then((m) => ({
+    default: m.CollectedVsBankedPage,
+  })),
+)
 export const BatchPage = lazy(() =>
   import('./features/receipts/BatchPage').then((m) => ({ default: m.BatchPage })),
 )

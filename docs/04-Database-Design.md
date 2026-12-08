@@ -742,10 +742,14 @@ CREATE TABLE bank_deposits (
   deposited_by     VARCHAR(150) NULL,
   status           ENUM('ACTIVE','VOID') NOT NULL DEFAULT 'ACTIVE',
   notes            VARCHAR(500) NULL,
+  void_reason      VARCHAR(500) NULL,          -- a wrong deposit is voided, never edited
+  voided_by        BIGINT UNSIGNED NULL,
+  voided_at        DATETIME(6) NULL,
   created_by       BIGINT UNSIGNED NOT NULL,
   created_at       DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   KEY ix_deposits_date (deposit_date),
   FOREIGN KEY (bank_account_id) REFERENCES bank_accounts(id),
+  FOREIGN KEY (voided_by) REFERENCES users(id),
   FOREIGN KEY (created_by) REFERENCES users(id)
 );
 

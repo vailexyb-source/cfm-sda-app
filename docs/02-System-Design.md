@@ -201,7 +201,10 @@ backend/
 **Banking & Remittance**
 | Method | Path | Permission |
 |---|---|---|
-| GET/POST | `/deposits`; POST `/deposits/{id}/void` | `banking.manage` |
+| GET | `/deposits?from_date=&to_date=&fund_type=&bank_account_id=&status=` (paged) · `/deposits/{id}` | `banking.manage` or `giving.read` |
+| POST | `/deposits` (the account's fund type is the deposit's; batches VERIFIED or POSTED, dated on or before the deposit; batch amounts add up to the slip amount; no batch banked beyond what it collected for that fund type; a slip number once per account) · `/deposits/{id}/void` (reason) | `banking.manage` |
+| GET | `/deposits/unbanked?fund_type=` (checked batches with money still to bank) | `banking.manage` |
+| GET | `/banking/collected-vs-banked?from_date=&to_date=` (at most a year: by batch, by week ending Saturday, and in total; trust and local apart) | `banking.manage` or `giving.read` |
 | GET/POST | `/remittances`; GET `/remittances/outstanding?year=&month=` | `banking.manage` |
 | GET/POST | `/bank-balances` | `banking.manage` |
 

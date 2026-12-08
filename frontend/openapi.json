@@ -291,6 +291,77 @@
         "title": "BankAccountUpdate",
         "type": "object"
       },
+      "Banking": {
+        "description": "One fund type of a batch, week or month. difference = collected - banked (Tofauti).",
+        "properties": {
+          "banked": {
+            "title": "Banked",
+            "type": "string"
+          },
+          "collected": {
+            "title": "Collected",
+            "type": "string"
+          },
+          "difference": {
+            "title": "Difference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collected",
+          "banked",
+          "difference"
+        ],
+        "title": "Banking",
+        "type": "object"
+      },
+      "BatchBanking": {
+        "properties": {
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "batch_type": {
+            "$ref": "#/components/schemas/BatchType"
+          },
+          "conference": {
+            "$ref": "#/components/schemas/Banking"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "local": {
+            "$ref": "#/components/schemas/Banking"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BatchStatus"
+          },
+          "week_ending_date": {
+            "format": "date",
+            "title": "Week Ending Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "week_ending_date",
+          "batch_type",
+          "description",
+          "status",
+          "conference",
+          "local"
+        ],
+        "title": "BatchBanking",
+        "type": "object"
+      },
       "BatchCreate": {
         "properties": {
           "batch_type": {
@@ -1354,6 +1425,51 @@
         "title": "ChurchUpdate",
         "type": "object"
       },
+      "CollectedVsBanked": {
+        "description": "Verified and posted batches dated in the range, by batch, by week and in total.",
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/BatchBanking"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "conference": {
+            "$ref": "#/components/schemas/Banking"
+          },
+          "from_date": {
+            "format": "date",
+            "title": "From Date",
+            "type": "string"
+          },
+          "local": {
+            "$ref": "#/components/schemas/Banking"
+          },
+          "to_date": {
+            "format": "date",
+            "title": "To Date",
+            "type": "string"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekBanking"
+            },
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date",
+          "batches",
+          "weeks",
+          "conference",
+          "local"
+        ],
+        "title": "CollectedVsBanked",
+        "type": "object"
+      },
       "DepartmentCreate": {
         "properties": {
           "code": {
@@ -1518,6 +1634,323 @@
           }
         },
         "title": "DepartmentUpdate",
+        "type": "object"
+      },
+      "DepositBatchIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Part of the deposit that comes from this batch",
+            "title": "Amount"
+          },
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "amount"
+        ],
+        "title": "DepositBatchIn",
+        "type": "object"
+      },
+      "DepositBatchOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "batch_id": {
+            "title": "Batch Id",
+            "type": "integer"
+          },
+          "batch_type": {
+            "$ref": "#/components/schemas/BatchType"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "week_ending_date": {
+            "format": "date",
+            "title": "Week Ending Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "week_ending_date",
+          "batch_type",
+          "description",
+          "amount"
+        ],
+        "title": "DepositBatchOut",
+        "type": "object"
+      },
+      "DepositCreate": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The slip total: must equal the batch amounts",
+            "title": "Amount"
+          },
+          "bank_account_id": {
+            "description": "Its fund type (Conference or Local) is the deposit's",
+            "title": "Bank Account Id",
+            "type": "integer"
+          },
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/DepositBatchIn"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Batches",
+            "type": "array"
+          },
+          "deposit_date": {
+            "format": "date",
+            "title": "Deposit Date",
+            "type": "string"
+          },
+          "deposited_by": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposited By"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "slip_no": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slip No"
+          }
+        },
+        "required": [
+          "bank_account_id",
+          "deposit_date",
+          "amount",
+          "batches"
+        ],
+        "title": "DepositCreate",
+        "type": "object"
+      },
+      "DepositOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "bank_account_id": {
+            "title": "Bank Account Id",
+            "type": "integer"
+          },
+          "bank_account_name": {
+            "title": "Bank Account Name",
+            "type": "string"
+          },
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/DepositBatchOut"
+            },
+            "title": "Batches",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "deposit_date": {
+            "format": "date",
+            "title": "Deposit Date",
+            "type": "string"
+          },
+          "deposited_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposited By"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "institution": {
+            "title": "Institution",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "slip_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slip No"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RecordStatus"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          },
+          "voided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided By Name"
+          }
+        },
+        "required": [
+          "id",
+          "bank_account_id",
+          "bank_account_name",
+          "institution",
+          "fund_type",
+          "deposit_date",
+          "amount",
+          "slip_no",
+          "deposited_by",
+          "notes",
+          "status",
+          "void_reason",
+          "voided_by_name",
+          "voided_at",
+          "created_by_name",
+          "created_at",
+          "batches"
+        ],
+        "title": "DepositOut",
+        "type": "object"
+      },
+      "DepositPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DepositOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "DepositPage",
         "type": "object"
       },
       "DuplicateOut": {
@@ -5033,6 +5466,29 @@
         },
         "title": "Verify",
         "type": "object"
+      },
+      "WeekBanking": {
+        "properties": {
+          "conference": {
+            "$ref": "#/components/schemas/Banking"
+          },
+          "local": {
+            "$ref": "#/components/schemas/Banking"
+          },
+          "week_ending_date": {
+            "description": "The Saturday that ends the week",
+            "format": "date",
+            "title": "Week Ending Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_ending_date",
+          "conference",
+          "local"
+        ],
+        "title": "WeekBanking",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -5904,6 +6360,65 @@
         "summary": "Update Bank Account",
         "tags": [
           "finance-config"
+        ]
+      }
+    },
+    "/api/v1/banking/collected-vs-banked": {
+      "get": {
+        "description": "BR-BNK-03: by batch, by week (Saturday) and for the range, trust and local apart.",
+        "operationId": "collected_vs_banked_api_v1_banking_collected_vs_banked_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To Date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectedVsBanked"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Collected Vs Banked",
+        "tags": [
+          "banking"
         ]
       }
     },
@@ -6867,6 +7382,348 @@
         "summary": "Update Department",
         "tags": [
           "departments"
+        ]
+      }
+    },
+    "/api/v1/deposits": {
+      "get": {
+        "operationId": "list_deposits_api_v1_deposits_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fund_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FundType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fund Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bank_account_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bank Account Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RecordStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Deposits",
+        "tags": [
+          "banking"
+        ]
+      },
+      "post": {
+        "operationId": "create_deposit_api_v1_deposits_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Deposit",
+        "tags": [
+          "banking"
+        ]
+      }
+    },
+    "/api/v1/deposits/unbanked": {
+      "get": {
+        "description": "Verified and posted batches with money of this fund type still to bank.",
+        "operationId": "unbanked_batches_api_v1_deposits_unbanked_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "fund_type",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FundType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BatchBanking"
+                  },
+                  "title": "Response Unbanked Batches Api V1 Deposits Unbanked Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unbanked Batches",
+        "tags": [
+          "banking"
+        ]
+      }
+    },
+    "/api/v1/deposits/{deposit_id}": {
+      "get": {
+        "operationId": "get_deposit_api_v1_deposits__deposit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deposit_id",
+            "required": true,
+            "schema": {
+              "title": "Deposit Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Deposit",
+        "tags": [
+          "banking"
+        ]
+      }
+    },
+    "/api/v1/deposits/{deposit_id}/void": {
+      "post": {
+        "operationId": "void_deposit_api_v1_deposits__deposit_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deposit_id",
+            "required": true,
+            "schema": {
+              "title": "Deposit Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Void Deposit",
+        "tags": [
+          "banking"
         ]
       }
     },

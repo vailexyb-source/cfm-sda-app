@@ -22,7 +22,10 @@ import {
   ProposalsPage,
   BatchesPage,
   BatchPage,
+  CollectedVsBankedPage,
+  DepositsPage,
 } from './lazyPages'
+import { BANKING_READERS } from './features/banking/api'
 import { RECEIPT_READERS } from './features/receipts/api'
 
 // The treasurer proposes split changes; the pastor reviews them (Security §4.2).
@@ -110,6 +113,22 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={RECEIPT_READERS}>
                 <BatchPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'deposits',
+            element: (
+              <RequirePermission code={BANKING_READERS}>
+                <DepositsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'banking',
+            element: (
+              <RequirePermission code={BANKING_READERS}>
+                <CollectedVsBankedPage />
               </RequirePermission>
             ),
           },

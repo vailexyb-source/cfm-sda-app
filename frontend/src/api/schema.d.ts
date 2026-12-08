@@ -246,6 +246,26 @@ export interface paths {
         patch: operations["update_bank_account_api_v1_bank_accounts__account_id__patch"];
         trace?: never;
     };
+    "/api/v1/banking/collected-vs-banked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Collected Vs Banked
+         * @description BR-BNK-03: by batch, by week (Saturday) and for the range, trust and local apart.
+         */
+        get: operations["collected_vs_banked_api_v1_banking_collected_vs_banked_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/batches": {
         parameters: {
             query?: never;
@@ -473,6 +493,78 @@ export interface paths {
         head?: never;
         /** Update Department */
         patch: operations["update_department_api_v1_departments__department_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Deposits */
+        get: operations["list_deposits_api_v1_deposits_get"];
+        put?: never;
+        /** Create Deposit */
+        post: operations["create_deposit_api_v1_deposits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deposits/unbanked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unbanked Batches
+         * @description Verified and posted batches with money of this fund type still to bank.
+         */
+        get: operations["unbanked_batches_api_v1_deposits_unbanked_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deposits/{deposit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Deposit */
+        get: operations["get_deposit_api_v1_deposits__deposit_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/deposits/{deposit_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Deposit */
+        post: operations["void_deposit_api_v1_deposits__deposit_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/fund-accounts": {
@@ -1102,6 +1194,34 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /**
+         * Banking
+         * @description One fund type of a batch, week or month. difference = collected - banked (Tofauti).
+         */
+        Banking: {
+            /** Banked */
+            banked: string;
+            /** Collected */
+            collected: string;
+            /** Difference */
+            difference: string;
+        };
+        /** BatchBanking */
+        BatchBanking: {
+            /** Batch Id */
+            batch_id: number;
+            batch_type: components["schemas"]["BatchType"];
+            conference: components["schemas"]["Banking"];
+            /** Description */
+            description: string | null;
+            local: components["schemas"]["Banking"];
+            status: components["schemas"]["BatchStatus"];
+            /**
+             * Week Ending Date
+             * Format: date
+             */
+            week_ending_date: string;
+        };
         /** BatchCreate */
         BatchCreate: {
             /** @default SABBATH */
@@ -1400,6 +1520,28 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /**
+         * CollectedVsBanked
+         * @description Verified and posted batches dated in the range, by batch, by week and in total.
+         */
+        CollectedVsBanked: {
+            /** Batches */
+            batches: components["schemas"]["BatchBanking"][];
+            conference: components["schemas"]["Banking"];
+            /**
+             * From Date
+             * Format: date
+             */
+            from_date: string;
+            local: components["schemas"]["Banking"];
+            /**
+             * To Date
+             * Format: date
+             */
+            to_date: string;
+            /** Weeks */
+            weeks: components["schemas"]["WeekBanking"][];
+        };
         /** DepartmentCreate */
         DepartmentCreate: {
             /** Code */
@@ -1448,6 +1590,109 @@ export interface components {
             name_en?: string | null;
             /** Name Sw */
             name_sw?: string | null;
+        };
+        /** DepositBatchIn */
+        DepositBatchIn: {
+            /**
+             * Amount
+             * @description Part of the deposit that comes from this batch
+             */
+            amount: number | string;
+            /** Batch Id */
+            batch_id: number;
+        };
+        /** DepositBatchOut */
+        DepositBatchOut: {
+            /** Amount */
+            amount: string;
+            /** Batch Id */
+            batch_id: number;
+            batch_type: components["schemas"]["BatchType"];
+            /** Description */
+            description: string | null;
+            /**
+             * Week Ending Date
+             * Format: date
+             */
+            week_ending_date: string;
+        };
+        /** DepositCreate */
+        DepositCreate: {
+            /**
+             * Amount
+             * @description The slip total: must equal the batch amounts
+             */
+            amount: number | string;
+            /**
+             * Bank Account Id
+             * @description Its fund type (Conference or Local) is the deposit's
+             */
+            bank_account_id: number;
+            /** Batches */
+            batches: components["schemas"]["DepositBatchIn"][];
+            /**
+             * Deposit Date
+             * Format: date
+             */
+            deposit_date: string;
+            /** Deposited By */
+            deposited_by?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Slip No */
+            slip_no?: string | null;
+        };
+        /** DepositOut */
+        DepositOut: {
+            /** Amount */
+            amount: string;
+            /** Bank Account Id */
+            bank_account_id: number;
+            /** Bank Account Name */
+            bank_account_name: string;
+            /** Batches */
+            batches: components["schemas"]["DepositBatchOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string;
+            /**
+             * Deposit Date
+             * Format: date
+             */
+            deposit_date: string;
+            /** Deposited By */
+            deposited_by: string | null;
+            fund_type: components["schemas"]["FundType"];
+            /** Id */
+            id: number;
+            /** Institution */
+            institution: string;
+            /** Notes */
+            notes: string | null;
+            /** Slip No */
+            slip_no: string | null;
+            status: components["schemas"]["RecordStatus"];
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided At */
+            voided_at: string | null;
+            /** Voided By Name */
+            voided_by_name: string | null;
+        };
+        /** DepositPage */
+        DepositPage: {
+            /** Items */
+            items: components["schemas"]["DepositOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
         };
         /** DuplicateOut */
         DuplicateOut: {
@@ -2524,6 +2769,17 @@ export interface components {
              */
             note?: string | null;
         };
+        /** WeekBanking */
+        WeekBanking: {
+            conference: components["schemas"]["Banking"];
+            local: components["schemas"]["Banking"];
+            /**
+             * Week Ending Date
+             * Format: date
+             * @description The Saturday that ends the week
+             */
+            week_ending_date: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -3005,6 +3261,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BankAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    collected_vs_banked_api_v1_banking_collected_vs_banked_get: {
+        parameters: {
+            query: {
+                from_date: string;
+                to_date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectedVsBanked"];
                 };
             };
             /** @description Validation Error */
@@ -3592,6 +3880,173 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DepartmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_deposits_api_v1_deposits_get: {
+        parameters: {
+            query?: {
+                from_date?: string | null;
+                to_date?: string | null;
+                fund_type?: components["schemas"]["FundType"] | null;
+                bank_account_id?: number | null;
+                status?: components["schemas"]["RecordStatus"] | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_deposit_api_v1_deposits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unbanked_batches_api_v1_deposits_unbanked_get: {
+        parameters: {
+            query: {
+                fund_type: components["schemas"]["FundType"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchBanking"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_deposit_api_v1_deposits__deposit_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deposit_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_deposit_api_v1_deposits__deposit_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deposit_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositOut"];
                 };
             };
             /** @description Validation Error */
