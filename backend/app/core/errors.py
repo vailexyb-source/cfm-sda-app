@@ -22,6 +22,7 @@ class ApiError(Exception):
         title: str,
         detail: str | None = None,
         headers: dict[str, str] | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(title)
         self.status = status
@@ -29,6 +30,8 @@ class ApiError(Exception):
         self.title = title
         self.detail = detail
         self.headers = headers
+        # Extra problem members (RFC 9457 §3.2), e.g. {"row": 3} for a receipt grid row.
+        self.extra = extra
 
 
 def unauthorized(code: str = "NOT_AUTHENTICATED", title: str = "Not authenticated") -> ApiError:
@@ -47,8 +50,10 @@ def conflict(code: str, title: str) -> ApiError:
     return ApiError(409, code, title)
 
 
-def business_rule(code: str, title: str, detail: str | None = None) -> ApiError:
-    return ApiError(422, code, title, detail)
+def business_rule(
+    code: str, title: str, detail: str | None = None, extra: dict[str, Any] | None = None
+) -> ApiError:
+    return ApiError(422, code, title, detail, extra=extra)
 
 
 def _problem(
@@ -58,8 +63,10 @@ def _problem(
     detail: str | None = None,
     errors: list[dict[str, Any]] | None = None,
     headers: Mapping[str, str] | None = None,
+    extra: Mapping[str, Any] | None = None,
 ) -> JSONResponse:
-    body: dict[str, Any] = {"type": "about:blank", "title": title, "status": status, "code": code}
+    body: dict[str, Any] = {**(extra or {})}
+    body |= {"type": "about:blank", "title": title, "status": status, "code": code}
     if detail:
         body["detail"] = detail
     if errors:
@@ -72,7 +79,9 @@ def _problem(
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def _api_error(_: Request, exc: ApiError) -> JSONResponse:
-        return _problem(exc.status, exc.code, exc.title, exc.detail, headers=exc.headers)
+        return _problem(
+            exc.status, exc.code, exc.title, exc.detail, headers=exc.headers, extra=exc.extra
+        )
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:

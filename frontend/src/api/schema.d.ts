@@ -246,6 +246,147 @@ export interface paths {
         patch: operations["update_bank_account_api_v1_bank_accounts__account_id__patch"];
         trace?: never;
     };
+    "/api/v1/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Batches */
+        get: operations["list_batches_api_v1_batches_get"];
+        put?: never;
+        /** Create Batch */
+        post: operations["create_batch_api_v1_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Batch */
+        get: operations["get_batch_api_v1_batches__batch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Batch */
+        patch: operations["update_batch_api_v1_batches__batch_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}/cash-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Cash Count */
+        put: operations["set_cash_count_api_v1_batches__batch_id__cash_count_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Batch */
+        post: operations["post_batch_api_v1_batches__batch_id__post_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Receipts
+         * @description Saves the whole grid (DRAFT or REJECTED): splits and totals are calculated here.
+         */
+        put: operations["save_receipts_api_v1_batches__batch_id__receipts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Batch */
+        post: operations["reject_batch_api_v1_batches__batch_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Batch */
+        post: operations["submit_batch_api_v1_batches__batch_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/batches/{batch_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Batch */
+        post: operations["verify_batch_api_v1_batches__batch_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/church-profile": {
         parameters: {
             query?: never;
@@ -662,6 +803,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/receipts/check-number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check Number */
+        get: operations["check_number_api_v1_receipts_check_number_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/receipts/givers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Givers
+         * @description Type-ahead for the grid: names and numbers only (receipt entry needs no more).
+         */
+        get: operations["search_givers_api_v1_receipts_givers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/receipts/number-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Number Gaps
+         * @description BR-RCP-04: unused numbers of the pre-printed receipt books in a range.
+         */
+        get: operations["number_gaps_api_v1_receipts_number_gaps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/receipts/{receipt_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Receipt */
+        post: operations["void_receipt_api_v1_receipts__receipt_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -886,6 +1101,184 @@ export interface components {
             is_active?: boolean | null;
             /** Name */
             name?: string | null;
+        };
+        /** BatchCreate */
+        BatchCreate: {
+            /** @default SABBATH */
+            batch_type: components["schemas"]["BatchType"];
+            /** Description */
+            description?: string | null;
+            /**
+             * Week Ending Date
+             * Format: date
+             * @description The Sabbath of the week (for SABBATH batches)
+             */
+            week_ending_date: string;
+        };
+        /** BatchDetail */
+        BatchDetail: {
+            batch_type: components["schemas"]["BatchType"];
+            /** Cash Counted */
+            cash_counted: string | null;
+            /** Categories */
+            categories: components["schemas"]["GridCategory"][];
+            /** Count Details */
+            count_details: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string | null;
+            /** Id */
+            id: number;
+            /** Posted At */
+            posted_at: string | null;
+            /** Posted By Name */
+            posted_by_name: string | null;
+            /** Prepared By */
+            prepared_by: number;
+            /** Prepared By Name */
+            prepared_by_name: string;
+            /** Receipts */
+            receipts: components["schemas"]["ReceiptOut"][];
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            status: components["schemas"]["BatchStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            totals: components["schemas"]["BatchTotals"];
+            /** Verified At */
+            verified_at: string | null;
+            /** Verified By */
+            verified_by: number | null;
+            /** Verified By Name */
+            verified_by_name: string | null;
+            /**
+             * Week Ending Date
+             * Format: date
+             */
+            week_ending_date: string;
+        };
+        /** BatchOut */
+        BatchOut: {
+            batch_type: components["schemas"]["BatchType"];
+            /** Cash Counted */
+            cash_counted: string | null;
+            /** Count Details */
+            count_details: {
+                [key: string]: number;
+            } | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string | null;
+            /** Id */
+            id: number;
+            /** Posted At */
+            posted_at: string | null;
+            /** Posted By Name */
+            posted_by_name: string | null;
+            /** Prepared By */
+            prepared_by: number;
+            /** Prepared By Name */
+            prepared_by_name: string;
+            /** Rejection Reason */
+            rejection_reason: string | null;
+            status: components["schemas"]["BatchStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            totals: components["schemas"]["BatchTotals"];
+            /** Verified At */
+            verified_at: string | null;
+            /** Verified By */
+            verified_by: number | null;
+            /** Verified By Name */
+            verified_by_name: string | null;
+            /**
+             * Week Ending Date
+             * Format: date
+             */
+            week_ending_date: string;
+        };
+        /** BatchPage */
+        BatchPage: {
+            /** Items */
+            items: components["schemas"]["BatchOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * BatchStatus
+         * @enum {string}
+         */
+        BatchStatus: "DRAFT" | "SUBMITTED" | "VERIFIED" | "POSTED" | "REJECTED";
+        /**
+         * BatchTotals
+         * @description Sums of the batch's active (not voided) receipts (BRL-04).
+         */
+        BatchTotals: {
+            /** By Category */
+            by_category: {
+                [key: string]: string;
+            };
+            /**
+             * Cash
+             * @description Receipts paid in cash: what the counted cash should be
+             */
+            cash: string;
+            /** Conference */
+            conference: string;
+            /**
+             * Difference
+             * @description cash_counted - cash; null until counted
+             */
+            difference: string | null;
+            /** Local */
+            local: string;
+            /** Receipts */
+            receipts: number;
+            /** Total */
+            total: string;
+        };
+        /**
+         * BatchType
+         * @enum {string}
+         */
+        BatchType: "SABBATH" | "MIDWEEK" | "SPECIAL" | "IMPORT";
+        /**
+         * BatchUpdate
+         * @description DRAFT or REJECTED only. The date can change only while the batch has no receipts:
+         *     their splits were calculated for the old date.
+         */
+        BatchUpdate: {
+            batch_type?: components["schemas"]["BatchType"] | null;
+            /** Description */
+            description?: string | null;
+            /** Week Ending Date */
+            week_ending_date?: string | null;
+        };
+        /**
+         * CashCount
+         * @description Either the denominations (note or coin value → how many) or just the total.
+         */
+        CashCount: {
+            /** Cash Counted */
+            cash_counted?: number | string | null;
+            /** Count Details */
+            count_details?: {
+                [key: string]: number;
+            } | null;
         };
         /**
          * CategoryRules
@@ -1139,6 +1532,85 @@ export interface components {
          * @enum {string}
          */
         Gender: "M" | "F";
+        /** Giver */
+        Giver: {
+            /**
+             * Detail
+             * @description Member number, or the household's address
+             */
+            detail: string | null;
+            /**
+             * Giver Type
+             * @enum {string}
+             */
+            giver_type: "MEMBER" | "HOUSEHOLD";
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /**
+         * GiverType
+         * @enum {string}
+         */
+        GiverType: "MEMBER" | "HOUSEHOLD" | "VISITOR" | "ANONYMOUS";
+        /**
+         * GridCategory
+         * @description A column of the receipt grid: an income category usable on the batch date.
+         */
+        GridCategory: {
+            /** Code */
+            code: string;
+            grid_group: components["schemas"]["FundType"];
+            /** Id */
+            id: number;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /** GridRow */
+        GridRow: {
+            /**
+             * Giver Name
+             * @description Visitors and loose offerings
+             */
+            giver_name?: string | null;
+            giver_type: components["schemas"]["GiverType"];
+            /** Household Id */
+            household_id?: number | null;
+            /**
+             * Id
+             * @description Omit for a new row
+             */
+            id?: number | null;
+            /**
+             * Lines
+             * @description Income category id → amount; 0 = empty cell
+             */
+            lines: {
+                [key: string]: number | string;
+            };
+            /** Member Id */
+            member_id?: number | null;
+            /** @default CASH */
+            payment_method: components["schemas"]["PaymentMethod"];
+            /** Payment Ref */
+            payment_ref?: string | null;
+            /**
+             * Receipt No
+             * @description From the receipt book; empty for an automatic number
+             */
+            receipt_no?: string | null;
+        };
+        /**
+         * GridSave
+         * @description The whole grid: rows in order. Saved rows left out are removed (DRAFT only).
+         */
+        GridSave: {
+            /** Rows */
+            rows: components["schemas"]["GridRow"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1603,6 +2075,27 @@ export interface components {
              */
             token_type: string;
         };
+        /** NumberCheck */
+        NumberCheck: {
+            /** Batch Id */
+            batch_id: number | null;
+            /** Taken */
+            taken: boolean;
+        };
+        /**
+         * NumberGaps
+         * @description Pre-printed receipt numbers (digits only) in a range: which are not used.
+         */
+        NumberGaps: {
+            /** From No */
+            from_no: number;
+            /** Missing */
+            missing: number[];
+            /** To No */
+            to_no: number;
+            /** Used */
+            used: number;
+        };
         /** PasswordChangeRequest */
         PasswordChangeRequest: {
             /** Current Password */
@@ -1610,6 +2103,11 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /**
+         * PaymentMethod
+         * @enum {string}
+         */
+        PaymentMethod: "CASH" | "MOBILE_MONEY" | "BANK_TRANSFER" | "CHEQUE";
         /** PermissionOut */
         PermissionOut: {
             /** Code */
@@ -1715,6 +2213,55 @@ export interface components {
          * @enum {string}
          */
         ProposalStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+        /** Reason */
+        Reason: {
+            /** Reason */
+            reason: string;
+        };
+        /** ReceiptOut */
+        ReceiptOut: {
+            /** Conference Total */
+            conference_total: string;
+            /** Giver Name */
+            giver_name: string;
+            giver_type: components["schemas"]["GiverType"];
+            /** Household Id */
+            household_id: number | null;
+            /** Id */
+            id: number;
+            /** Line No */
+            line_no: number;
+            /**
+             * Lines
+             * @description Income category id → amount
+             */
+            lines: {
+                [key: string]: string;
+            };
+            /** Local Total */
+            local_total: string;
+            /** Member Id */
+            member_id: number | null;
+            payment_method: components["schemas"]["PaymentMethod"];
+            /** Payment Ref */
+            payment_ref: string | null;
+            /** Receipt No */
+            receipt_no: string;
+            status: components["schemas"]["RecordStatus"];
+            /** Total Amount */
+            total_amount: string;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided At */
+            voided_at: string | null;
+            /** Voided By Name */
+            voided_by_name: string | null;
+        };
+        /**
+         * RecordStatus
+         * @enum {string}
+         */
+        RecordStatus: "ACTIVE" | "VOID";
         /** Ref */
         Ref: {
             /** Id */
@@ -1968,6 +2515,14 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** Verify */
+        Verify: {
+            /**
+             * Note
+             * @description Required when the counted cash differs from the cash receipts
+             */
+            note?: string | null;
         };
     };
     responses: never;
@@ -2450,6 +3005,342 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BankAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_batches_api_v1_batches_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["BatchStatus"] | null;
+                from_date?: string | null;
+                to_date?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_batch_api_v1_batches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_batch_api_v1_batches__batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_batch_api_v1_batches__batch_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_cash_count_api_v1_batches__batch_id__cash_count_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashCount"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_batch_api_v1_batches__batch_id__post_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_receipts_api_v1_batches__batch_id__receipts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GridSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_batch_api_v1_batches__batch_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_batch_api_v1_batches__batch_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_batch_api_v1_batches__batch_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Verify"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
                 };
             };
             /** @description Validation Error */
@@ -3496,6 +4387,135 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionOut"][];
+                };
+            };
+        };
+    };
+    check_number_api_v1_receipts_check_number_get: {
+        parameters: {
+            query: {
+                no: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberCheck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_givers_api_v1_receipts_givers_get: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Giver"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    number_gaps_api_v1_receipts_number_gaps_get: {
+        parameters: {
+            query: {
+                from_no: number;
+                to_no: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberGaps"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_receipt_api_v1_receipts__receipt_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

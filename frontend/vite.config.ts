@@ -1,9 +1,17 @@
 /// <reference types="vitest/config" />
+import { fileURLToPath } from 'node:url'
+
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// The folder of this file, spelled as Node resolves it. Git Bash on Windows starts
+// processes in "c:\..." while modules resolve to "C:\..."; a root taken from the
+// working directory then loads vitest twice ("failed to find the current suite").
+const root = fileURLToPath(new URL('.', import.meta.url)).replace(/^[a-z]:/, (d) => d.toUpperCase())
+
 export default defineConfig({
+  root,
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,

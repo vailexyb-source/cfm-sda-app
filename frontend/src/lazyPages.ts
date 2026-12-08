@@ -37,3 +37,9 @@ export const FundAccountsPage = lazy(() =>
 export const ProposalsPage = lazy(() =>
   import('./features/finance/ProposalsPage').then((m) => ({ default: m.ProposalsPage })),
 )
+export const BatchesPage = lazy(() =>
+  import('./features/receipts/BatchesPage').then((m) => ({ default: m.BatchesPage })),
+)
+export const BatchPage = lazy(() =>
+  import('./features/receipts/BatchPage').then((m) => ({ default: m.BatchPage })),
+)

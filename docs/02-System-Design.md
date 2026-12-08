@@ -188,15 +188,15 @@ backend/
 **Receipting**
 | Method | Path | Permission |
 |---|---|---|
-| GET/POST | `/batches` | `receipts.read` / `receipts.write` |
-| GET | `/batches/{id}` (with receipts and live totals) | `receipts.read` |
-| PUT | `/batches/{id}/receipts` (bulk upsert of grid rows, DRAFT only) | `receipts.write` |
-| POST/PATCH/DELETE | `/batches/{id}/receipts[/{rid}]` (DRAFT only) | `receipts.write` |
-| PUT | `/batches/{id}/cash-count` | `receipts.write` |
-| POST | `/batches/{id}/submit` · `/verify` · `/reject` · `/post` | write / `receipts.verify` / `receipts.post` |
+| GET | `/batches?status=&from_date=&to_date=` (paged, with totals) · `/batches/{id}` (receipts, grid columns, totals) | any `receipts.*` or `giving.read` |
+| POST/PATCH | `/batches` (Sabbath batches: a Saturday, one per date; never in the future) · `/batches/{id}` (DRAFT/REJECTED; date only while empty) | `receipts.write` |
+| PUT | `/batches/{id}/receipts` (the whole grid, DRAFT/REJECTED only: rows left out are removed; splits computed on save; a refused row is named in the problem's `row` member) | `receipts.write` |
+| PUT | `/batches/{id}/cash-count` (by denomination or a total; until verified) | `receipts.write` or `receipts.verify` |
+| POST | `/batches/{id}/submit` · `/verify` (not the preparer; a cash difference needs a note) · `/reject` (reason) · `/post` | write / `receipts.verify` / `receipts.post` |
 | POST | `/receipts/{id}/void` (posted, reason required) | `receipts.void` |
-| GET | `/receipts/check-number?no=` · `/receipts/number-gaps?from=&to=` | `receipts.read` |
-| GET | `/receipts/{id}/pdf` | `receipts.read` |
+| GET | `/receipts/givers?q=` (members who may give and active households, for the grid) | `receipts.write` |
+| GET | `/receipts/check-number?no=` · `/receipts/number-gaps?from_no=&to_no=` (at most 10,000) | any `receipts.*` or `giving.read` |
+| GET | `/receipts/{id}/pdf` (later step) | `receipts.read` |
 
 **Banking & Remittance**
 | Method | Path | Permission |

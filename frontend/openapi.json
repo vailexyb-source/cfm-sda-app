@@ -291,6 +291,587 @@
         "title": "BankAccountUpdate",
         "type": "object"
       },
+      "BatchCreate": {
+        "properties": {
+          "batch_type": {
+            "$ref": "#/components/schemas/BatchType",
+            "default": "SABBATH"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "week_ending_date": {
+            "description": "The Sabbath of the week (for SABBATH batches)",
+            "format": "date",
+            "title": "Week Ending Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_ending_date"
+        ],
+        "title": "BatchCreate",
+        "type": "object"
+      },
+      "BatchDetail": {
+        "properties": {
+          "batch_type": {
+            "$ref": "#/components/schemas/BatchType"
+          },
+          "cash_counted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Counted"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/GridCategory"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "count_details": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count Details"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "posted_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted By Name"
+          },
+          "prepared_by": {
+            "title": "Prepared By",
+            "type": "integer"
+          },
+          "prepared_by_name": {
+            "title": "Prepared By Name",
+            "type": "string"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptOut"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BatchStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/BatchTotals"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "verified_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified By"
+          },
+          "verified_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified By Name"
+          },
+          "week_ending_date": {
+            "format": "date",
+            "title": "Week Ending Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "week_ending_date",
+          "batch_type",
+          "description",
+          "status",
+          "cash_counted",
+          "count_details",
+          "prepared_by",
+          "prepared_by_name",
+          "submitted_at",
+          "verified_by",
+          "verified_by_name",
+          "verified_at",
+          "posted_by_name",
+          "posted_at",
+          "rejection_reason",
+          "created_at",
+          "totals",
+          "categories",
+          "receipts"
+        ],
+        "title": "BatchDetail",
+        "type": "object"
+      },
+      "BatchOut": {
+        "properties": {
+          "batch_type": {
+            "$ref": "#/components/schemas/BatchType"
+          },
+          "cash_counted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Counted"
+          },
+          "count_details": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count Details"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "posted_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted By Name"
+          },
+          "prepared_by": {
+            "title": "Prepared By",
+            "type": "integer"
+          },
+          "prepared_by_name": {
+            "title": "Prepared By Name",
+            "type": "string"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BatchStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/BatchTotals"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "verified_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified By"
+          },
+          "verified_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified By Name"
+          },
+          "week_ending_date": {
+            "format": "date",
+            "title": "Week Ending Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "week_ending_date",
+          "batch_type",
+          "description",
+          "status",
+          "cash_counted",
+          "count_details",
+          "prepared_by",
+          "prepared_by_name",
+          "submitted_at",
+          "verified_by",
+          "verified_by_name",
+          "verified_at",
+          "posted_by_name",
+          "posted_at",
+          "rejection_reason",
+          "created_at",
+          "totals"
+        ],
+        "title": "BatchOut",
+        "type": "object"
+      },
+      "BatchPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BatchOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "BatchPage",
+        "type": "object"
+      },
+      "BatchStatus": {
+        "enum": [
+          "DRAFT",
+          "SUBMITTED",
+          "VERIFIED",
+          "POSTED",
+          "REJECTED"
+        ],
+        "title": "BatchStatus",
+        "type": "string"
+      },
+      "BatchTotals": {
+        "description": "Sums of the batch's active (not voided) receipts (BRL-04).",
+        "properties": {
+          "by_category": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "By Category",
+            "type": "object"
+          },
+          "cash": {
+            "description": "Receipts paid in cash: what the counted cash should be",
+            "title": "Cash",
+            "type": "string"
+          },
+          "conference": {
+            "title": "Conference",
+            "type": "string"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "cash_counted - cash; null until counted",
+            "title": "Difference"
+          },
+          "local": {
+            "title": "Local",
+            "type": "string"
+          },
+          "receipts": {
+            "title": "Receipts",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipts",
+          "total",
+          "conference",
+          "local",
+          "cash",
+          "difference",
+          "by_category"
+        ],
+        "title": "BatchTotals",
+        "type": "object"
+      },
+      "BatchType": {
+        "enum": [
+          "SABBATH",
+          "MIDWEEK",
+          "SPECIAL",
+          "IMPORT"
+        ],
+        "title": "BatchType",
+        "type": "string"
+      },
+      "BatchUpdate": {
+        "description": "DRAFT or REJECTED only. The date can change only while the batch has no receipts:\ntheir splits were calculated for the old date.",
+        "properties": {
+          "batch_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BatchType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "week_ending_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week Ending Date"
+          }
+        },
+        "title": "BatchUpdate",
+        "type": "object"
+      },
+      "CashCount": {
+        "description": "Either the denominations (note or coin value → how many) or just the total.",
+        "properties": {
+          "cash_counted": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cash Counted"
+          },
+          "count_details": {
+            "anyOf": [
+              {
+                "patternProperties": {
+                  "^\\d{1,6}$": {
+                    "minimum": 0.0,
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count Details"
+          }
+        },
+        "title": "CashCount",
+        "type": "object"
+      },
       "CategoryRules": {
         "description": "A category's whole split history, newest first, and its open proposal.",
         "properties": {
@@ -1191,6 +1772,212 @@
         ],
         "title": "Gender",
         "type": "string"
+      },
+      "Giver": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Member number, or the household's address",
+            "title": "Detail"
+          },
+          "giver_type": {
+            "enum": [
+              "MEMBER",
+              "HOUSEHOLD"
+            ],
+            "title": "Giver Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "giver_type",
+          "id",
+          "name",
+          "detail"
+        ],
+        "title": "Giver",
+        "type": "object"
+      },
+      "GiverType": {
+        "enum": [
+          "MEMBER",
+          "HOUSEHOLD",
+          "VISITOR",
+          "ANONYMOUS"
+        ],
+        "title": "GiverType",
+        "type": "string"
+      },
+      "GridCategory": {
+        "description": "A column of the receipt grid: an income category usable on the batch date.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "grid_group": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name_sw",
+          "name_en",
+          "grid_group"
+        ],
+        "title": "GridCategory",
+        "type": "object"
+      },
+      "GridRow": {
+        "properties": {
+          "giver_name": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Visitors and loose offerings",
+            "title": "Giver Name"
+          },
+          "giver_type": {
+            "$ref": "#/components/schemas/GiverType"
+          },
+          "household_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Household Id"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omit for a new row",
+            "title": "Id"
+          },
+          "lines": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Income category id → amount; 0 = empty cell",
+            "title": "Lines",
+            "type": "object"
+          },
+          "member_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Id"
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "default": "CASH"
+          },
+          "payment_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref"
+          },
+          "receipt_no": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the receipt book; empty for an automatic number",
+            "title": "Receipt No"
+          }
+        },
+        "required": [
+          "giver_type",
+          "lines"
+        ],
+        "title": "GridRow",
+        "type": "object"
+      },
+      "GridSave": {
+        "description": "The whole grid: rows in order. Saved rows left out are removed (DRAFT only).",
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/GridRow"
+            },
+            "maxItems": 1000,
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "GridSave",
+        "type": "object"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2877,6 +3664,63 @@
         "title": "MfaVerifyResponse",
         "type": "object"
       },
+      "NumberCheck": {
+        "properties": {
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "taken": {
+            "title": "Taken",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "taken",
+          "batch_id"
+        ],
+        "title": "NumberCheck",
+        "type": "object"
+      },
+      "NumberGaps": {
+        "description": "Pre-printed receipt numbers (digits only) in a range: which are not used.",
+        "properties": {
+          "from_no": {
+            "title": "From No",
+            "type": "integer"
+          },
+          "missing": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "to_no": {
+            "title": "To No",
+            "type": "integer"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_no",
+          "to_no",
+          "used",
+          "missing"
+        ],
+        "title": "NumberGaps",
+        "type": "object"
+      },
       "PasswordChangeRequest": {
         "properties": {
           "current_password": {
@@ -2898,6 +3742,16 @@
         ],
         "title": "PasswordChangeRequest",
         "type": "object"
+      },
+      "PaymentMethod": {
+        "enum": [
+          "CASH",
+          "MOBILE_MONEY",
+          "BANK_TRANSFER",
+          "CHEQUE"
+        ],
+        "title": "PaymentMethod",
+        "type": "string"
       },
       "PermissionOut": {
         "properties": {
@@ -3189,6 +4043,166 @@
           "CANCELLED"
         ],
         "title": "ProposalStatus",
+        "type": "string"
+      },
+      "Reason": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "Reason",
+        "type": "object"
+      },
+      "ReceiptOut": {
+        "properties": {
+          "conference_total": {
+            "title": "Conference Total",
+            "type": "string"
+          },
+          "giver_name": {
+            "title": "Giver Name",
+            "type": "string"
+          },
+          "giver_type": {
+            "$ref": "#/components/schemas/GiverType"
+          },
+          "household_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Household Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "line_no": {
+            "title": "Line No",
+            "type": "integer"
+          },
+          "lines": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Income category id → amount",
+            "title": "Lines",
+            "type": "object"
+          },
+          "local_total": {
+            "title": "Local Total",
+            "type": "string"
+          },
+          "member_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Id"
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "payment_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref"
+          },
+          "receipt_no": {
+            "title": "Receipt No",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RecordStatus"
+          },
+          "total_amount": {
+            "title": "Total Amount",
+            "type": "string"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          },
+          "voided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided By Name"
+          }
+        },
+        "required": [
+          "id",
+          "line_no",
+          "receipt_no",
+          "giver_type",
+          "member_id",
+          "household_id",
+          "giver_name",
+          "payment_method",
+          "payment_ref",
+          "lines",
+          "total_amount",
+          "conference_total",
+          "local_total",
+          "status",
+          "void_reason",
+          "voided_at",
+          "voided_by_name"
+        ],
+        "title": "ReceiptOut",
+        "type": "object"
+      },
+      "RecordStatus": {
+        "enum": [
+          "ACTIVE",
+          "VOID"
+        ],
+        "title": "RecordStatus",
         "type": "string"
       },
       "Ref": {
@@ -3999,6 +5013,25 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "Verify": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required when the counted cash differs from the cash receipts",
+            "title": "Note"
+          }
+        },
+        "title": "Verify",
         "type": "object"
       }
     },
@@ -4871,6 +5904,586 @@
         "summary": "Update Bank Account",
         "tags": [
           "finance-config"
+        ]
+      }
+    },
+    "/api/v1/batches": {
+      "get": {
+        "operationId": "list_batches_api_v1_batches_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/BatchStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Batches",
+        "tags": [
+          "receipts"
+        ]
+      },
+      "post": {
+        "operationId": "create_batch_api_v1_batches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Batch",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/batches/{batch_id}": {
+      "get": {
+        "operationId": "get_batch_api_v1_batches__batch_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Batch",
+        "tags": [
+          "receipts"
+        ]
+      },
+      "patch": {
+        "operationId": "update_batch_api_v1_batches__batch_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Batch",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/batches/{batch_id}/cash-count": {
+      "put": {
+        "operationId": "set_cash_count_api_v1_batches__batch_id__cash_count_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashCount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Cash Count",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/batches/{batch_id}/post": {
+      "post": {
+        "operationId": "post_batch_api_v1_batches__batch_id__post_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Batch",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/batches/{batch_id}/receipts": {
+      "put": {
+        "description": "Saves the whole grid (DRAFT or REJECTED): splits and totals are calculated here.",
+        "operationId": "save_receipts_api_v1_batches__batch_id__receipts_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GridSave"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Receipts",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/batches/{batch_id}/reject": {
+      "post": {
+        "operationId": "reject_batch_api_v1_batches__batch_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Batch",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/batches/{batch_id}/submit": {
+      "post": {
+        "operationId": "submit_batch_api_v1_batches__batch_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Batch",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/batches/{batch_id}/verify": {
+      "post": {
+        "operationId": "verify_batch_api_v1_batches__batch_id__verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "batch_id",
+            "required": true,
+            "schema": {
+              "title": "Batch Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Verify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verify Batch",
+        "tags": [
+          "receipts"
         ]
       }
     },
@@ -6742,6 +8355,224 @@
         "summary": "List Permissions",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/v1/receipts/check-number": {
+      "get": {
+        "operationId": "check_number_api_v1_receipts_check_number_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "no",
+            "required": true,
+            "schema": {
+              "maxLength": 30,
+              "minLength": 1,
+              "title": "No",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Number",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/givers": {
+      "get": {
+        "description": "Type-ahead for the grid: names and numbers only (receipt entry needs no more).",
+        "operationId": "search_givers_api_v1_receipts_givers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Giver"
+                  },
+                  "title": "Response Search Givers Api V1 Receipts Givers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search Givers",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/number-gaps": {
+      "get": {
+        "description": "BR-RCP-04: unused numbers of the pre-printed receipt books in a range.",
+        "operationId": "number_gaps_api_v1_receipts_number_gaps_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from_no",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "title": "From No",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_no",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "title": "To No",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberGaps"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Number Gaps",
+        "tags": [
+          "receipts"
+        ]
+      }
+    },
+    "/api/v1/receipts/{receipt_id}/void": {
+      "post": {
+        "operationId": "void_receipt_api_v1_receipts__receipt_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "receipt_id",
+            "required": true,
+            "schema": {
+              "title": "Receipt Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Void Receipt",
+        "tags": [
+          "receipts"
         ]
       }
     },

@@ -20,7 +20,10 @@ import {
   CategoryPage,
   FundAccountsPage,
   ProposalsPage,
+  BatchesPage,
+  BatchPage,
 } from './lazyPages'
+import { RECEIPT_READERS } from './features/receipts/api'
 
 // The treasurer proposes split changes; the pastor reviews them (Security §4.2).
 const FINANCE_REVIEW = ['finance.config', 'finance.config_approve']
@@ -92,6 +95,22 @@ export const routes: RouteObject[] = [
               <MemberScreen>
                 <HouseholdPage />
               </MemberScreen>
+            ),
+          },
+          {
+            path: 'receipts',
+            element: (
+              <RequirePermission code={RECEIPT_READERS}>
+                <BatchesPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'receipts/:id',
+            element: (
+              <RequirePermission code={RECEIPT_READERS}>
+                <BatchPage />
+              </RequirePermission>
             ),
           },
           {

@@ -26,6 +26,10 @@ export type EnumGroup =
   | 'fundType'
   | 'bankType'
   | 'proposalStatus'
+  | 'batchStatus'
+  | 'batchType'
+  | 'giverType'
+  | 'paymentMethod'
 
 export const FUND_TYPES = ['CONFERENCE', 'LOCAL'] as const
 export const BANK_TYPES = ['BANK', 'MOBILE_MONEY', 'CASH'] as const

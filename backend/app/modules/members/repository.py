@@ -87,7 +87,7 @@ class MemberFilters:
     age_band: AgeBand | None = None
 
 
-def _search(q: str) -> list[Any]:
+def search_conditions(q: str) -> list[Any]:
     """Each word must match the start of a name, the member number or the phone."""
     conditions: list[Any] = []
     for word in q.split()[:5]:
@@ -112,7 +112,7 @@ def _search(q: str) -> list[Any]:
 def filtered[Q: Select](query: Q, filters: MemberFilters, today: date) -> Q:  # type: ignore[type-arg]
     query = query.where(Member.deleted_at.is_(None))
     if filters.q and filters.q.strip():
-        query = query.where(and_(*_search(filters.q.strip())))
+        query = query.where(and_(*search_conditions(filters.q.strip())))
     if filters.statuses:
         query = query.where(Member.membership_status.in_(filters.statuses))
     if filters.gender:

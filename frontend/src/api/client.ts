@@ -14,6 +14,9 @@ export interface Problem {
   title: string
   detail?: string
   errors?: { loc: (string | number)[]; msg: string; type: string }[]
+  /** The grid row (1-based) a receipt rule was broken on. */
+  row?: number
+  category_id?: number
 }
 
 export class ApiProblem extends Error {

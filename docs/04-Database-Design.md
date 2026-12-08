@@ -208,7 +208,7 @@ CREATE TABLE audit_logs (
 -- The application DB user has INSERT + SELECT only on audit_logs (no UPDATE/DELETE). See Security doc §7.
 
 CREATE TABLE number_sequences (
-  code        VARCHAR(30) NOT NULL,       -- MEMBER, ASSET, PV, FUND_REQUEST, BAPTISM_CERT, RECEIPT (if auto)
+  code        VARCHAR(30) NOT NULL,       -- MEMBER, ASSET, PV, FUND_REQUEST, BAPTISM_CERT, RECEIPT (year 0, 'A-000001': rows typed without a book number)
   year        SMALLINT UNSIGNED NOT NULL DEFAULT 0,   -- 0 = not reset yearly
   prefix      VARCHAR(20) NOT NULL,
   next_value  INT UNSIGNED NOT NULL DEFAULT 1,
@@ -1032,7 +1032,7 @@ ADMIN, PASTOR, HEAD_ELDER, ELDER, TREASURER, ASST_TREASURER, CLERK, DEPT_LEADER,
 | One current term / one approved budget / one active disposal | Generated column + `UNIQUE` index pattern |
 | Concurrent edits | An optimistic `updated_at` check (sent as `If-Match`/version) on update endpoints |
 | Closed periods | Service rejects writes whose date falls in a `CLOSED` `fiscal_periods` row |
-| Posted immutability | Service rejects changes to `POSTED` batches and vouchers; the DB user has no `DELETE` on finance tables |
+| Posted immutability | Service rejects changes to `POSTED` batches and vouchers; the DB user has no `DELETE` on finance tables, except `receipts`, `receipt_lines` and `receipt_allocations` (migration 0007 for `receipts`), which the service deletes only while the batch is `DRAFT` or `REJECTED`. Posted receipts are voided |
 
 **Isolation level:** `READ COMMITTED` for the application, with explicit row locks for sequences and status transitions.
 

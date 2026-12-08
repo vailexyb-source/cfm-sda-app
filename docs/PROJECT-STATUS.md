@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Last updated | 2026-12-07 |
+| Last updated | 2026-12-08 |
 | Deployment | **Native install** on Ubuntu 24.04 with systemd, **no Docker** (decided 2026-12-07); see [06-Deployment.md](06-Deployment.md) |
 | Current phase | Phase 1 (foundation), in progress |
 | Working branch | `phase-1/foundation` (ahead of `main`), **not pushed** |
@@ -29,8 +29,8 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | 4b | Receipt allocation engine (58/42 split, rounding remainder, effective dates), tests first | ✅ | "Add the receipt allocation engine" | Matches all 46 Sadaka ya Pamoja rows of the workbook to the cent. P1–P5 are total-formula errors: they matter for the import (Phase 4), not for the engine |
 | 5 | Church profile, departments, members and households API + screens | ✅ | "Add church profile, departments, members and households API", "Add member, household and settings screens" | Screens: member list (search, filters, Excel export), register/edit with duplicate warning, profile with status change and change history, households, church profile, departments; navigation by permission. Tested with a mocked API only (G17) |
 | 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ✅ | "Add finance configuration: categories, funds, split approvals, bank accounts" | A split change is a proposal the pastor approves (new tables, migration 0006); it may not start before existing rules or receipts, so history never changes. Tested on MariaDB 11.8 at port 3306 |
-| 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ⬜ | | **Next.** Maker-checker in DB already |
-| 8 | Bank deposits and collected-vs-banked | ⬜ | | |
+| 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ✅ | "Add the weekly receipt grid and batch workflow" | Whole-grid save with splits computed on the server; rows refused by a rule are named by row number. Giver type-ahead (members who may give, households), automatic `A-000001` numbers when no book number is typed, cash count by note and coin, difference needs a note to verify, preparer cannot verify, void with reason. Migration 0007 (DELETE on `receipts` for draft rows, RECEIPT sequence). Tested on MariaDB 11.8; screens with a mocked API only (G17) |
+| 8 | Bank deposits and collected-vs-banked | ⬜ | | **Next** |
 | 9 | Taarifa ya Mwezi report (screen, PDF, Excel) | ⬜ | | Needs WeasyPrint (+ Pango) |
 | 10 | Phase 1 end-to-end tests and user acceptance with the treasurer | ⬜ | | One month in parallel with Excel |
 
@@ -49,12 +49,12 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | Check | Result | Where it runs |
 |---|---|---|
 | Backend unit tests (schema conventions, reference data, security helpers, settings, CLI, allocation engine, text/phone helpers, settings for root on development PCs) | 267 pass | Anywhere |
-| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests, 20 church/department/member/household API tests, 6 finance configuration API tests) | 57 pass and 8 skip on this PC (root account: the 8 limited-account privilege tests skip). The step 6 tests and the grants of migration 0006 have **not yet run as `cfm_app`**; CI does that on first push | Needs a migrated MariaDB; skip otherwise |
+| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests, 20 church/department/member/household API tests, 6 finance configuration API tests, 7 receipt batch API tests) | 64 pass and 8 skip on this PC (root account: the 8 limited-account privilege tests skip). The step 6 and 7 tests and the grants of migrations 0006–0007 have **not yet run as `cfm_app`**; CI does that on first push | Needs a migrated MariaDB; skip otherwise |
 | `alembic check` (models vs migrations) | No drift | Needs MariaDB |
 | Allocation engine vs the workbook's own 58/42 cells | 46 of 46 rows equal (one-off check; the workbook is not in the tests, PDPA) | Dev PC with the workbook |
 | Migration round trip (upgrade → downgrade → upgrade) | Clean | Needs MariaDB |
 | Frontend lint, types, build, `npm audit` | Pass | Anywhere |
-| Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard; permission-gated navigation, member list search and filter, registration with validation and duplicate warning, server rule errors, profile and status change, language saved to the profile, church profile, departments, households; finance navigation, category list, split proposal with total check and server errors, pastor approval and rejection, no self-approval, bank account last 4 digits; member edit form shows saved choices | 41 pass | Anywhere |
+| Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard; permission-gated navigation, member list search and filter, registration with validation and duplicate warning, server rule errors, profile and status change, language saved to the profile, church profile, departments, households; finance navigation, category list, split proposal with total check and server errors, pastor approval and rejection, no self-approval, bank account last 4 digits; member edit form shows saved choices; batch list and new Sabbath batch, grid entry with giver type-ahead and Enter-to-next-row, row errors from the server, amount check, cash count by denomination, verification by another user with a difference note, preparer not offered verification, posting and voiding | 52 pass | Anywhere |
 | `frontend/openapi.json` and `src/api/schema.d.ts` up to date | Checked in CI | CI |
 | Screens in a real browser against the running API | **Not done yet** (G17) | MariaDB 11.8 now runs on this PC; needs the API + `npm run dev` |
 | ruff, mypy (strict), bandit, pip-audit, npm audit | Clean | Anywhere |
@@ -125,6 +125,8 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | G22 | Member photo upload (BR-MEM-08, "could") not built | BRS | With attachments (Phase 3 assets) |
 | G24 | Security §7.3 wants an alert when an allocation rule changes; changes are only in the audit log and the proposal history | Security §7.3 | With G4 (notifications) |
 | G23 | ~~Member change history showed a household or previous church as its id~~ ✅ fixed: the history API adds `before_label`/`after_label` with the name | BRS BR-MEM-03 | — |
+| G25 | Receipt grid has no offline draft: a power or network cut loses rows typed since the last save | System Design §4 (slow links) | Keep unsaved rows in `localStorage` per batch, or accept (save often) |
+| G26 | Receipt PDF (`GET /receipts/{id}/pdf`) not built | System Design API catalog | With the PDF work in step 9 (WeasyPrint) |
 | G19 | The 30-minute idle sign-out is per browser tab; an active second tab does not keep the first one signed in | Security §3 | Accept (safer), or share activity between tabs with `BroadcastChannel` |
 
 ---
@@ -158,6 +160,12 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | `cfm_backup` also gets `SHOW CREATE ROUTINE` (for `--routines`) | Deployment Guide §3.3 |
 | TLS certificate requested with certbot's webroot method before the CFM site is enabled | Deployment Guide §3.6 |
 | Backup timer runs at 02:00 church time (`Africa/Dar_es_Salaam`) although the server clock is UTC | Deployment Guide §5 |
+| Receipts are saved as a whole grid (`PUT /batches/{id}/receipts`); the per-receipt POST/PATCH/DELETE endpoints were dropped. Rows left out are deleted (DRAFT/REJECTED only), so `cfm_app` gets DELETE on `receipts` (migration 0007) | System Design API catalog, DB Design §6 |
+| Batches are read by anyone with a `receipts.*` permission or `giving.read` (there is no `receipts.read` code); the giver type-ahead needs `receipts.write` | System Design API catalog |
+| Automatic receipt numbers `A-000001…` from `number_sequences` (`RECEIPT`, year 0) when no pre-printed number is typed; the `A-` prefix keeps them apart from book numbers, which the gap report reads as digits only | DB Design §3.1 |
+| Business-rule problems may carry extra members (`row`, `category_id`) so the grid can point at the row | System Design API catalog |
+| A Sabbath batch must be dated on a Saturday and there is one per Saturday; other batch types have no such rule | System Design API catalog |
+| Vitest's root is pinned to the config folder with an upper-case drive letter: run from Git Bash (working folder `c:\…`) it otherwise loaded vitest twice and every suite failed with "failed to find the current suite" | — |
 
 ---
 
@@ -175,3 +183,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-08 | Development database moved to the native MariaDB on port 3306 with `root`; root-as-app allowed in development only. |
 | 2026-12-08 | Development database: native MariaDB 11.8.10 on port 3306 (upgraded from 10.4), migrated, full suite passing. Step 6 done: finance configuration API and screens with pastor approval of split changes (migration 0006); G24 added. |
 | 2026-12-08 | G23 fixed (names in member change history). |
+| 2026-12-08 | Step 7 done: weekly receipt grid, cash count and batch workflow (migration 0007); vitest drive-letter fix; G25, G26 added. |
