@@ -13,6 +13,7 @@ class Readiness(BaseModel):
 
     ended: bool = Field(description="The month is over (in church time)")
     unposted_batches: int = Field(description="Batches of the month not yet posted")
+    unposted_vouchers: int = Field(description="Vouchers of the month still draft or approved")
     unbanked_conference: Decimal = Field(description="Posted trust money not yet banked")
     unbanked_local: Decimal = Field(description="Posted local money not yet banked")
     ready: bool

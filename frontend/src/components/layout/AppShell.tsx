@@ -8,6 +8,7 @@ import { RECEIPT_READERS } from '../../features/receipts/api'
 import { PERIOD_READERS } from '../../features/periods/api'
 import { REQUEST_READERS } from '../../features/requests/api'
 import { FINANCIAL_REPORTS } from '../../features/reports/api'
+import { REGISTER_READERS, VOUCHER_READERS } from '../../features/vouchers/api'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
 import { LanguageSwitch } from './LanguageSwitch'
@@ -39,6 +40,7 @@ const NAV: NavItem[] = [
   },
   { to: '/receipts', label: 'nav.receipts', permission: RECEIPT_READERS },
   { to: '/fund-requests', label: 'nav.requests', permission: REQUEST_READERS },
+  { to: '/vouchers', label: 'nav.vouchers', permission: VOUCHER_READERS },
   { to: '/deposits', label: 'nav.deposits', permission: BANKING_READERS },
   { to: '/banking', label: 'nav.banking', permission: BANKING_READERS },
   {
@@ -47,6 +49,7 @@ const NAV: NavItem[] = [
     permission: FINANCIAL_REPORTS,
     options: { wholeChurch: true },
   },
+  { to: '/reports/expenditure', label: 'nav.expenditure', permission: REGISTER_READERS },
   {
     to: '/periods',
     label: 'nav.periods',

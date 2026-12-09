@@ -79,6 +79,9 @@ export type ActionBody =
   | { action: 'dept_reject' | 'final_reject'; comment: string }
   | { action: 'funds_check'; available: boolean; comment: string | null }
   | { action: 'final_approve'; amount_approved: string; comment: string | null }
+  | { action: 'disburse'; body: Schemas['Disburse'] }
+  | { action: 'acknowledge'; body: Schemas['Acknowledge'] }
+  | { action: 'retire'; body: Schemas['Retire'] }
 
 export function useRequestAction(id: number) {
   const client = useQueryClient()
@@ -128,11 +131,29 @@ export function useRequestAction(id: number) {
               body: { comment: body.comment },
             }),
           )
+        case 'disburse':
+          return unwrap(
+            api.POST('/api/v1/fund-requests/{request_id}/disburse', { ...path, body: body.body }),
+          )
+        case 'acknowledge':
+          return unwrap(
+            api.POST('/api/v1/fund-requests/{request_id}/acknowledge', {
+              ...path,
+              body: body.body,
+            }),
+          )
+        case 'retire':
+          return unwrap(
+            api.POST('/api/v1/fund-requests/{request_id}/retire', { ...path, body: body.body }),
+          )
       }
     },
     onSuccess: (detail) => {
       client.setQueryData(['fund-request', id], detail)
-      return client.invalidateQueries({ queryKey: ['fund-requests'] })
+      return Promise.all([
+        client.invalidateQueries({ queryKey: ['fund-requests'] }),
+        client.invalidateQueries({ queryKey: ['vouchers'] }),
+      ])
     },
   })
 }

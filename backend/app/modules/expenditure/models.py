@@ -1,8 +1,8 @@
-"""Fund requests and their approval steps (Database Design §3.8, BR-EXP-01..03).
+"""Fund requests, their approval steps and payment vouchers (Database Design §3.8).
 
 A request follows the paper *Fomu ya Maombi ya Fedha*; each step is a row in
-fund_request_actions with who acted, when, the decision and a comment. Payment vouchers
-come with step 13.
+fund_request_actions with who acted, when, the decision and a comment. Money leaves a
+local fund only through a posted payment voucher (BRL-06).
 """
 
 from datetime import date, datetime
@@ -23,6 +23,7 @@ from app.core.types import (
     TimestampsMixin,
     str_enum,
 )
+from app.modules.receipts.models import PaymentMethod
 
 
 class RequestStatus(StrEnum):
@@ -112,3 +113,55 @@ class FundRequestAction(Base):
     actor_name: Mapped[str] = mapped_column(String(150))  # printed name ("Jina")
     acted_at: Mapped[datetime] = mapped_column(Timestamp, server_default=NOW)
     ip_address: Mapped[str | None] = mapped_column(String(45))
+
+
+class VoucherStatus(StrEnum):
+    DRAFT = "DRAFT"
+    APPROVED = "APPROVED"
+    POSTED = "POSTED"
+    VOID = "VOID"
+
+
+class PaymentVoucher(TimestampsMixin, Base):
+    """A payment out of a local fund (BR-EXP-05, BR-EXP-06, BRL-06).
+
+    DRAFT -> APPROVED (pastor or head elder, not the preparer) -> POSTED (treasurer), or
+    VOID with a reason. A voucher paying a fund request starts APPROVED: the approval
+    happened in the request. At most one voucher of a request is not void (service rule;
+    a voided one stays linked).
+    """
+
+    __tablename__ = "payment_vouchers"
+    __table_args__ = (
+        UniqueConstraint("pv_no", name="uq_pv_no"),
+        Index("ix_pv_date", "pv_date"),
+        Index("ix_pv_dept_date", "department_id", "pv_date"),
+        Index("ix_pv_fund_request", "fund_request_id"),
+        CheckConstraint("amount > 0", name="amount_positive"),
+        CheckConstraint("approved_by IS NULL OR approved_by <> prepared_by", name="maker_checker"),
+        TABLE_OPTS,
+    )
+
+    id: Mapped[BigPK]
+    pv_no: Mapped[str] = mapped_column(String(30))
+    pv_date: Mapped[date] = mapped_column(Date)
+    department_id: Mapped[int] = mapped_column(BigUnsigned, ForeignKey("departments.id"))
+    fund_account_id: Mapped[int] = mapped_column(BigUnsigned, ForeignKey("fund_accounts.id"))
+    fund_request_id: Mapped[int | None] = mapped_column(BigUnsigned, ForeignKey("fund_requests.id"))
+    payee: Mapped[str] = mapped_column(String(150))
+    description: Mapped[str] = mapped_column(String(500))  # "Maelezo"
+    amount: Mapped[Decimal] = mapped_column(Money)
+    payment_method: Mapped[PaymentMethod] = mapped_column(str_enum(PaymentMethod))
+    payment_ref: Mapped[str | None] = mapped_column(String(60))
+    bank_account_id: Mapped[int | None] = mapped_column(BigUnsigned, ForeignKey("bank_accounts.id"))
+    status: Mapped[VoucherStatus] = mapped_column(
+        str_enum(VoucherStatus), server_default=VoucherStatus.DRAFT.value
+    )
+    prepared_by: Mapped[int] = mapped_column(BigUnsigned, ForeignKey("users.id"))
+    approved_by: Mapped[int | None] = mapped_column(BigUnsigned, ForeignKey("users.id"))
+    approved_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    posted_by: Mapped[int | None] = mapped_column(BigUnsigned, ForeignKey("users.id"))
+    posted_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    void_reason: Mapped[str | None] = mapped_column(String(500))
+    voided_by: Mapped[int | None] = mapped_column(BigUnsigned, ForeignKey("users.id"))
+    voided_at: Mapped[datetime | None] = mapped_column(Timestamp)

@@ -637,6 +637,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fund-requests/{request_id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge
+         * @description Step 6: the amount received, confirmed by the applicant (or recorded by the
+         *     treasurer for them).
+         */
+        post: operations["acknowledge_api_v1_fund_requests__request_id__acknowledge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fund-requests/{request_id}/cancel": {
         parameters: {
             query?: never;
@@ -694,6 +715,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fund-requests/{request_id}/disburse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Disburse
+         * @description Step 5: the treasurer pays it, which makes its payment voucher (already approved).
+         */
+        post: operations["disburse_api_v1_fund_requests__request_id__disburse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fund-requests/{request_id}/final-approve": {
         parameters: {
             query?: never;
@@ -745,6 +786,26 @@ export interface paths {
          * @description Step 3: the treasurer says whether the money is there ("Fedha ipo / haipo").
          */
         post: operations["funds_check_api_v1_fund_requests__request_id__funds_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-requests/{request_id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retire
+         * @description How the money was used; the unspent part goes back to the fund (BR-EXP-07).
+         */
+        post: operations["retire_api_v1_fund_requests__request_id__retire_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1172,6 +1233,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/expenditure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Expenditure
+         * @description Matumizi ya Kanisa Mahalia: posted vouchers of a period, with totals by department.
+         */
+        get: operations["expenditure_api_v1_reports_expenditure_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/monthly-conference": {
         parameters: {
             query?: never;
@@ -1330,10 +1411,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Vouchers */
+        get: operations["list_vouchers_api_v1_vouchers_get"];
+        put?: never;
+        /**
+         * Create Voucher
+         * @description A voucher raised directly (BR-EXP-06): it waits in DRAFT for an approver.
+         */
+        post: operations["create_voucher_api_v1_vouchers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/{voucher_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Voucher */
+        get: operations["get_voucher_api_v1_vouchers__voucher_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/{voucher_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Voucher
+         * @description The pastor or head elder approves a draft (not one they prepared).
+         */
+        post: operations["approve_voucher_api_v1_vouchers__voucher_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/{voucher_id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Voucher
+         * @description The treasurer posts an approved voucher: the money leaves its fund.
+         */
+        post: operations["post_voucher_api_v1_vouchers__voucher_id__post_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/{voucher_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Void Voucher
+         * @description Correction of a voucher (BR-EXP-08): it stays on record, marked void.
+         */
+        post: operations["void_voucher_api_v1_vouchers__voucher_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Acknowledge
+         * @description Step 6: the recipient confirms what they received.
+         */
+        Acknowledge: {
+            /** Amount Received */
+            amount_received: number | string;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Recipient Name
+             * @description Default: the applicant
+             */
+            recipient_name?: string | null;
+        };
         /** ActionOut */
         ActionOut: {
             /**
@@ -1819,6 +2013,17 @@ export interface components {
             /** Name Sw */
             name_sw: string;
         };
+        /** DepartmentTotal */
+        DepartmentTotal: {
+            /** Amount */
+            amount: string;
+            /** Department Id */
+            department_id: number;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
         /**
          * DepartmentUpdate
          * @description The code is fixed once created: reports and imports refer to it.
@@ -1938,6 +2143,45 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * Disburse
+         * @description Step 5: the treasurer pays an approved request, which makes its voucher.
+         */
+        Disburse: {
+            /**
+             * Amount
+             * @description Default: the approved amount
+             */
+            amount?: number | string | null;
+            /**
+             * Bank Account Id
+             * @description A local bank account, if any
+             */
+            bank_account_id?: number | null;
+            /**
+             * Description
+             * @description Default: the request's purpose
+             */
+            description?: string | null;
+            /**
+             * Fund Account Id
+             * @description The local fund it is paid from (BRL-06)
+             */
+            fund_account_id: number;
+            /**
+             * Payee
+             * @description Default: the applicant
+             */
+            payee?: string | null;
+            payment_method: components["schemas"]["PaymentMethod"];
+            /** Payment Ref */
+            payment_ref?: string | null;
+            /**
+             * Pv Date
+             * Format: date
+             */
+            pv_date: string;
+        };
         /** DuplicateOut */
         DuplicateOut: {
             member: components["schemas"]["MemberListItem"];
@@ -1946,6 +2190,28 @@ export interface components {
              * @enum {string}
              */
             reason: "NAME_AND_BIRTH_DATE" | "PHONE" | "NAME";
+        };
+        /**
+         * ExpenditureRegister
+         * @description Matumizi ya Kanisa Mahalia (BR-EXP-09, BR-RPT-03): posted vouchers of a period.
+         */
+        ExpenditureRegister: {
+            /** By Department */
+            by_department: components["schemas"]["DepartmentTotal"][];
+            /**
+             * From Date
+             * Format: date
+             */
+            from_date: string;
+            /**
+             * To Date
+             * Format: date
+             */
+            to_date: string;
+            /** Total */
+            total: string;
+            /** Vouchers */
+            vouchers: components["schemas"]["VoucherOut"][];
         };
         /** FieldChange */
         FieldChange: {
@@ -2060,11 +2326,19 @@ export interface components {
              * Allowed
              * @description What the signed-in user may do next
              */
-            allowed: ("dept_approve" | "dept_reject" | "funds_check" | "final_approve" | "final_reject" | "cancel")[];
+            allowed: ("dept_approve" | "dept_reject" | "funds_check" | "final_approve" | "final_reject" | "cancel" | "disburse" | "acknowledge" | "retire")[];
             /** Amount Approved */
             amount_approved: string | null;
+            /** Amount Disbursed */
+            amount_disbursed: string | null;
+            /** Amount Received */
+            amount_received: string | null;
             /** Amount Requested */
             amount_requested: string;
+            /** Amount Returned */
+            amount_returned: string | null;
+            /** Amount Spent */
+            amount_spent: string | null;
             /** @description For those who check or approve funds */
             context: components["schemas"]["FundsContext"] | null;
             /**
@@ -2103,13 +2377,28 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /**
+             * Voucher Id
+             * @description The voucher that paid it (not void)
+             */
+            voucher_id: number | null;
+            /** Voucher No */
+            voucher_no: string | null;
         };
         /** FundRequestOut */
         FundRequestOut: {
             /** Amount Approved */
             amount_approved: string | null;
+            /** Amount Disbursed */
+            amount_disbursed: string | null;
+            /** Amount Received */
+            amount_received: string | null;
             /** Amount Requested */
             amount_requested: string;
+            /** Amount Returned */
+            amount_returned: string | null;
+            /** Amount Spent */
+            amount_spent: string | null;
             /**
              * Created At
              * Format: date-time
@@ -2206,9 +2495,19 @@ export interface components {
         /**
          * FundsContext
          * @description BR-EXP-04: what the treasurer sees when checking funds. The department's budget
-         *     and its spending to date are added with budgets (step 15) and vouchers (step 13).
+         *     comes with budgets (step 15).
          */
         FundsContext: {
+            /**
+             * Department Spent
+             * @description The department's posted payments this financial year, less returns
+             */
+            department_spent: string;
+            /**
+             * Fiscal Year Start
+             * Format: date
+             */
+            fiscal_year_start: string;
             /**
              * Local Funds
              * @description Every active local fund, with balance
@@ -3009,6 +3308,11 @@ export interface components {
              * @description Batches of the month not yet posted
              */
             unposted_batches: number;
+            /**
+             * Unposted Vouchers
+             * @description Vouchers of the month still draft or approved
+             */
+            unposted_vouchers: number;
         };
         /** Reason */
         Reason: {
@@ -3107,6 +3411,18 @@ export interface components {
          * @enum {string}
          */
         RequestStep: "SUBMIT" | "DEPT_APPROVAL" | "FUNDS_CHECK" | "FINAL_APPROVAL" | "DISBURSE" | "RECEIVE" | "RETIRE" | "CANCEL";
+        /**
+         * Retire
+         * @description How the money was used, and what came back unspent (BR-EXP-07).
+         */
+        Retire: {
+            /** Amount Returned */
+            amount_returned: number | string;
+            /** Amount Spent */
+            amount_spent: number | string;
+            /** Comment */
+            comment?: string | null;
+        };
         /** RoleGrantIn */
         RoleGrantIn: {
             /**
@@ -3367,6 +3683,125 @@ export interface components {
              */
             note?: string | null;
         };
+        /**
+         * VoucherCreate
+         * @description A voucher raised directly, e.g. for a utility bill (BR-EXP-06).
+         */
+        VoucherCreate: {
+            /** Amount */
+            amount: number | string;
+            /**
+             * Bank Account Id
+             * @description A local bank account, if any
+             */
+            bank_account_id?: number | null;
+            /**
+             * Department Id
+             * @description The expense column in the Matumizi register
+             */
+            department_id: number;
+            /** Description */
+            description: string;
+            /**
+             * Fund Account Id
+             * @description The local fund it is paid from (BRL-06)
+             */
+            fund_account_id: number;
+            /** Payee */
+            payee: string;
+            payment_method: components["schemas"]["PaymentMethod"];
+            /** Payment Ref */
+            payment_ref?: string | null;
+            /**
+             * Pv Date
+             * Format: date
+             */
+            pv_date: string;
+        };
+        /** VoucherOut */
+        VoucherOut: {
+            /**
+             * Allowed
+             * @description What the signed-in user may do next
+             */
+            allowed: ("approve" | "post" | "void")[];
+            /** Amount */
+            amount: string;
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By Name */
+            approved_by_name: string | null;
+            /** Bank Account Id */
+            bank_account_id: number | null;
+            /** Bank Account Name */
+            bank_account_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Department Id */
+            department_id: number;
+            /** Department Name En */
+            department_name_en: string;
+            /** Department Name Sw */
+            department_name_sw: string;
+            /** Description */
+            description: string;
+            /** Fund Account Id */
+            fund_account_id: number;
+            /** Fund Name En */
+            fund_name_en: string;
+            /** Fund Name Sw */
+            fund_name_sw: string;
+            /** Fund Request Id */
+            fund_request_id: number | null;
+            /** Id */
+            id: number;
+            /** Payee */
+            payee: string;
+            payment_method: components["schemas"]["PaymentMethod"];
+            /** Payment Ref */
+            payment_ref: string | null;
+            /** Posted At */
+            posted_at: string | null;
+            /** Posted By Name */
+            posted_by_name: string | null;
+            /** Prepared By Name */
+            prepared_by_name: string;
+            /**
+             * Pv Date
+             * Format: date
+             */
+            pv_date: string;
+            /** Pv No */
+            pv_no: string;
+            /** Request No */
+            request_no: string | null;
+            status: components["schemas"]["VoucherStatus"];
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided At */
+            voided_at: string | null;
+            /** Voided By Name */
+            voided_by_name: string | null;
+        };
+        /** VoucherPage */
+        VoucherPage: {
+            /** Items */
+            items: components["schemas"]["VoucherOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * VoucherStatus
+         * @enum {string}
+         */
+        VoucherStatus: "DRAFT" | "APPROVED" | "POSTED" | "VOID";
         /** WeekBanking */
         WeekBanking: {
             conference: components["schemas"]["Banking"];
@@ -4858,6 +5293,41 @@ export interface operations {
             };
         };
     };
+    acknowledge_api_v1_fund_requests__request_id__acknowledge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Acknowledge"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cancel_api_v1_fund_requests__request_id__cancel_post: {
         parameters: {
             query?: never;
@@ -4963,6 +5433,41 @@ export interface operations {
             };
         };
     };
+    disburse_api_v1_fund_requests__request_id__disburse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Disburse"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     final_approve_api_v1_fund_requests__request_id__final_approve_post: {
         parameters: {
             query?: never;
@@ -5045,6 +5550,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["FundsCheck"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retire_api_v1_fund_requests__request_id__retire_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Retire"];
             };
         };
         responses: {
@@ -5983,6 +6523,40 @@ export interface operations {
             };
         };
     };
+    expenditure_api_v1_reports_expenditure_get: {
+        parameters: {
+            query: {
+                from_date: string;
+                to_date: string;
+                format?: "json" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As JSON or as an Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenditureRegister"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     monthly_conference_api_v1_reports_monthly_conference_get: {
         parameters: {
             query: {
@@ -6316,6 +6890,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_vouchers_api_v1_vouchers_get: {
+        parameters: {
+            query?: {
+                from_date?: string | null;
+                to_date?: string | null;
+                status?: components["schemas"]["VoucherStatus"] | null;
+                department_id?: number | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_voucher_api_v1_vouchers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoucherCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_voucher_api_v1_vouchers__voucher_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voucher_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_voucher_api_v1_vouchers__voucher_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voucher_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voucher_api_v1_vouchers__voucher_id__post_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voucher_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_voucher_api_v1_vouchers__voucher_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voucher_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherOut"];
                 };
             };
             /** @description Validation Error */

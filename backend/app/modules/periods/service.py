@@ -2,7 +2,7 @@
 
 The treasurer closes a month once it is over, every batch of it is posted and every posted
 shilling of it is banked. A closed month accepts no new or changed batches, receipts,
-deposits or (later) vouchers: see guard.ensure_open. Only the administrator reopens one,
+deposits or vouchers: see guard.ensure_open. Only the administrator reopens one,
 at the pastor's request, with the reason recorded.
 """
 
@@ -11,13 +11,14 @@ from collections.abc import Sequence
 from datetime import date, timedelta
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import church_today, week_ending
 from app.core.errors import business_rule, conflict
 from app.core.security import utcnow
 from app.modules.banking.service import banked, collected
+from app.modules.expenditure.models import PaymentVoucher, VoucherStatus
 from app.modules.finance_config.models import FundType
 from app.modules.periods.models import FiscalPeriod, PeriodStatus
 from app.modules.periods.schemas import PeriodOut, Readiness
@@ -60,12 +61,21 @@ async def readiness(session: AsyncSession, year: int, month: int) -> Readiness:
     }
     ended = _last_day(year, month) < church_today()
     unposted = sum(1 for b in batches if b.status != BatchStatus.POSTED)
+    vouchers = await session.scalar(
+        select(func.count())
+        .select_from(PaymentVoucher)
+        .where(
+            PaymentVoucher.pv_date.between(date(year, month, 1), _last_day(year, month)),
+            PaymentVoucher.status.in_((VoucherStatus.DRAFT, VoucherStatus.APPROVED)),
+        )
+    )
     return Readiness(
         ended=ended,
         unposted_batches=unposted,
+        unposted_vouchers=vouchers or 0,
         unbanked_conference=left[FundType.CONFERENCE],
         unbanked_local=left[FundType.LOCAL],
-        ready=ended and unposted == 0 and not any(left.values()),
+        ready=ended and unposted == 0 and not vouchers and not any(left.values()),
     )
 
 
@@ -141,6 +151,12 @@ async def close(session: AsyncSession, year: int, month: int, user_id: int) -> N
             "PERIOD_HAS_UNPOSTED",
             "Post every batch of the month first",
             extra={"unposted_batches": ready.unposted_batches},
+        )
+    if ready.unposted_vouchers:
+        raise business_rule(
+            "PERIOD_HAS_UNPOSTED_VOUCHERS",
+            "Post or void every payment voucher of the month first",
+            extra={"unposted_vouchers": ready.unposted_vouchers},
         )
     if ready.unbanked_conference or ready.unbanked_local:
         raise business_rule(

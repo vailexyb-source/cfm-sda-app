@@ -11,14 +11,17 @@ from app.modules.auth.dependencies import ContextDep, SessionDep, require, requi
 from app.modules.expenditure import requests as service
 from app.modules.expenditure.models import FundRequest, RequestStatus
 from app.modules.expenditure.schemas import (
+    Acknowledge,
     Action,
     Comment,
+    Disburse,
     FinalApproval,
     FundRequestCreate,
     FundRequestDetail,
     FundRequestPage,
     FundsCheck,
     Rejection,
+    Retire,
 )
 from app.modules.users.repository import Principal
 
@@ -181,3 +184,34 @@ async def cancel(
 ) -> FundRequestDetail:
     """The applicant withdraws the request before it is finally approved."""
     return await _act(request_id, session, ctx, actor, "cancel", comment=body.comment)
+
+
+@router.post("/{request_id}/disburse")
+async def disburse(
+    request_id: int, body: Disburse, session: SessionDep, ctx: ContextDep, actor: Read
+) -> FundRequestDetail:
+    """Step 5: the treasurer pays it, which makes its payment voucher (already approved)."""
+    request = await service.require_request(session, request_id, actor, lock=True)
+    await service.disburse(session, request, actor, ctx, body)
+    return await _done(session, ctx, actor, request, "DISBURSE")
+
+
+@router.post("/{request_id}/acknowledge")
+async def acknowledge(
+    request_id: int, body: Acknowledge, session: SessionDep, ctx: ContextDep, actor: Read
+) -> FundRequestDetail:
+    """Step 6: the amount received, confirmed by the applicant (or recorded by the
+    treasurer for them)."""
+    request = await service.require_request(session, request_id, actor, lock=True)
+    await service.acknowledge(session, request, actor, ctx, body)
+    return await _done(session, ctx, actor, request, "ACKNOWLEDGE")
+
+
+@router.post("/{request_id}/retire")
+async def retire(
+    request_id: int, body: Retire, session: SessionDep, ctx: ContextDep, actor: Read
+) -> FundRequestDetail:
+    """How the money was used; the unspent part goes back to the fund (BR-EXP-07)."""
+    request = await service.require_request(session, request_id, actor, lock=True)
+    await service.retire(session, request, actor, ctx, body)
+    return await _done(session, ctx, actor, request, "RETIRE")

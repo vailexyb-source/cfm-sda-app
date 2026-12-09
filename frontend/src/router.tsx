@@ -28,12 +28,16 @@ import {
   PeriodsPage,
   RequestPage,
   RequestsPage,
+  VouchersPage,
+  VoucherPage,
+  ExpenditurePage,
 } from './lazyPages'
 import { BANKING_READERS } from './features/banking/api'
 import { RECEIPT_READERS } from './features/receipts/api'
 import { FINANCIAL_REPORTS } from './features/reports/api'
 import { PERIOD_READERS } from './features/periods/api'
 import { REQUEST_READERS } from './features/requests/api'
+import { REGISTER_READERS, VOUCHER_READERS } from './features/vouchers/api'
 
 // The treasurer proposes split changes; the pastor reviews them (Security §4.2).
 const FINANCE_REVIEW = ['finance.config', 'finance.config_approve']
@@ -160,6 +164,30 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={REQUEST_READERS}>
                 <RequestPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'vouchers',
+            element: (
+              <RequirePermission code={VOUCHER_READERS}>
+                <VouchersPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'vouchers/:id',
+            element: (
+              <RequirePermission code={VOUCHER_READERS}>
+                <VoucherPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'reports/expenditure',
+            element: (
+              <RequirePermission code={REGISTER_READERS}>
+                <ExpenditurePage />
               </RequirePermission>
             ),
           },

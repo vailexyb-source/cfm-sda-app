@@ -1,6 +1,53 @@
 {
   "components": {
     "schemas": {
+      "Acknowledge": {
+        "description": "Step 6: the recipient confirms what they received.",
+        "properties": {
+          "amount_received": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount Received"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "recipient_name": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the applicant",
+            "title": "Recipient Name"
+          }
+        },
+        "required": [
+          "amount_received"
+        ],
+        "title": "Acknowledge",
+        "type": "object"
+      },
       "ActionOut": {
         "properties": {
           "acted_at": {
@@ -1636,6 +1683,34 @@
         "title": "DepartmentOut",
         "type": "object"
       },
+      "DepartmentTotal": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "integer"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "department_id",
+          "name_sw",
+          "name_en",
+          "amount"
+        ],
+        "title": "DepartmentTotal",
+        "type": "object"
+      },
       "DepartmentUpdate": {
         "description": "The code is fixed once created: reports and imports refer to it.",
         "properties": {
@@ -2022,6 +2097,97 @@
         "title": "DepositPage",
         "type": "object"
       },
+      "Disburse": {
+        "description": "Step 5: the treasurer pays an approved request, which makes its voucher.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the approved amount",
+            "title": "Amount"
+          },
+          "bank_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A local bank account, if any",
+            "title": "Bank Account Id"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the request's purpose",
+            "title": "Description"
+          },
+          "fund_account_id": {
+            "description": "The local fund it is paid from (BRL-06)",
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "payee": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the applicant",
+            "title": "Payee"
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "payment_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref"
+          },
+          "pv_date": {
+            "format": "date",
+            "title": "Pv Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pv_date",
+          "fund_account_id",
+          "payment_method"
+        ],
+        "title": "Disburse",
+        "type": "object"
+      },
       "DuplicateOut": {
         "properties": {
           "member": {
@@ -2042,6 +2208,48 @@
           "member"
         ],
         "title": "DuplicateOut",
+        "type": "object"
+      },
+      "ExpenditureRegister": {
+        "description": "Matumizi ya Kanisa Mahalia (BR-EXP-09, BR-RPT-03): posted vouchers of a period.",
+        "properties": {
+          "by_department": {
+            "items": {
+              "$ref": "#/components/schemas/DepartmentTotal"
+            },
+            "title": "By Department",
+            "type": "array"
+          },
+          "from_date": {
+            "format": "date",
+            "title": "From Date",
+            "type": "string"
+          },
+          "to_date": {
+            "format": "date",
+            "title": "To Date",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "vouchers": {
+            "items": {
+              "$ref": "#/components/schemas/VoucherOut"
+            },
+            "title": "Vouchers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "from_date",
+          "to_date",
+          "vouchers",
+          "by_department",
+          "total"
+        ],
+        "title": "ExpenditureRegister",
         "type": "object"
       },
       "FieldChange": {
@@ -2414,7 +2622,10 @@
                 "funds_check",
                 "final_approve",
                 "final_reject",
-                "cancel"
+                "cancel",
+                "disburse",
+                "acknowledge",
+                "retire"
               ],
               "type": "string"
             },
@@ -2432,9 +2643,53 @@
             ],
             "title": "Amount Approved"
           },
+          "amount_disbursed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Disbursed"
+          },
+          "amount_received": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Received"
+          },
           "amount_requested": {
             "title": "Amount Requested",
             "type": "string"
+          },
+          "amount_returned": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Returned"
+          },
+          "amount_spent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Spent"
           },
           "context": {
             "anyOf": [
@@ -2519,6 +2774,29 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "voucher_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The voucher that paid it (not void)",
+            "title": "Voucher Id"
+          },
+          "voucher_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voucher No"
           }
         },
         "required": [
@@ -2536,9 +2814,15 @@
           "status",
           "funds_available",
           "amount_approved",
+          "amount_disbursed",
+          "amount_received",
+          "amount_spent",
+          "amount_returned",
           "created_at",
           "updated_at",
           "actions",
+          "voucher_id",
+          "voucher_no",
           "allowed",
           "context"
         ],
@@ -2558,9 +2842,53 @@
             ],
             "title": "Amount Approved"
           },
+          "amount_disbursed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Disbursed"
+          },
+          "amount_received": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Received"
+          },
           "amount_requested": {
             "title": "Amount Requested",
             "type": "string"
+          },
+          "amount_returned": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Returned"
+          },
+          "amount_spent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Spent"
           },
           "created_at": {
             "format": "date-time",
@@ -2651,6 +2979,10 @@
           "status",
           "funds_available",
           "amount_approved",
+          "amount_disbursed",
+          "amount_received",
+          "amount_spent",
+          "amount_returned",
           "created_at",
           "updated_at"
         ],
@@ -2786,8 +3118,18 @@
         "type": "object"
       },
       "FundsContext": {
-        "description": "BR-EXP-04: what the treasurer sees when checking funds. The department's budget\nand its spending to date are added with budgets (step 15) and vouchers (step 13).",
+        "description": "BR-EXP-04: what the treasurer sees when checking funds. The department's budget\ncomes with budgets (step 15).",
         "properties": {
+          "department_spent": {
+            "description": "The department's posted payments this financial year, less returns",
+            "title": "Department Spent",
+            "type": "string"
+          },
+          "fiscal_year_start": {
+            "format": "date",
+            "title": "Fiscal Year Start",
+            "type": "string"
+          },
           "local_funds": {
             "description": "Every active local fund, with balance",
             "items": {
@@ -2803,7 +3145,9 @@
         },
         "required": [
           "local_funds",
-          "local_total"
+          "local_total",
+          "fiscal_year_start",
+          "department_spent"
         ],
         "title": "FundsContext",
         "type": "object"
@@ -5352,11 +5696,17 @@
             "description": "Batches of the month not yet posted",
             "title": "Unposted Batches",
             "type": "integer"
+          },
+          "unposted_vouchers": {
+            "description": "Vouchers of the month still draft or approved",
+            "title": "Unposted Vouchers",
+            "type": "integer"
           }
         },
         "required": [
           "ended",
           "unposted_batches",
+          "unposted_vouchers",
           "unbanked_conference",
           "unbanked_local",
           "ready"
@@ -5644,6 +5994,53 @@
         ],
         "title": "RequestStep",
         "type": "string"
+      },
+      "Retire": {
+        "description": "How the money was used, and what came back unspent (BR-EXP-07).",
+        "properties": {
+          "amount_returned": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount Returned"
+          },
+          "amount_spent": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount Spent"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "required": [
+          "amount_spent",
+          "amount_returned"
+        ],
+        "title": "Retire",
+        "type": "object"
       },
       "RoleGrantIn": {
         "properties": {
@@ -6466,6 +6863,378 @@
         },
         "title": "Verify",
         "type": "object"
+      },
+      "VoucherCreate": {
+        "description": "A voucher raised directly, e.g. for a utility bill (BR-EXP-06).",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "bank_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A local bank account, if any",
+            "title": "Bank Account Id"
+          },
+          "department_id": {
+            "description": "The expense column in the Matumizi register",
+            "title": "Department Id",
+            "type": "integer"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Description",
+            "type": "string"
+          },
+          "fund_account_id": {
+            "description": "The local fund it is paid from (BRL-06)",
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "payee": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Payee",
+            "type": "string"
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "payment_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref"
+          },
+          "pv_date": {
+            "format": "date",
+            "title": "Pv Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pv_date",
+          "fund_account_id",
+          "payment_method",
+          "department_id",
+          "payee",
+          "description",
+          "amount"
+        ],
+        "title": "VoucherCreate",
+        "type": "object"
+      },
+      "VoucherOut": {
+        "properties": {
+          "allowed": {
+            "description": "What the signed-in user may do next",
+            "items": {
+              "enum": [
+                "approve",
+                "post",
+                "void"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By Name"
+          },
+          "bank_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Account Id"
+          },
+          "bank_account_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Account Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "integer"
+          },
+          "department_name_en": {
+            "title": "Department Name En",
+            "type": "string"
+          },
+          "department_name_sw": {
+            "title": "Department Name Sw",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "fund_name_en": {
+            "title": "Fund Name En",
+            "type": "string"
+          },
+          "fund_name_sw": {
+            "title": "Fund Name Sw",
+            "type": "string"
+          },
+          "fund_request_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fund Request Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "payee": {
+            "title": "Payee",
+            "type": "string"
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "payment_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Ref"
+          },
+          "posted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted At"
+          },
+          "posted_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posted By Name"
+          },
+          "prepared_by_name": {
+            "title": "Prepared By Name",
+            "type": "string"
+          },
+          "pv_date": {
+            "format": "date",
+            "title": "Pv Date",
+            "type": "string"
+          },
+          "pv_no": {
+            "title": "Pv No",
+            "type": "string"
+          },
+          "request_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request No"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VoucherStatus"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          },
+          "voided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided By Name"
+          }
+        },
+        "required": [
+          "id",
+          "pv_no",
+          "pv_date",
+          "department_id",
+          "department_name_sw",
+          "department_name_en",
+          "fund_account_id",
+          "fund_name_sw",
+          "fund_name_en",
+          "fund_request_id",
+          "request_no",
+          "payee",
+          "description",
+          "amount",
+          "payment_method",
+          "payment_ref",
+          "bank_account_id",
+          "bank_account_name",
+          "status",
+          "prepared_by_name",
+          "approved_by_name",
+          "approved_at",
+          "posted_by_name",
+          "posted_at",
+          "void_reason",
+          "voided_by_name",
+          "voided_at",
+          "created_at",
+          "allowed"
+        ],
+        "title": "VoucherOut",
+        "type": "object"
+      },
+      "VoucherPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VoucherOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "VoucherPage",
+        "type": "object"
+      },
+      "VoucherStatus": {
+        "enum": [
+          "DRAFT",
+          "APPROVED",
+          "POSTED",
+          "VOID"
+        ],
+        "title": "VoucherStatus",
+        "type": "string"
       },
       "WeekBanking": {
         "properties": {
@@ -9086,6 +9855,64 @@
         ]
       }
     },
+    "/api/v1/fund-requests/{request_id}/acknowledge": {
+      "post": {
+        "description": "Step 6: the amount received, confirmed by the applicant (or recorded by the\ntreasurer for them).",
+        "operationId": "acknowledge_api_v1_fund_requests__request_id__acknowledge_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acknowledge"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Acknowledge",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
     "/api/v1/fund-requests/{request_id}/cancel": {
       "post": {
         "description": "The applicant withdraws the request before it is finally approved.",
@@ -9259,6 +10086,64 @@
         ]
       }
     },
+    "/api/v1/fund-requests/{request_id}/disburse": {
+      "post": {
+        "description": "Step 5: the treasurer pays it, which makes its payment voucher (already approved).",
+        "operationId": "disburse_api_v1_fund_requests__request_id__disburse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Disburse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Disburse",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
     "/api/v1/fund-requests/{request_id}/final-approve": {
       "post": {
         "description": "Step 4: the pastor or head elder approves an amount (at most the amount requested).",
@@ -9427,6 +10312,64 @@
           }
         ],
         "summary": "Funds Check",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
+    "/api/v1/fund-requests/{request_id}/retire": {
+      "post": {
+        "description": "How the money was used; the unspent part goes back to the fund (BR-EXP-07).",
+        "operationId": "retire_api_v1_fund_requests__request_id__retire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Retire"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Retire",
         "tags": [
           "fund requests"
         ]
@@ -11168,6 +12111,80 @@
         ]
       }
     },
+    "/api/v1/reports/expenditure": {
+      "get": {
+        "description": "Matumizi ya Kanisa Mahalia: posted vouchers of a period, with totals by department.",
+        "operationId": "expenditure_api_v1_reports_expenditure_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "From Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_date",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "To Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenditureRegister"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "As JSON or as an Excel file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Expenditure",
+        "tags": [
+          "payment vouchers"
+        ]
+      }
+    },
     "/api/v1/reports/monthly-conference": {
       "get": {
         "description": "Taarifa ya Mwezi (BR-RPT-02): trust and local funds by week, banked and difference.",
@@ -11742,6 +12759,379 @@
         "summary": "Unlock",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/v1/vouchers": {
+      "get": {
+        "operationId": "list_vouchers_api_v1_vouchers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/VoucherStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Vouchers",
+        "tags": [
+          "payment vouchers"
+        ]
+      },
+      "post": {
+        "description": "A voucher raised directly (BR-EXP-06): it waits in DRAFT for an approver.",
+        "operationId": "create_voucher_api_v1_vouchers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoucherCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Voucher",
+        "tags": [
+          "payment vouchers"
+        ]
+      }
+    },
+    "/api/v1/vouchers/{voucher_id}": {
+      "get": {
+        "operationId": "get_voucher_api_v1_vouchers__voucher_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Voucher",
+        "tags": [
+          "payment vouchers"
+        ]
+      }
+    },
+    "/api/v1/vouchers/{voucher_id}/approve": {
+      "post": {
+        "description": "The pastor or head elder approves a draft (not one they prepared).",
+        "operationId": "approve_voucher_api_v1_vouchers__voucher_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Voucher",
+        "tags": [
+          "payment vouchers"
+        ]
+      }
+    },
+    "/api/v1/vouchers/{voucher_id}/post": {
+      "post": {
+        "description": "The treasurer posts an approved voucher: the money leaves its fund.",
+        "operationId": "post_voucher_api_v1_vouchers__voucher_id__post_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Voucher",
+        "tags": [
+          "payment vouchers"
+        ]
+      }
+    },
+    "/api/v1/vouchers/{voucher_id}/void": {
+      "post": {
+        "description": "Correction of a voucher (BR-EXP-08): it stays on record, marked void.",
+        "operationId": "void_voucher_api_v1_vouchers__voucher_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voucher_id",
+            "required": true,
+            "schema": {
+              "title": "Voucher Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Void Voucher",
+        "tags": [
+          "payment vouchers"
         ]
       }
     }

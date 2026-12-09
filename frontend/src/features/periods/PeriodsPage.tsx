@@ -106,6 +106,12 @@ function MonthRow({
         {t('periods.unposted', { count: r.unposted_batches })}
       </Link>,
     )
+  if (r && r.unposted_vouchers > 0)
+    problems.push(
+      <Link key="v" to="/vouchers" className="text-brand-700 underline">
+        {t('periods.unpostedVouchers', { count: r.unposted_vouchers })}
+      </Link>,
+    )
   for (const [amount, fund] of [
     [r?.unbanked_conference, t('periods.trust')],
     [r?.unbanked_local, t('periods.local')],

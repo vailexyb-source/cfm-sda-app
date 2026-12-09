@@ -63,3 +63,12 @@ export const RequestsPage = lazy(() =>
 export const RequestPage = lazy(() =>
   import('./features/requests/RequestPage').then((m) => ({ default: m.RequestPage })),
 )
+export const VouchersPage = lazy(() =>
+  import('./features/vouchers/VouchersPage').then((m) => ({ default: m.VouchersPage })),
+)
+export const VoucherPage = lazy(() =>
+  import('./features/vouchers/VoucherPage').then((m) => ({ default: m.VoucherPage })),
+)
+export const ExpenditurePage = lazy(() =>
+  import('./features/vouchers/ExpenditurePage').then((m) => ({ default: m.ExpenditurePage })),
+)

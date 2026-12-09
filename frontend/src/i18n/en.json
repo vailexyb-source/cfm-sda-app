@@ -40,7 +40,9 @@
     "banking": "Collected vs banked",
     "monthlyReport": "Monthly report (Taarifa ya Mwezi)",
     "periods": "Month close",
-    "requests": "Fund requests"
+    "requests": "Fund requests",
+    "vouchers": "Payment vouchers",
+    "expenditure": "Expenditure (Matumizi)"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -117,7 +119,7 @@
     "MEMBER_NOT_FOUND": "This member was not found.",
     "HOUSEHOLD_NOT_FOUND": "This household was not found.",
     "CHURCH_NOT_FOUND": "The chosen church was not found.",
-    "DEPARTMENT_NOT_FOUND": "This department was not found.",
+    "DEPARTMENT_NOT_FOUND": "Choose an active department.",
     "DEPARTMENT_CODE_TAKEN": "Another department already has this code.",
     "CHURCH_EXISTS": "A church with this name is already recorded.",
     "CHURCH_PROFILE_MISSING": "The church profile has not been set up.",
@@ -132,7 +134,7 @@
     "HOUSEHOLD_ROLE_WITHOUT_HOUSEHOLD": "Choose the household before the role in it.",
     "FUND_CODE_TAKEN": "Another fund account already has this code.",
     "FUND_NOT_FOUND": "The fund account was not found.",
-    "FUND_INACTIVE": "One of the fund accounts is no longer in use.",
+    "FUND_INACTIVE": "Choose an active fund account.",
     "FUND_IN_USE": "This fund is in a current or future split. Change those splits first.",
     "DEPARTMENT_ON_CONFERENCE_FUND": "Only a local fund can belong to a department.",
     "CATEGORY_CODE_TAKEN": "Another income category already has this code.",
@@ -200,7 +202,18 @@
     "SELF_APPROVAL_FORBIDDEN": "You cannot approve your own request: someone else must.",
     "CONSECUTIVE_STEP_FORBIDDEN": "You did the previous step: someone else must do this one.",
     "APPROVED_ABOVE_REQUESTED": "The approved amount cannot be more than the amount requested.",
-    "NEEDED_BY_IN_PAST": "The date needed cannot be in the past."
+    "NEEDED_BY_IN_PAST": "The date needed cannot be in the past.",
+    "VOUCHER_NOT_FOUND": "Payment voucher not found.",
+    "VOUCHER_STATE_INVALID": "This voucher is not at that step any more. Refresh the page.",
+    "VOUCHER_RECEIVED": "The money was received: this voucher can no longer be voided.",
+    "PV_DATE_IN_FUTURE": "The voucher date cannot be in the future.",
+    "FUND_NOT_LOCAL": "Payments come from local funds only; trust money goes to the Conference.",
+    "BANK_ACCOUNT_NOT_LOCAL": "Pay from a local church account.",
+    "INSUFFICIENT_FUNDS": "The fund does not hold enough money for this payment.",
+    "DISBURSE_ABOVE_APPROVED": "The amount paid cannot be more than the amount approved.",
+    "RECEIVED_ABOVE_DISBURSED": "The amount received cannot be more than the amount paid.",
+    "RETIRE_TOTAL_MISMATCH": "Spent and returned must add up to the amount received.",
+    "PERIOD_HAS_UNPOSTED_VOUCHERS": "Post or void every payment voucher of the month first."
   },
   "validation": {
     "required": "Required",
@@ -407,6 +420,12 @@
       "AVAILABLE": "funds available",
       "UNAVAILABLE": "funds not available",
       "DONE": "done"
+    },
+    "voucherStatus": {
+      "DRAFT": "Draft",
+      "APPROVED": "Approved",
+      "POSTED": "Posted",
+      "VOID": "Void"
     }
   },
   "households": {
@@ -687,7 +706,9 @@
     "trust": "trust money",
     "local": "local money",
     "stillToDo": "Still to do",
-    "ready": "Ready to close"
+    "ready": "Ready to close",
+    "unpostedVouchers_one": "{{count}} payment voucher not posted",
+    "unpostedVouchers_other": "{{count}} payment vouchers not posted"
   },
   "requests": {
     "title": "Fund requests",
@@ -730,7 +751,65 @@
       "funds_check": "Check funds",
       "final_approve": "Approve amount",
       "final_reject": "Reject",
-      "cancel": "Withdraw request"
+      "cancel": "Withdraw request",
+      "disburse": "Pay",
+      "acknowledge": "Confirm receipt",
+      "retire": "Account for the money"
+    },
+    "disbursed": "Paid",
+    "received": "Received",
+    "spent": "Spent",
+    "returned": "Returned to the fund",
+    "amountPaid": "Amount paid (TSh)",
+    "amountReceived": "Amount received (TSh)",
+    "recipient": "Received by",
+    "amountSpent": "Amount spent (TSh)",
+    "spentInvalid": "Type an amount from 0 to {{amount}}",
+    "disburseExplain": "Paying makes the request's payment voucher, approved by the request. Post it when the money leaves.",
+    "retireExplain": "Of the {{amount}} received, how much was spent? The rest goes back to the fund.",
+    "departmentSpent": "Spent by the department since {{date}}"
+  },
+  "vouchers": {
+    "title": "Payment vouchers",
+    "explain": "The Hati ya Malipo: the treasurer prepares, the pastor or head elder approves, the treasurer posts when the money leaves.",
+    "new": "New payment voucher",
+    "prepare": "Prepare voucher",
+    "all": "← All vouchers",
+    "form": "Payment voucher {{no}}",
+    "number": "PV no.",
+    "date": "Date",
+    "department": "Department",
+    "payee": "Payee",
+    "description": "Description",
+    "amount": "Amount",
+    "amountTzs": "Amount (TSh)",
+    "status": "Status",
+    "fund": "Paid from fund",
+    "method": "Payment method",
+    "reference": "Reference (optional)",
+    "bankAccount": "Bank account",
+    "from": "From",
+    "to": "To",
+    "none": "No payment vouchers.",
+    "request": "Fund request",
+    "signatures": "Signatures",
+    "preparedBy": "Prepared by",
+    "approvedBy": "Approved by",
+    "postedBy": "Posted by",
+    "voidedBy": "Voided by",
+    "voidIntro": "A voided voucher stays on record. If it paid a fund request that was not yet received, the request goes back to approved.",
+    "actions": {
+      "approve": "Approve",
+      "post": "Post",
+      "void": "Void"
     }
+  },
+  "expenditure": {
+    "title": "Expenditure (Matumizi)",
+    "explain": "Posted payment vouchers of the period, with the total of each department.",
+    "excel": "Download Excel",
+    "none": "No posted payments in this period.",
+    "byDepartment": "By department",
+    "total": "Total"
   }
 }

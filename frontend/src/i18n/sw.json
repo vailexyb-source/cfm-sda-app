@@ -40,7 +40,9 @@
     "banking": "Makusanyo na benki",
     "monthlyReport": "Taarifa ya Mwezi",
     "periods": "Kufunga mwezi",
-    "requests": "Maombi ya fedha"
+    "requests": "Maombi ya fedha",
+    "vouchers": "Hati za malipo",
+    "expenditure": "Matumizi"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -117,7 +119,7 @@
     "MEMBER_NOT_FOUND": "Muumini huyu hakupatikana.",
     "HOUSEHOLD_NOT_FOUND": "Familia hii haikupatikana.",
     "CHURCH_NOT_FOUND": "Kanisa lililochaguliwa halikupatikana.",
-    "DEPARTMENT_NOT_FOUND": "Idara hii haikupatikana.",
+    "DEPARTMENT_NOT_FOUND": "Chagua idara inayotumika.",
     "DEPARTMENT_CODE_TAKEN": "Idara nyingine tayari ina msimbo huu.",
     "CHURCH_EXISTS": "Kanisa lenye jina hili tayari limerekodiwa.",
     "CHURCH_PROFILE_MISSING": "Taarifa za kanisa bado hazijawekwa.",
@@ -132,7 +134,7 @@
     "HOUSEHOLD_ROLE_WITHOUT_HOUSEHOLD": "Chagua familia kabla ya nafasi ndani yake.",
     "FUND_CODE_TAKEN": "Mfuko mwingine tayari una msimbo huu.",
     "FUND_NOT_FOUND": "Mfuko haukupatikana.",
-    "FUND_INACTIVE": "Mmoja wa mifuko hautumiki tena.",
+    "FUND_INACTIVE": "Chagua mfuko unaotumika.",
     "FUND_IN_USE": "Mfuko huu uko kwenye mgawanyo wa sasa au ujao. Badilisha migawanyo hiyo kwanza.",
     "DEPARTMENT_ON_CONFERENCE_FUND": "Mfuko wa kanisa mahalia tu ndio unaweza kuwa wa idara.",
     "CATEGORY_CODE_TAKEN": "Aina nyingine ya mapato tayari ina msimbo huu.",
@@ -200,7 +202,18 @@
     "SELF_APPROVAL_FORBIDDEN": "Huwezi kuidhinisha ombi lako mwenyewe: mtu mwingine ndiye ataidhinisha.",
     "CONSECUTIVE_STEP_FORBIDDEN": "Ulifanya hatua iliyotangulia: mtu mwingine ndiye afanye hii.",
     "APPROVED_ABOVE_REQUESTED": "Kiasi kilichoidhinishwa hakiwezi kuzidi kiasi kilichoombwa.",
-    "NEEDED_BY_IN_PAST": "Tarehe ya kuhitajika haiwezi kuwa imepita."
+    "NEEDED_BY_IN_PAST": "Tarehe ya kuhitajika haiwezi kuwa imepita.",
+    "VOUCHER_NOT_FOUND": "Hati ya malipo haikupatikana.",
+    "VOUCHER_STATE_INVALID": "Hati hii haiko tena katika hatua hiyo. Onyesha upya ukurasa.",
+    "VOUCHER_RECEIVED": "Fedha imeshapokelewa: hati hii haiwezi kubatilishwa tena.",
+    "PV_DATE_IN_FUTURE": "Tarehe ya hati haiwezi kuwa ya baadaye.",
+    "FUND_NOT_LOCAL": "Malipo hutoka kwenye mifuko ya kanisa mahalia tu; fedha za amana hupelekwa Konferensi.",
+    "BANK_ACCOUNT_NOT_LOCAL": "Lipa kutoka akaunti ya kanisa mahalia.",
+    "INSUFFICIENT_FUNDS": "Mfuko hauna fedha za kutosha kwa malipo haya.",
+    "DISBURSE_ABOVE_APPROVED": "Kiasi kinacholipwa hakiwezi kuzidi kilichoidhinishwa.",
+    "RECEIVED_ABOVE_DISBURSED": "Kiasi kilichopokelewa hakiwezi kuzidi kilicholipwa.",
+    "RETIRE_TOTAL_MISMATCH": "Kilichotumika na kilichorudishwa lazima vilingane na kilichopokelewa.",
+    "PERIOD_HAS_UNPOSTED_VOUCHERS": "Chapisha au batilisha kwanza kila hati ya malipo ya mwezi."
   },
   "validation": {
     "required": "Inahitajika",
@@ -407,6 +420,12 @@
       "AVAILABLE": "fedha ipo",
       "UNAVAILABLE": "fedha haipo",
       "DONE": "imefanyika"
+    },
+    "voucherStatus": {
+      "DRAFT": "Rasimu",
+      "APPROVED": "Imeidhinishwa",
+      "POSTED": "Imechapishwa",
+      "VOID": "Imebatilishwa"
     }
   },
   "households": {
@@ -687,7 +706,9 @@
     "trust": "fedha za amana",
     "local": "fedha za kanisa mahalia",
     "stillToDo": "Bado kufanyika",
-    "ready": "Tayari kufungwa"
+    "ready": "Tayari kufungwa",
+    "unpostedVouchers_one": "Hati {{count}} ya malipo haijachapishwa",
+    "unpostedVouchers_other": "Hati {{count}} za malipo hazijachapishwa"
   },
   "requests": {
     "title": "Maombi ya fedha",
@@ -730,7 +751,65 @@
       "funds_check": "Hakiki fedha",
       "final_approve": "Idhinisha kiasi",
       "final_reject": "Kataa",
-      "cancel": "Ondoa ombi"
+      "cancel": "Ondoa ombi",
+      "disburse": "Lipa",
+      "acknowledge": "Thibitisha kupokea",
+      "retire": "Toa hesabu"
+    },
+    "disbursed": "Kilicholipwa",
+    "received": "Kilichopokelewa",
+    "spent": "Kilichotumika",
+    "returned": "Kilichorudishwa mfukoni",
+    "amountPaid": "Kiasi kinacholipwa (TSh)",
+    "amountReceived": "Kiasi kilichopokelewa (TSh)",
+    "recipient": "Amepokea",
+    "amountSpent": "Kiasi kilichotumika (TSh)",
+    "spentInvalid": "Andika kiasi kati ya 0 na {{amount}}",
+    "disburseExplain": "Kulipa kunatengeneza hati ya malipo ya ombi hili, iliyoidhinishwa na ombi. Ichapishe fedha inapotoka.",
+    "retireExplain": "Kati ya {{amount}} zilizopokelewa, kiasi gani kimetumika? Kinachobaki kinarudi mfukoni.",
+    "departmentSpent": "Matumizi ya idara tangu {{date}}"
+  },
+  "vouchers": {
+    "title": "Hati za malipo",
+    "explain": "Hati ya Malipo: mhazini anaandaa, mchungaji au mzee kiongozi anaidhinisha, mhazini anachapisha fedha inapotoka.",
+    "new": "Hati mpya ya malipo",
+    "prepare": "Andaa hati",
+    "all": "← Hati zote",
+    "form": "Hati ya malipo {{no}}",
+    "number": "Na. ya PV",
+    "date": "Tarehe",
+    "department": "Idara",
+    "payee": "Mlipwaji",
+    "description": "Maelezo",
+    "amount": "Kiasi",
+    "amountTzs": "Kiasi (TSh)",
+    "status": "Hali",
+    "fund": "Inalipwa kutoka mfuko",
+    "method": "Njia ya malipo",
+    "reference": "Kumbukumbu (si lazima)",
+    "bankAccount": "Akaunti ya benki",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "none": "Hakuna hati za malipo.",
+    "request": "Ombi la fedha",
+    "signatures": "Sahihi",
+    "preparedBy": "Imeandaliwa na",
+    "approvedBy": "Imeidhinishwa na",
+    "postedBy": "Imechapishwa na",
+    "voidedBy": "Imebatilishwa na",
+    "voidIntro": "Hati iliyobatilishwa inabaki kwenye kumbukumbu. Ikiwa ililipa ombi la fedha ambalo bado halijapokelewa, ombi linarudi kuwa limeidhinishwa.",
+    "actions": {
+      "approve": "Idhinisha",
+      "post": "Chapisha",
+      "void": "Batilisha"
     }
+  },
+  "expenditure": {
+    "title": "Matumizi ya kanisa mahalia",
+    "explain": "Hati za malipo zilizochapishwa katika kipindi, na jumla ya kila idara.",
+    "excel": "Pakua Excel",
+    "none": "Hakuna malipo yaliyochapishwa katika kipindi hiki.",
+    "byDepartment": "Kwa idara",
+    "total": "Jumla"
   }
 }

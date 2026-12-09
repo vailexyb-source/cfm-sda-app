@@ -6,7 +6,9 @@
 
 Rules (BR-EXP-03, System Design §3.2): nobody approves their own request, and the person
 who did one step cannot do the next (except a funds re-check by the same treasurer).
-Disbursement, receipt and retirement come with payment vouchers (step 13).
+After approval: the treasurer pays it (a payment voucher, step 5), the recipient confirms
+the amount received (step 6) and may account for it, returning what was not spent
+(BR-EXP-07). Voiding the voucher before the money is received undoes the payment.
 """
 
 from collections.abc import Sequence
@@ -21,22 +23,28 @@ from app.core.clock import church_today
 from app.core.errors import business_rule, conflict, forbidden, not_found
 from app.core.numbers import next_number
 from app.modules.departments.models import Department
-from app.modules.expenditure.balances import local_balances
+from app.modules.expenditure import vouchers
+from app.modules.expenditure.balances import department_spent, fiscal_year_start, local_balances
 from app.modules.expenditure.models import (
     FundRequest,
     FundRequestAction,
+    PaymentVoucher,
     RequestStatus,
     RequestStep,
     StepDecision,
+    VoucherStatus,
 )
 from app.modules.expenditure.schemas import (
+    Acknowledge,
     Action,
     ActionOut,
+    Disburse,
     FundBalance,
     FundRequestCreate,
     FundRequestDetail,
     FundRequestOut,
     FundsContext,
+    Retire,
 )
 from app.modules.users.repository import Principal
 
@@ -164,6 +172,17 @@ def allowed(principal: Principal, request: FundRequest, last: LastStep | None) -
         out.append("final_reject")
     if own and status in CANCELLABLE:
         out.append("cancel")
+    if (
+        status == RequestStatus.APPROVED
+        and principal.has("vouchers.write")
+        and free_for(RequestStep.DISBURSE)
+    ):
+        out.append("disburse")
+    handles = own or principal.has("vouchers.write")
+    if status == RequestStatus.DISBURSED and handles:
+        out.append("acknowledge")
+    if status == RequestStatus.RECEIVED and handles:
+        out.append("retire")
     return out
 
 
@@ -210,6 +229,10 @@ async def outs(session: AsyncSession, requests: Sequence[FundRequest]) -> list[F
             status=r.status,
             funds_available=r.funds_available,
             amount_approved=r.amount_approved,
+            amount_disbursed=r.amount_disbursed,
+            amount_received=r.amount_received,
+            amount_spent=r.amount_spent,
+            amount_returned=r.amount_returned,
             created_at=r.created_at,
             updated_at=r.updated_at,
         )
@@ -217,9 +240,13 @@ async def outs(session: AsyncSession, requests: Sequence[FundRequest]) -> list[F
     ]
 
 
-async def funds_context(session: AsyncSession) -> FundsContext:
+async def funds_context(session: AsyncSession, request: FundRequest) -> FundsContext:
     balances = await local_balances(session)
+    today = church_today()
+    year_start = await fiscal_year_start(session, today)
     return FundsContext(
+        fiscal_year_start=year_start,
+        department_spent=await department_spent(session, request.department_id, year_start, today),
         local_funds=[
             FundBalance(
                 fund_account_id=f.id,
@@ -248,7 +275,11 @@ async def detail(
         )
     ).scalars()
     last = (await last_steps(session, [request.id])).get(request.id)
-    sees_funds = principal.has("requests.funds_check") or principal.has("requests.approve_final")
+    sees_funds = any(
+        principal.has(p)
+        for p in ("requests.funds_check", "requests.approve_final", "vouchers.write")
+    )
+    voucher = await active_voucher(session, request.id)
     return FundRequestDetail(
         **out.model_dump(),
         actions=[
@@ -263,7 +294,9 @@ async def detail(
             for a in actions
         ],
         allowed=allowed(principal, request, last),
-        context=await funds_context(session) if sees_funds else None,
+        voucher_id=voucher.id if voucher else None,
+        voucher_no=voucher.pv_no if voucher else None,
+        context=await funds_context(session, request) if sees_funds else None,
     )
 
 
@@ -422,3 +455,164 @@ async def awaiting(
     return [
         r for r in requests if any(a != "cancel" for a in allowed(principal, r, last.get(r.id)))
     ]
+
+
+# --- Paying out (steps 5 and 6, retirement) --------------------------------------------
+
+
+async def active_voucher(session: AsyncSession, request_id: int) -> PaymentVoucher | None:
+    return (
+        await session.execute(
+            select(PaymentVoucher).where(
+                PaymentVoucher.fund_request_id == request_id,
+                PaymentVoucher.status != VoucherStatus.VOID,
+            )
+        )
+    ).scalar_one_or_none()
+
+
+async def disburse(
+    session: AsyncSession,
+    request: FundRequest,
+    principal: Principal,
+    ctx: RequestContext,
+    body: Disburse,
+) -> PaymentVoucher:
+    """Step 5: makes the request's payment voucher, already approved by the request."""
+    await require_allowed(session, principal, request, "disburse")
+    approved = request.amount_approved or ZERO
+    amount = body.amount if body.amount is not None else approved
+    if amount > approved:
+        raise business_rule(
+            "DISBURSE_ABOVE_APPROVED", "The amount paid is more than the amount approved"
+        )
+    await vouchers.check_payment(session, body)
+    await vouchers.check_balance(session, body.fund_account_id, amount)
+    approval = (
+        await session.execute(
+            select(FundRequestAction)
+            .where(
+                FundRequestAction.fund_request_id == request.id,
+                FundRequestAction.step == RequestStep.FINAL_APPROVAL,
+                FundRequestAction.decision == StepDecision.APPROVED,
+            )
+            .order_by(FundRequestAction.id.desc())
+            .limit(1)
+        )
+    ).scalar_one()
+    voucher = PaymentVoucher(
+        pv_no=await vouchers.new_number(session, body.pv_date),
+        pv_date=body.pv_date,
+        department_id=request.department_id,
+        fund_account_id=body.fund_account_id,
+        fund_request_id=request.id,
+        payee=body.payee or request.requester_name,
+        description=body.description or request.purpose[:500],
+        amount=amount,
+        payment_method=body.payment_method,
+        payment_ref=body.payment_ref,
+        bank_account_id=body.bank_account_id,
+        status=VoucherStatus.APPROVED,
+        prepared_by=principal.user_id,
+        approved_by=approval.actor_user_id,
+        approved_at=approval.acted_at,
+    )
+    session.add(voucher)
+    await session.flush()
+    request.status = RequestStatus.DISBURSED
+    request.amount_disbursed = amount
+    _record(
+        session,
+        request,
+        principal,
+        ctx,
+        RequestStep.DISBURSE,
+        StepDecision.DONE,
+        amount=amount,
+        comment=voucher.pv_no,
+    )
+    await session.flush()
+    return voucher
+
+
+def undo_disbursement(
+    session: AsyncSession,
+    request: FundRequest,
+    principal: Principal,
+    voucher: PaymentVoucher,
+    reason: str,
+) -> None:
+    """The voucher was voided before the money was received: the request is approved
+    again and can be paid with a new voucher."""
+    request.status = RequestStatus.APPROVED
+    request.amount_disbursed = None
+    session.add(
+        FundRequestAction(
+            fund_request_id=request.id,
+            step=RequestStep.DISBURSE,
+            decision=StepDecision.REJECTED,
+            amount=voucher.amount,
+            comment=f"{voucher.pv_no}: {reason}"[:500],
+            actor_user_id=principal.user_id,
+            actor_name=principal.user.full_name,
+        )
+    )
+
+
+async def acknowledge(
+    session: AsyncSession,
+    request: FundRequest,
+    principal: Principal,
+    ctx: RequestContext,
+    body: Acknowledge,
+) -> None:
+    """Step 6: the recipient confirms the amount received ("Nimepokea")."""
+    await require_allowed(session, principal, request, "acknowledge")
+    if body.amount_received > (request.amount_disbursed or ZERO):
+        raise business_rule(
+            "RECEIVED_ABOVE_DISBURSED", "The amount received is more than the amount paid"
+        )
+    request.status = RequestStatus.RECEIVED
+    request.amount_received = body.amount_received
+    session.add(
+        FundRequestAction(
+            fund_request_id=request.id,
+            step=RequestStep.RECEIVE,
+            decision=StepDecision.DONE,
+            amount=body.amount_received,
+            comment=body.comment,
+            actor_user_id=principal.user_id,
+            actor_name=body.recipient_name or request.requester_name,
+            ip_address=ctx.ip_address,
+        )
+    )
+    await session.flush()
+
+
+async def retire(
+    session: AsyncSession,
+    request: FundRequest,
+    principal: Principal,
+    ctx: RequestContext,
+    body: Retire,
+) -> None:
+    """How the money was used; what was not spent comes back to the fund (BR-EXP-07)."""
+    await require_allowed(session, principal, request, "retire")
+    if body.amount_spent + body.amount_returned != (request.amount_received or ZERO):
+        raise business_rule(
+            "RETIRE_TOTAL_MISMATCH", "Spent and returned must add up to the amount received"
+        )
+    request.status = RequestStatus.RETIRED
+    request.amount_spent = body.amount_spent
+    request.amount_returned = body.amount_returned
+    _record(
+        session,
+        request,
+        principal,
+        ctx,
+        RequestStep.RETIRE,
+        StepDecision.DONE,
+        amount=body.amount_spent,
+        comment=body.comment,
+    )
+    await session.flush()

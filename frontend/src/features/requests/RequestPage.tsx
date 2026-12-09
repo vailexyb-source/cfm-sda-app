@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
@@ -11,8 +11,10 @@ import { TextArea } from '../../components/ui/TextArea'
 import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatDateTime, formatMoney } from '../../lib/format'
-import { toCents } from '../banking/api'
+import { fromCents, toCents } from '../banking/api'
 import { useEnumLabel } from '../members/labels'
+import { NEW_PAYMENT, paymentBody, paymentProblems, type Payment } from '../vouchers/payment'
+import { PaymentFields } from '../vouchers/PaymentFields'
 import { useFundRequest, useRequestAction, type FundRequestDetail, type RequestAction } from './api'
 import { RequestStatusPill } from './RequestStatusPill'
 
@@ -63,6 +65,37 @@ export function RequestPage() {
                 {formatMoney(r.amount_approved) || '—'}
               </span>
             </Item>
+            {r.amount_disbursed && (
+              <Item label={t('requests.disbursed')}>
+                <span className="tabular-nums">{formatMoney(r.amount_disbursed)}</span>
+                {r.voucher_id && (
+                  <>
+                    {' · '}
+                    <Link
+                      to={`/vouchers/${r.voucher_id}`}
+                      className="text-brand-700 font-mono underline"
+                    >
+                      {r.voucher_no}
+                    </Link>
+                  </>
+                )}
+              </Item>
+            )}
+            {r.amount_received && (
+              <Item label={t('requests.received')}>
+                <span className="tabular-nums">{formatMoney(r.amount_received)}</span>
+              </Item>
+            )}
+            {r.amount_spent && (
+              <Item label={t('requests.spent')}>
+                <span className="tabular-nums">{formatMoney(r.amount_spent)}</span>
+              </Item>
+            )}
+            {r.amount_returned && (
+              <Item label={t('requests.returned')}>
+                <span className="tabular-nums">{formatMoney(r.amount_returned)}</span>
+              </Item>
+            )}
             <div className="col-span-2">
               <dt className="text-xs text-slate-500">{t('requests.purpose')}</dt>
               <dd className="whitespace-pre-line">{r.purpose}</dd>
@@ -142,6 +175,10 @@ function FundsPanel({ request }: { request: FundRequestDetail }) {
           </tr>
         </tfoot>
       </table>
+      <p className="mt-4 text-sm">
+        {t('requests.departmentSpent', { date: formatDate(context.fiscal_year_start) })}:{' '}
+        <span className="font-semibold tabular-nums">{formatMoney(context.department_spent)}</span>
+      </p>
     </section>
   )
 }
@@ -160,6 +197,9 @@ function ActionDialog({
   const title = t(`requests.actions.${action}`)
   if (action === 'funds_check') return <FundsCheckDialog request={request} onClose={onClose} />
   if (action === 'final_approve') return <ApproveDialog request={request} onClose={onClose} />
+  if (action === 'disburse') return <DisburseDialog request={request} onClose={onClose} />
+  if (action === 'acknowledge') return <AcknowledgeDialog request={request} onClose={onClose} />
+  if (action === 'retire') return <RetireDialog request={request} onClose={onClose} />
   const required = action === 'dept_reject' || action === 'final_reject'
   return (
     <ReasonDialog
@@ -277,6 +317,226 @@ function ApproveDialog({ request, onClose }: { request: FundRequestDetail; onClo
           </Button>
         </div>
       </div>
+    </Dialog>
+  )
+}
+
+function Buttons({
+  pending,
+  label,
+  onClose,
+}: {
+  pending: boolean
+  label: string
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex justify-end gap-2">
+      <Button variant="secondary" onClick={onClose}>
+        {t('common.cancel')}
+      </Button>
+      <Button type="submit" disabled={pending}>
+        {pending ? t('common.wait') : label}
+      </Button>
+    </div>
+  )
+}
+
+/** Step 5: the treasurer pays the approved amount, which makes the request's voucher. */
+function DisburseDialog({ request, onClose }: { request: FundRequestDetail; onClose: () => void }) {
+  const { t } = useTranslation()
+  const errorMessage = useErrorMessage()
+  const act = useRequestAction(request.id)
+  const [amount, setAmount] = useState(request.amount_approved ?? '')
+  const [payee, setPayee] = useState(request.requester_name)
+  const [payment, setPayment] = useState<Payment>(NEW_PAYMENT)
+  const [problems, setProblems] = useState<Record<string, string>>({})
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    const found = paymentProblems(payment, t)
+    const cents = toCents(amount)
+    if (cents === null || cents <= 0) found.amount = t('requests.amountInvalid')
+    else if (cents > (toCents(request.amount_approved ?? '0') ?? 0))
+      found.amount = t('errors.DISBURSE_ABOVE_APPROVED')
+    setProblems(found)
+    if (Object.keys(found).length) return
+    try {
+      await act.mutateAsync({
+        action: 'disburse',
+        body: { ...paymentBody(payment), amount: fromCents(cents!), payee: payee.trim() || null },
+      })
+      onClose()
+    } catch {
+      // shown below
+    }
+  }
+  return (
+    <Dialog title={t('requests.actions.disburse')} onClose={onClose}>
+      <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
+        <p className="text-sm text-slate-700">{t('requests.disburseExplain')}</p>
+        <div className="grid grid-cols-2 gap-4">
+          <TextField
+            label={t('requests.amountPaid')}
+            hint={t('requests.amountApprovedHint', {
+              amount: formatMoney(request.amount_approved),
+            })}
+            inputMode="decimal"
+            value={amount}
+            error={problems.amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <TextField
+            label={t('vouchers.payee')}
+            maxLength={150}
+            value={payee}
+            onChange={(e) => setPayee(e.target.value)}
+          />
+        </div>
+        <PaymentFields
+          value={payment}
+          onChange={setPayment}
+          problems={problems}
+          departmentId={request.department_id}
+        />
+        {act.isError && <Alert tone="error">{errorMessage(act.error)}</Alert>}
+        <Buttons pending={act.isPending} label={t('requests.actions.disburse')} onClose={onClose} />
+      </form>
+    </Dialog>
+  )
+}
+
+/** Step 6: the recipient confirms the amount received ("Nimepokea"). */
+function AcknowledgeDialog({
+  request,
+  onClose,
+}: {
+  request: FundRequestDetail
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const errorMessage = useErrorMessage()
+  const act = useRequestAction(request.id)
+  const [amount, setAmount] = useState(request.amount_disbursed ?? '')
+  const [recipient, setRecipient] = useState(request.requester_name)
+  const [comment, setComment] = useState('')
+  const [problem, setProblem] = useState<string | null>(null)
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    const cents = toCents(amount)
+    if (cents === null || cents <= 0) return setProblem(t('requests.amountInvalid'))
+    if (cents > (toCents(request.amount_disbursed ?? '0') ?? 0))
+      return setProblem(t('errors.RECEIVED_ABOVE_DISBURSED'))
+    setProblem(null)
+    try {
+      await act.mutateAsync({
+        action: 'acknowledge',
+        body: {
+          amount_received: fromCents(cents),
+          recipient_name: recipient.trim() || null,
+          comment: comment.trim() || null,
+        },
+      })
+      onClose()
+    } catch {
+      // shown below
+    }
+  }
+  return (
+    <Dialog title={t('requests.actions.acknowledge')} onClose={onClose}>
+      <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <TextField
+            label={t('requests.amountReceived')}
+            inputMode="decimal"
+            value={amount}
+            error={problem ?? undefined}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <TextField
+            label={t('requests.recipient')}
+            maxLength={150}
+            value={recipient}
+            onChange={(e) => setRecipient(e.target.value)}
+          />
+        </div>
+        <TextArea
+          label={t('receipts.noteOptional')}
+          maxLength={500}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+        />
+        {act.isError && <Alert tone="error">{errorMessage(act.error)}</Alert>}
+        <Buttons
+          pending={act.isPending}
+          label={t('requests.actions.acknowledge')}
+          onClose={onClose}
+        />
+      </form>
+    </Dialog>
+  )
+}
+
+/** How the money was used; what was not spent comes back to the fund (BR-EXP-07). */
+function RetireDialog({ request, onClose }: { request: FundRequestDetail; onClose: () => void }) {
+  const { t } = useTranslation()
+  const errorMessage = useErrorMessage()
+  const act = useRequestAction(request.id)
+  const received = toCents(request.amount_received ?? '0') ?? 0
+  const [spent, setSpent] = useState(request.amount_received ?? '')
+  const [comment, setComment] = useState('')
+  const [problem, setProblem] = useState<string | null>(null)
+  const spentCents = toCents(spent)
+  const returned = spentCents === null ? null : received - spentCents
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    if (spentCents === null || spentCents < 0 || returned === null || returned < 0)
+      return setProblem(
+        t('requests.spentInvalid', { amount: formatMoney(request.amount_received) }),
+      )
+    setProblem(null)
+    try {
+      await act.mutateAsync({
+        action: 'retire',
+        body: {
+          amount_spent: fromCents(spentCents),
+          amount_returned: fromCents(returned),
+          comment: comment.trim() || null,
+        },
+      })
+      onClose()
+    } catch {
+      // shown below
+    }
+  }
+  return (
+    <Dialog title={t('requests.actions.retire')} onClose={onClose}>
+      <form noValidate onSubmit={(e) => void submit(e)} className="space-y-4">
+        <p className="text-sm text-slate-700">
+          {t('requests.retireExplain', { amount: formatMoney(request.amount_received) })}
+        </p>
+        <TextField
+          label={t('requests.amountSpent')}
+          inputMode="decimal"
+          value={spent}
+          error={problem ?? undefined}
+          onChange={(e) => setSpent(e.target.value)}
+        />
+        <p className="text-sm">
+          {t('requests.returned')}:{' '}
+          <span className="font-semibold tabular-nums" data-testid="amount-returned">
+            {returned !== null && returned >= 0 ? formatMoney(fromCents(returned)) : '—'}
+          </span>
+        </p>
+        <TextArea
+          label={t('receipts.noteOptional')}
+          maxLength={500}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+        />
+        {act.isError && <Alert tone="error">{errorMessage(act.error)}</Alert>}
+        <Buttons pending={act.isPending} label={t('requests.actions.retire')} onClose={onClose} />
+      </form>
     </Dialog>
   )
 }

@@ -33,6 +33,7 @@ function period(month: number, overrides: Partial<Period> = {}): Period {
     readiness: {
       ended: true,
       unposted_batches: 0,
+      unposted_vouchers: 0,
       unbanked_conference: '0.00',
       unbanked_local: '0.00',
       ready: true,
@@ -60,6 +61,7 @@ describe('Month close', () => {
                 readiness: {
                   ended: true,
                   unposted_batches: 2,
+                  unposted_vouchers: 1,
                   unbanked_conference: '5800.00',
                   unbanked_local: '0.00',
                   ready: false,
@@ -83,6 +85,7 @@ describe('Month close', () => {
 
     const february = await screen.findByRole('listitem', { name: `Februari ${year}` })
     expect(within(february).getByText('Makundi 2 hayajachapishwa')).toBeInTheDocument()
+    expect(within(february).getByText('Hati 1 ya malipo haijachapishwa')).toBeInTheDocument()
     expect(
       within(february).getByText('5,800.00 za fedha za amana hazijapelekwa benki'),
     ).toBeInTheDocument()
