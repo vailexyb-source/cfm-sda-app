@@ -56,6 +56,17 @@ cd frontend
 npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 ```
 
+### End-to-end (browser) tests
+
+`npm run e2e` (in `frontend/`) drops and recreates a database named `cfm_e2e` on the MariaDB
+in `.env`, starts the API on port 8001 and the screens on port 5174, and walks through the
+app in a browser with Playwright: sign-in and two-step setup, registering a member, a Sabbath
+batch from entry to posting, bank deposits, Taarifa ya Mwezi, and a split change. The
+database account in `.env` needs rights to create and drop `cfm_e2e`. On Windows the
+installed Microsoft Edge is used; elsewhere run `npx playwright install chromium` once.
+It can run while `npm run dev` is running. Failures leave a trace in `test-results/`
+(`npx playwright show-trace <file>`).
+
 ### After changing the API
 
 The frontend's typed client is generated from the API schema; CI fails if either file is stale.

@@ -146,7 +146,11 @@ export function MfaSetupPage() {
           <div className="flex flex-col items-center gap-2">
             <img src={setup.qr} alt={t('mfa.qrAlt')} className="h-48 w-48" />
             <p className="text-xs text-slate-500">{t('mfa.manualKey')}</p>
-            <code className="rounded bg-slate-100 px-2 py-1 font-mono text-sm" translate="no">
+            <code
+              className="rounded bg-slate-100 px-2 py-1 font-mono text-sm"
+              translate="no"
+              data-testid="mfa-secret"
+            >
               {groupSecret(setup.secret)}
             </code>
           </div>

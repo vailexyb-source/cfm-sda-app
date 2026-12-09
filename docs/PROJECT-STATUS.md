@@ -4,7 +4,7 @@
 |---|---|
 | Last updated | 2026-12-09 |
 | Deployment | **Native install** on Ubuntu 24.04 with systemd, **no Docker** (decided 2026-12-07); see [06-Deployment.md](06-Deployment.md) |
-| Current phase | Phase 1 (foundation), in progress |
+| Current phase | Phase 1 built and tested (acceptance with the treasurer pending); Phase 2 started |
 | Working branch | `phase-1/foundation` (ahead of `main`), **not pushed** |
 | CI | Workflow written, **never run** (runs on first push) |
 
@@ -32,7 +32,8 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ✅ | "Add the weekly receipt grid and batch workflow" | Whole-grid save with splits computed on the server; rows refused by a rule are named by row number. Giver type-ahead (members who may give, households), automatic `A-000001` numbers when no book number is typed, cash count by note and coin, difference needs a note to verify, preparer cannot verify, void with reason. Migration 0007 (DELETE on `receipts` for draft rows, RECEIPT sequence). Tested on MariaDB 11.8; screens with a mocked API only (G17) |
 | 8 | Bank deposits and collected-vs-banked | ✅ | "Add bank deposits and collected-vs-banked" | A deposit goes to one account, so it is trust or local money; it covers parts of one or more VERIFIED/POSTED batches, the batch amounts must equal the typed slip total, and no batch can be banked beyond what it collected for that fund type. Void with reason (migration 0008). Collected-vs-banked by batch, by week and by month. Tested on MariaDB 11.8; screens with a mocked API only (G17) |
 | 9 | Taarifa ya Mwezi report (screen, PDF, Excel) | ✅ | "Add Taarifa ya Mwezi: screen, PDF and Excel" | `GET /reports/monthly-conference?year=&month=&format=json\|pdf\|xlsx` (`reports.financial`, whole church only). Columns are the month's Saturdays; posted batches only, with the month's unposted batches listed as a warning; trust and local by fund account, Jumla, Zilizopelekwa Benki, Tofauti, Jumla ya Mapato; blank signature lines. PDF from a Jinja2 template with WeasyPrint (loaded only when asked: 503 `PDF_UNAVAILABLE` without Pango), Excel with openpyxl (values only). Downloads audited. Shared `app/core/exports.py`; the member export now also keeps `=`-text as text. Tested on MariaDB 11.8; the PDF itself is **not yet produced on this PC** (no Pango, G31); screens with a mocked API only (G17) |
-| 10 | Phase 1 end-to-end tests and user acceptance with the treasurer | ⬜ | | **Next**. One month in parallel with Excel |
+| 10a | Phase 1 end-to-end browser tests (Playwright) | ✅ | "Add Playwright end-to-end tests for Phase 1" | `npm run e2e`: recreates a `cfm_e2e` database, starts the real API and screens, and drives Edge (Chromium in CI) through 12 journeys: Kiswahili default, wrong password, first sign-in with password change + two-step setup + recovery codes, menus by role, clerk registers a member, treasurer adds bank accounts, enters a Sabbath grid (member by type-ahead, visitor, 58/42 split), counts cash and submits, head deacon verifies, treasurer posts and banks trust and local money, collected-vs-banked is zero, pastor reads Taarifa ya Mwezi totals and downloads Excel, treasurer proposes a split and pastor approves. New CI job `e2e` |
+| 10b | User acceptance with the treasurer | ⬜ | | Needs the church: one month in parallel with Excel, on the trial server (D10) |
 
 ### Later phases (System Design §10)
 
@@ -56,7 +57,7 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | Frontend lint, types, build, `npm audit` | Pass | Anywhere |
 | Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard; permission-gated navigation, member list search and filter, registration with validation and duplicate warning, server rule errors, profile and status change, language saved to the profile, church profile, departments, households; finance navigation, category list, split proposal with total check and server errors, pastor approval and rejection, no self-approval, bank account last 4 digits; member edit form shows saved choices; batch list and new Sabbath batch, grid entry with giver type-ahead and Enter-to-next-row, row errors from the server, amount check, cash count by denomination, verification by another user with a difference note, preparer not offered verification, posting and voiding; deposit list, new deposit with slip-total and left-to-bank checks, server refusal, void with reason, read-only for the pastor, collected vs banked by week and batch; Taarifa ya Mwezi table, unposted-batch warning, Excel download, PDF-unavailable message, hidden from a department leader | 64 pass | Anywhere |
 | `frontend/openapi.json` and `src/api/schema.d.ts` up to date | Checked in CI | CI |
-| Screens in a real browser against the running API | **Not done yet** (G17) | MariaDB 11.8 now runs on this PC; needs the API + `npm run dev` |
+| End-to-end browser tests (Playwright, real API and MariaDB) | 12 pass (Edge on this PC) | Needs MariaDB; CI job `e2e` with Chromium |
 | ruff, mypy (strict), bandit, pip-audit, npm audit | Clean | Anywhere |
 | CI on GitHub | **Not run yet** | First push |
 | Deploy scripts: bash syntax (`bash -n`), settings-file loader | Pass | Anywhere with bash |
@@ -118,7 +119,7 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | G14 | Deploy files and scripts have not been run on Ubuntu: `deploy.sh`, `backup.sh` (incl. `mariadb-dump --master-data=2` and the `SHOW CREATE ROUTINE` grant), `restore.sh`, the Nginx site (nginx 1.24), the systemd sandboxing | Deployment Guide | Trial install on a VM (D10) before any real server |
 | G15 | A failed backup only shows in journald; nobody is alerted | Security §7.3 | With G4 (notifications), or an `OnFailure=` mail unit |
 | G16 | Kiswahili screen text was written by the developer, not checked by a native speaker | System Design §6 | Church reviewer (e.g. the Clerk) reads through the screens at UAT, or sooner |
-| G17 | The sign-in, member, household and settings screens are tested with a mocked API only; not yet used in a browser against the live API, and no Playwright end-to-end tests exist | Tech Stack §3 | Manual walk-through on the dev PC (needs D8); Playwright with step 10 |
+| G17 | ~~Screens tested with a mocked API only~~ ✅ mostly fixed in step 10a: the main journeys run in a browser against the live API. Not covered yet: households, member edit and status change, church profile and departments screens, receipt void, deposit void, PDF download | Tech Stack §3 | Add journeys when those screens change |
 | G18 | ~~Language choice kept per device only~~ ✅ fixed in step 5: the switch also saves it with `PATCH /me` (best effort; the device choice still wins on that device) | System Design §4.4 | — |
 | G20 | Department leaders (`members.read` limited to a department) are refused all member endpoints: members cannot be matched to departments until department membership exists | Security §4.2 | Phase 3 (leadership/department membership), then serve "own department, basic fields" |
 | G21 | Member search has no department filter (BR-MEM-06) for the same reason | BRS BR-MEM-06 | Phase 3 |
@@ -202,3 +203,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-08 | Step 7 done: weekly receipt grid, cash count and batch workflow (migration 0007); vitest drive-letter fix; G25, G26 added. |
 | 2026-12-08 | Step 8 done: bank deposits and collected-vs-banked (migration 0008); D8 closed; G27, G28 added. |
 | 2026-12-09 | Step 9 done: Taarifa ya Mwezi on screen, as PDF (WeasyPrint) and Excel; CI installs Pango; G29–G32 added, G26 updated. |
+| 2026-12-09 | Step 10a done: Playwright end-to-end tests and CI job; G17 mostly fixed. |

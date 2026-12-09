@@ -1,9 +1,9 @@
-/// <reference types="vitest/config" />
 import { fileURLToPath } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 
 // The folder of this file, spelled as Node resolves it. Git Bash on Windows starts
 // processes in "c:\..." while modules resolve to "C:\..."; a root taken from the
@@ -27,5 +27,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    // e2e/ holds Playwright's browser tests (npm run e2e), not Vitest's.
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 })
