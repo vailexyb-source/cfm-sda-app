@@ -13,7 +13,7 @@ const year = String(new Date().getFullYear())
 test('the pastor compares the year to date with the budget', async ({ page }) => {
   await signIn(page, 'pastor')
   await openMenu(page, 'Income & Expenditure')
-  await page.getByLabel('Month').fill(`${year}-12`)
+  await page.getByLabel('Month', { exact: true }).fill(`${year}-12`)
   await expect(page.getByText(`Month 12 of fiscal year ${year}`)).toBeVisible()
   await expect(page.getByRole('link', { name: `${year} budget, revision 0` })).toBeVisible()
 

@@ -620,6 +620,27 @@ export interface paths {
         patch: operations["update_church_api_v1_churches__church_id__patch"];
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard
+         * @description Each part only for those allowed to see it: money for whole-church financial
+         *     report readers, the to-do list by permission, membership with members.read.
+         */
+        get: operations["dashboard_api_v1_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/departments": {
         parameters: {
             query?: never;
@@ -2520,6 +2541,23 @@ export interface components {
             /** Comment */
             comment?: string | null;
         };
+        /** Dashboard */
+        Dashboard: {
+            /** @description Only with members.read */
+            membership: components["schemas"]["Membership"] | null;
+            /** @description Only for whole-church financial report readers */
+            money: components["schemas"]["Money"] | null;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /**
+             * Todo
+             * @description Only the kinds of work this user can do
+             */
+            todo: components["schemas"]["Todo"][];
+        };
         /** DepartmentCreate */
         DepartmentCreate: {
             /** Code */
@@ -3667,6 +3705,19 @@ export interface components {
             /** Residence */
             residence?: string | null;
         };
+        /** Membership */
+        Membership: {
+            /**
+             * Active
+             * @description Members with status ACTIVE
+             */
+            active: number;
+            /**
+             * Non Members
+             * @description Adherents, children and regular visitors
+             */
+            non_members: number;
+        };
         /**
          * MembershipStatus
          * @enum {string}
@@ -3703,6 +3754,19 @@ export interface components {
              */
             token_type: string;
         };
+        /** Money */
+        Money: {
+            /**
+             * Periods
+             * @description This week, this month, fiscal year to date
+             */
+            periods: components["schemas"]["PeriodTotals"][];
+            /**
+             * Trend
+             * @description The last 12 months, oldest first
+             */
+            trend: components["schemas"]["MonthTotals"][];
+        };
         /** MonthOwed */
         MonthOwed: {
             /** Month */
@@ -3713,6 +3777,19 @@ export interface components {
             owed: string;
             /** Remitted */
             remitted: string;
+        };
+        /** MonthTotals */
+        MonthTotals: {
+            /** Conference */
+            conference: string;
+            /** Local */
+            local: string;
+            /** Month */
+            month: number;
+            /** Spent */
+            spent: string;
+            /** Year */
+            year: number;
         };
         /**
          * MonthlyConferenceReport
@@ -3849,6 +3926,39 @@ export interface components {
          * @enum {string}
          */
         PeriodStatus: "OPEN" | "CLOSED";
+        /** PeriodTotals */
+        PeriodTotals: {
+            /**
+             * Conference
+             * @description Posted trust (Conference) income
+             */
+            conference: string;
+            /**
+             * First
+             * Format: date
+             */
+            first: string;
+            /**
+             * Last
+             * Format: date
+             */
+            last: string;
+            /**
+             * Local
+             * @description Posted local income
+             */
+            local: string;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "week" | "month" | "year";
+            /**
+             * Spent
+             * @description Posted vouchers less money returned
+             */
+            spent: string;
+        };
         /** PermissionOut */
         PermissionOut: {
             /** Code */
@@ -4361,6 +4471,16 @@ export interface components {
              */
             temporary_password: string;
             user: components["schemas"]["UserDetailOut"];
+        };
+        /** Todo */
+        Todo: {
+            /** Count */
+            count: number;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "requests" | "vouchers_approve" | "vouchers_post" | "batches_verify" | "batches_post" | "split_proposals" | "budgets_approve";
         };
         /**
          * TokenPurpose
@@ -5983,6 +6103,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_api_v1_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
                 };
             };
         };

@@ -153,7 +153,7 @@ test('the pastor reads the Taarifa ya Mwezi and downloads it', async ({ page }) 
   await signIn(page, 'pastor')
   await openMenu(page, 'Monthly report (Taarifa ya Mwezi)')
   const [year, month] = sabbath.split('-')
-  await page.getByLabel('Month').fill(`${year}-${month}`)
+  await page.getByLabel('Month', { exact: true }).fill(`${year}-${month}`)
   const totals = page.getByRole('row', { name: /^Total/ })
   await expect(totals.nth(0).getByRole('cell').last()).toHaveText('56,960.00') // trust
   await expect(totals.nth(1).getByRole('cell').last()).toHaveText('10,040.00') // local

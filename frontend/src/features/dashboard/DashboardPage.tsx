@@ -1,29 +1,130 @@
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
-import { api, unwrap } from '../../api/client'
+import { Alert } from '../../components/ui/Alert'
+import { useErrorMessage } from '../../hooks/useErrorMessage'
+import { formatDate, formatMoney } from '../../lib/format'
+import { TODO_LINKS, useDashboard, type Dashboard } from './api'
+import { TrendChart } from './TrendChart'
 
+/** Home screen (BR-RPT-12): money at a glance, what is waiting for me, membership. */
 export function DashboardPage() {
   const { t } = useTranslation()
-  const health = useQuery({
-    queryKey: ['health'],
-    queryFn: () => unwrap(api.GET('/api/v1/health')),
-    retry: false,
-  })
-
-  const status = health.isPending
-    ? t('dashboard.apiChecking')
-    : health.data?.status === 'ok'
-      ? t('dashboard.apiOk')
-      : t('dashboard.apiDown')
+  const errorMessage = useErrorMessage()
+  const board = useDashboard()
+  const data = board.data
 
   return (
-    <section>
+    <section className="space-y-6">
       <h1 className="text-2xl font-semibold">{t('dashboard.title')}</h1>
-      <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
-        <span className="text-slate-500">{t('dashboard.apiStatus')}:</span>
-        <span role="status">{status}</span>
-      </div>
+      {board.isError && <Alert tone="error">{errorMessage(board.error)}</Alert>}
+      {board.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
+      {data && (
+        <>
+          {data.money && <Periods money={data.money} />}
+          <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+            {data.money && <TrendChart months={data.money.trend} />}
+            <div className="space-y-6">
+              <Todo board={data} />
+              {data.membership && <MembershipCard membership={data.membership} />}
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+function Periods({ money }: { money: NonNullable<Dashboard['money']> }) {
+  const { t } = useTranslation()
+  return (
+    <div className="grid gap-4 md:grid-cols-3">
+      {money.periods.map((p) => {
+        const income = Number(p.conference) + Number(p.local)
+        return (
+          <article
+            key={p.period}
+            aria-label={t(`dashboard.period.${p.period}`)}
+            className="rounded-lg border border-slate-200 bg-white p-4"
+          >
+            <h2 className="text-sm text-slate-600">{t(`dashboard.period.${p.period}`)}</h2>
+            <p className="text-xs text-slate-500">
+              {formatDate(p.first)} – {formatDate(p.last)}
+            </p>
+            <p className="mt-2 text-2xl font-semibold" data-testid={`income-${p.period}`}>
+              {formatMoney(income)}
+            </p>
+            <p className="text-xs text-slate-600">{t('dashboard.income')}</p>
+            <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-slate-600">{t('dashboard.series.conference')}</dt>
+              <dd className="text-right tabular-nums">{formatMoney(p.conference)}</dd>
+              <dt className="text-slate-600">{t('dashboard.series.local')}</dt>
+              <dd className="text-right tabular-nums">{formatMoney(p.local)}</dd>
+              <dt className="text-slate-600">{t('dashboard.series.spent')}</dt>
+              <dd className="text-right tabular-nums">{formatMoney(p.spent)}</dd>
+            </dl>
+          </article>
+        )
+      })}
+    </div>
+  )
+}
+
+function Todo({ board }: { board: Dashboard }) {
+  const { t } = useTranslation()
+  const waiting = board.todo.filter((x) => x.count > 0)
+  if (board.todo.length === 0) return null
+  return (
+    <section
+      aria-labelledby="todo-title"
+      className="rounded-lg border border-slate-200 bg-white p-4"
+    >
+      <h2 id="todo-title" className="font-semibold">
+        {t('dashboard.todo')}
+      </h2>
+      {waiting.length === 0 ? (
+        <p className="mt-2 text-sm text-slate-600">{t('dashboard.nothingWaiting')}</p>
+      ) : (
+        <ul className="mt-2 space-y-1 text-sm">
+          {waiting.map((x) => (
+            <li key={x.key}>
+              <Link
+                to={TODO_LINKS[x.key]}
+                className="flex items-center justify-between gap-3 rounded px-2 py-1.5 hover:bg-slate-50"
+              >
+                <span className="text-brand-700">{t(`dashboard.todoItem.${x.key}`)}</span>
+                <span className="rounded-full bg-amber-100 px-2 text-xs font-semibold text-amber-900 tabular-nums">
+                  {x.count}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function MembershipCard({ membership }: { membership: NonNullable<Dashboard['membership']> }) {
+  const { t } = useTranslation()
+  return (
+    <section
+      aria-labelledby="members-title"
+      className="rounded-lg border border-slate-200 bg-white p-4"
+    >
+      <h2 id="members-title" className="font-semibold">
+        {t('dashboard.membership')}
+      </h2>
+      <p className="mt-2 text-2xl font-semibold" data-testid="members-active">
+        {membership.active.toLocaleString('en')}
+      </p>
+      <p className="text-xs text-slate-600">{t('dashboard.activeMembers')}</p>
+      <p className="mt-2 text-sm text-slate-700">
+        {t('dashboard.nonMembers', { count: membership.non_members })}
+      </p>
+      <Link to="/members" className="text-brand-700 mt-2 inline-block text-sm hover:underline">
+        {t('dashboard.viewMembers')}
+      </Link>
     </section>
   )
 }

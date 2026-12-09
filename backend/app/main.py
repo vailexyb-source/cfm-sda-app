@@ -16,6 +16,7 @@ from app.modules.banking.remittance_router import router as remittance_router
 from app.modules.banking.router import router as banking_router
 from app.modules.budgets.router import router as budgets_router
 from app.modules.church.router import router as church_router
+from app.modules.dashboard.router import router as dashboard_router
 from app.modules.departments.router import router as departments_router
 from app.modules.expenditure.router import router as expenditure_router
 from app.modules.expenditure.voucher_router import router as voucher_router
@@ -80,6 +81,7 @@ def create_app() -> FastAPI:
     api.include_router(periods_router)
     api.include_router(expenditure_router)
     api.include_router(voucher_router)
+    api.include_router(dashboard_router)
     app.include_router(api)
     return app
 

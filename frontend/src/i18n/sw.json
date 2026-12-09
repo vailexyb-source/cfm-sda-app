@@ -51,10 +51,38 @@
   },
   "dashboard": {
     "title": "Dashibodi",
-    "apiStatus": "Hali ya seva",
-    "apiOk": "Seva inafanya kazi",
-    "apiDown": "Seva haipatikani",
-    "apiChecking": "Inakagua…"
+    "period": {
+      "week": "Wiki hii",
+      "month": "Mwezi huu",
+      "year": "Mwaka wa fedha hadi sasa"
+    },
+    "income": "Mapato yote yaliyochapishwa",
+    "series": {
+      "conference": "Mapato ya Amana",
+      "local": "Mapato ya Mahalia",
+      "spent": "Matumizi"
+    },
+    "trend": "Mapato na matumizi, miezi 12 iliyopita",
+    "legend": "Ufunguo wa chati",
+    "chartHelp": "Tumia vishale vya kushoto na kulia kusoma kila mwezi.",
+    "showTable": "Onyesha kama jedwali",
+    "month": "Mwezi",
+    "todo": "Kazi zinazokusubiri",
+    "nothingWaiting": "Hakuna kazi inayokusubiri kwa sasa.",
+    "todoItem": {
+      "requests": "Maombi ya fedha",
+      "vouchers_approve": "Hati za malipo za kuidhinisha",
+      "vouchers_post": "Hati za malipo za kuchapisha",
+      "batches_verify": "Makundi ya kuhakiki",
+      "batches_post": "Makundi ya kuchapisha",
+      "split_proposals": "Mapendekezo ya mgawanyo",
+      "budgets_approve": "Bajeti za kuidhinisha"
+    },
+    "membership": "Washiriki",
+    "activeMembers": "Washiriki hai",
+    "nonMembers_one": "Na {{count}} asiye mshiriki (mfuasi, mtoto au mgeni wa kawaida)",
+    "nonMembers_other": "Na {{count}} wasio washiriki (wafuasi, watoto au wageni wa kawaida)",
+    "viewMembers": "Fungua orodha ya washiriki"
   },
   "auth": {
     "signInTitle": "Ingia",

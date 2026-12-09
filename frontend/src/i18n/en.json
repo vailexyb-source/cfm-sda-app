@@ -51,10 +51,38 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "apiStatus": "Server status",
-    "apiOk": "Server is running",
-    "apiDown": "Server unreachable",
-    "apiChecking": "Checking…"
+    "period": {
+      "week": "This week",
+      "month": "This month",
+      "year": "Fiscal year to date"
+    },
+    "income": "All posted income",
+    "series": {
+      "conference": "Trust income",
+      "local": "Local income",
+      "spent": "Spending"
+    },
+    "trend": "Income and spending, last 12 months",
+    "legend": "Chart key",
+    "chartHelp": "Use the left and right arrow keys to read each month.",
+    "showTable": "Show as a table",
+    "month": "Month",
+    "todo": "Waiting for you",
+    "nothingWaiting": "Nothing is waiting for you right now.",
+    "todoItem": {
+      "requests": "Fund requests",
+      "vouchers_approve": "Vouchers to approve",
+      "vouchers_post": "Vouchers to post",
+      "batches_verify": "Batches to verify",
+      "batches_post": "Batches to post",
+      "split_proposals": "Split proposals",
+      "budgets_approve": "Budgets to approve"
+    },
+    "membership": "Membership",
+    "activeMembers": "Active members",
+    "nonMembers_one": "And {{count}} non-member (adherent, child or regular visitor)",
+    "nonMembers_other": "And {{count}} non-members (adherents, children or regular visitors)",
+    "viewMembers": "Open the member list"
   },
   "auth": {
     "signInTitle": "Sign in",

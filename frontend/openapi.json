@@ -2404,6 +2404,53 @@
         "title": "Comment",
         "type": "object"
       },
+      "Dashboard": {
+        "properties": {
+          "membership": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Membership"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only with members.read"
+          },
+          "money": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for whole-church financial report readers"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "todo": {
+            "description": "Only the kinds of work this user can do",
+            "items": {
+              "$ref": "#/components/schemas/Todo"
+            },
+            "title": "Todo",
+            "type": "array"
+          }
+        },
+        "required": [
+          "today",
+          "money",
+          "todo",
+          "membership"
+        ],
+        "title": "Dashboard",
+        "type": "object"
+      },
       "DepartmentCreate": {
         "properties": {
           "code": {
@@ -5995,6 +6042,26 @@
         "title": "MemberUpdate",
         "type": "object"
       },
+      "Membership": {
+        "properties": {
+          "active": {
+            "description": "Members with status ACTIVE",
+            "title": "Active",
+            "type": "integer"
+          },
+          "non_members": {
+            "description": "Adherents, children and regular visitors",
+            "title": "Non Members",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "non_members"
+        ],
+        "title": "Membership",
+        "type": "object"
+      },
       "MembershipStatus": {
         "enum": [
           "ACTIVE",
@@ -6077,6 +6144,32 @@
         "title": "MfaVerifyResponse",
         "type": "object"
       },
+      "Money": {
+        "properties": {
+          "periods": {
+            "description": "This week, this month, fiscal year to date",
+            "items": {
+              "$ref": "#/components/schemas/PeriodTotals"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "trend": {
+            "description": "The last 12 months, oldest first",
+            "items": {
+              "$ref": "#/components/schemas/MonthTotals"
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "periods",
+          "trend"
+        ],
+        "title": "Money",
+        "type": "object"
+      },
       "MonthOwed": {
         "properties": {
           "month": {
@@ -6103,6 +6196,39 @@
           "outstanding"
         ],
         "title": "MonthOwed",
+        "type": "object"
+      },
+      "MonthTotals": {
+        "properties": {
+          "conference": {
+            "title": "Conference",
+            "type": "string"
+          },
+          "local": {
+            "title": "Local",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "spent": {
+            "title": "Spent",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "conference",
+          "local",
+          "spent"
+        ],
+        "title": "MonthTotals",
         "type": "object"
       },
       "MonthlyConferenceReport": {
@@ -6479,6 +6605,54 @@
         ],
         "title": "PeriodStatus",
         "type": "string"
+      },
+      "PeriodTotals": {
+        "properties": {
+          "conference": {
+            "description": "Posted trust (Conference) income",
+            "title": "Conference",
+            "type": "string"
+          },
+          "first": {
+            "format": "date",
+            "title": "First",
+            "type": "string"
+          },
+          "last": {
+            "format": "date",
+            "title": "Last",
+            "type": "string"
+          },
+          "local": {
+            "description": "Posted local income",
+            "title": "Local",
+            "type": "string"
+          },
+          "period": {
+            "enum": [
+              "week",
+              "month",
+              "year"
+            ],
+            "title": "Period",
+            "type": "string"
+          },
+          "spent": {
+            "description": "Posted vouchers less money returned",
+            "title": "Spent",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "first",
+          "last",
+          "conference",
+          "local",
+          "spent"
+        ],
+        "title": "PeriodTotals",
+        "type": "object"
       },
       "PermissionOut": {
         "properties": {
@@ -7868,6 +8042,33 @@
           "temporary_password"
         ],
         "title": "TemporaryPasswordOut",
+        "type": "object"
+      },
+      "Todo": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "enum": [
+              "requests",
+              "vouchers_approve",
+              "vouchers_post",
+              "batches_verify",
+              "batches_post",
+              "split_proposals",
+              "budgets_approve"
+            ],
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "count"
+        ],
+        "title": "Todo",
         "type": "object"
       },
       "TokenPurpose": {
@@ -11116,6 +11317,33 @@
         "summary": "Update Church",
         "tags": [
           "church"
+        ]
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "description": "Each part only for those allowed to see it: money for whole-church financial\nreport readers, the to-do list by permission, membership with members.read.",
+        "operationId": "dashboard_api_v1_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dashboard",
+        "tags": [
+          "dashboard"
         ]
       }
     },
