@@ -1,6 +1,57 @@
 {
   "components": {
     "schemas": {
+      "ActionOut": {
+        "properties": {
+          "acted_at": {
+            "format": "date-time",
+            "title": "Acted At",
+            "type": "string"
+          },
+          "actor_name": {
+            "title": "Actor Name",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/StepDecision"
+          },
+          "step": {
+            "$ref": "#/components/schemas/RequestStep"
+          }
+        },
+        "required": [
+          "step",
+          "decision",
+          "amount",
+          "comment",
+          "actor_name",
+          "acted_at"
+        ],
+        "title": "ActionOut",
+        "type": "object"
+      },
       "AuditLogOut": {
         "properties": {
           "action": {
@@ -1470,6 +1521,24 @@
         "title": "CollectedVsBanked",
         "type": "object"
       },
+      "Comment": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "title": "Comment",
+        "type": "object"
+      },
       "DepartmentCreate": {
         "properties": {
           "code": {
@@ -2018,6 +2087,40 @@
         "title": "FieldChange",
         "type": "object"
       },
+      "FinalApproval": {
+        "properties": {
+          "amount_approved": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "At most the amount requested",
+            "title": "Amount Approved"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "required": [
+          "amount_approved"
+        ],
+        "title": "FinalApproval",
+        "type": "object"
+      },
       "FundAccountCreate": {
         "properties": {
           "code": {
@@ -2190,6 +2293,401 @@
         "title": "FundAccountUpdate",
         "type": "object"
       },
+      "FundBalance": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fund_account_id",
+          "code",
+          "name_sw",
+          "name_en",
+          "department_id",
+          "balance"
+        ],
+        "title": "FundBalance",
+        "type": "object"
+      },
+      "FundRequestCreate": {
+        "properties": {
+          "amount_requested": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount Requested"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "integer"
+          },
+          "needed_by": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needed By"
+          },
+          "purpose": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "requester_name": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The applicant, when the treasurer enters the form for someone",
+            "title": "Requester Name"
+          }
+        },
+        "required": [
+          "department_id",
+          "amount_requested",
+          "purpose"
+        ],
+        "title": "FundRequestCreate",
+        "type": "object"
+      },
+      "FundRequestDetail": {
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "allowed": {
+            "description": "What the signed-in user may do next",
+            "items": {
+              "enum": [
+                "dept_approve",
+                "dept_reject",
+                "funds_check",
+                "final_approve",
+                "final_reject",
+                "cancel"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "amount_approved": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Approved"
+          },
+          "amount_requested": {
+            "title": "Amount Requested",
+            "type": "string"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundsContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For those who check or approve funds"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "integer"
+          },
+          "department_name_en": {
+            "title": "Department Name En",
+            "type": "string"
+          },
+          "department_name_sw": {
+            "title": "Department Name Sw",
+            "type": "string"
+          },
+          "funds_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funds Available"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "needed_by": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needed By"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "request_date": {
+            "format": "date",
+            "title": "Request Date",
+            "type": "string"
+          },
+          "request_no": {
+            "title": "Request No",
+            "type": "string"
+          },
+          "requester_name": {
+            "title": "Requester Name",
+            "type": "string"
+          },
+          "requester_user_id": {
+            "title": "Requester User Id",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "request_no",
+          "request_date",
+          "department_id",
+          "department_name_sw",
+          "department_name_en",
+          "requester_user_id",
+          "requester_name",
+          "amount_requested",
+          "purpose",
+          "needed_by",
+          "status",
+          "funds_available",
+          "amount_approved",
+          "created_at",
+          "updated_at",
+          "actions",
+          "allowed",
+          "context"
+        ],
+        "title": "FundRequestDetail",
+        "type": "object"
+      },
+      "FundRequestOut": {
+        "properties": {
+          "amount_approved": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Approved"
+          },
+          "amount_requested": {
+            "title": "Amount Requested",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "department_id": {
+            "title": "Department Id",
+            "type": "integer"
+          },
+          "department_name_en": {
+            "title": "Department Name En",
+            "type": "string"
+          },
+          "department_name_sw": {
+            "title": "Department Name Sw",
+            "type": "string"
+          },
+          "funds_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Funds Available"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "needed_by": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needed By"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "request_date": {
+            "format": "date",
+            "title": "Request Date",
+            "type": "string"
+          },
+          "request_no": {
+            "title": "Request No",
+            "type": "string"
+          },
+          "requester_name": {
+            "title": "Requester Name",
+            "type": "string"
+          },
+          "requester_user_id": {
+            "title": "Requester User Id",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "request_no",
+          "request_date",
+          "department_id",
+          "department_name_sw",
+          "department_name_en",
+          "requester_user_id",
+          "requester_name",
+          "amount_requested",
+          "purpose",
+          "needed_by",
+          "status",
+          "funds_available",
+          "amount_approved",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "FundRequestOut",
+        "type": "object"
+      },
+      "FundRequestPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FundRequestOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "FundRequestPage",
+        "type": "object"
+      },
       "FundSection": {
         "description": "Fedha za Amana (CONFERENCE) or Fedha za Kanisa Mahalia (LOCAL).",
         "properties": {
@@ -2260,6 +2758,55 @@
         ],
         "title": "FundType",
         "type": "string"
+      },
+      "FundsCheck": {
+        "properties": {
+          "available": {
+            "description": "\"Fedha ipo\" (true) or \"Fedha haipo\" (false)",
+            "title": "Available",
+            "type": "boolean"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "FundsCheck",
+        "type": "object"
+      },
+      "FundsContext": {
+        "description": "BR-EXP-04: what the treasurer sees when checking funds. The department's budget\nand its spending to date are added with budgets (step 15) and vouchers (step 13).",
+        "properties": {
+          "local_funds": {
+            "description": "Every active local fund, with balance",
+            "items": {
+              "$ref": "#/components/schemas/FundBalance"
+            },
+            "title": "Local Funds",
+            "type": "array"
+          },
+          "local_total": {
+            "title": "Local Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "local_funds",
+          "local_total"
+        ],
+        "title": "FundsContext",
+        "type": "object"
       },
       "Gender": {
         "enum": [
@@ -4995,6 +5542,21 @@
         "title": "Ref",
         "type": "object"
       },
+      "Rejection": {
+        "properties": {
+          "comment": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "comment"
+        ],
+        "title": "Rejection",
+        "type": "object"
+      },
       "Reopen": {
         "properties": {
           "reason": {
@@ -5052,6 +5614,36 @@
         ],
         "title": "ReportLine",
         "type": "object"
+      },
+      "RequestStatus": {
+        "enum": [
+          "SUBMITTED",
+          "DEPT_APPROVED",
+          "FUNDS_CONFIRMED",
+          "FUNDS_UNAVAILABLE",
+          "APPROVED",
+          "REJECTED",
+          "DISBURSED",
+          "RECEIVED",
+          "RETIRED",
+          "CANCELLED"
+        ],
+        "title": "RequestStatus",
+        "type": "string"
+      },
+      "RequestStep": {
+        "enum": [
+          "SUBMIT",
+          "DEPT_APPROVAL",
+          "FUNDS_CHECK",
+          "FINAL_APPROVAL",
+          "DISBURSE",
+          "RECEIVE",
+          "RETIRE",
+          "CANCEL"
+        ],
+        "title": "RequestStep",
+        "type": "string"
       },
       "RoleGrantIn": {
         "properties": {
@@ -5332,6 +5924,17 @@
         ],
         "title": "StatusHistoryOut",
         "type": "object"
+      },
+      "StepDecision": {
+        "enum": [
+          "APPROVED",
+          "REJECTED",
+          "AVAILABLE",
+          "UNAVAILABLE",
+          "DONE"
+        ],
+        "title": "StepDecision",
+        "type": "string"
       },
       "TemporaryPasswordOut": {
         "properties": {
@@ -8274,6 +8877,558 @@
         "summary": "Update Fund Account",
         "tags": [
           "finance-config"
+        ]
+      }
+    },
+    "/api/v1/fund-requests": {
+      "get": {
+        "operationId": "list_requests_api_v1_fund_requests_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RequestStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mine",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Mine",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Only requests waiting for me",
+            "in": "query",
+            "name": "awaiting",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Only requests waiting for me",
+              "title": "Awaiting",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Requests",
+        "tags": [
+          "fund requests"
+        ]
+      },
+      "post": {
+        "operationId": "create_request_api_v1_fund_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundRequestCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Request",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
+    "/api/v1/fund-requests/{request_id}": {
+      "get": {
+        "operationId": "get_request_api_v1_fund_requests__request_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Request",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
+    "/api/v1/fund-requests/{request_id}/cancel": {
+      "post": {
+        "description": "The applicant withdraws the request before it is finally approved.",
+        "operationId": "cancel_api_v1_fund_requests__request_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Comment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
+    "/api/v1/fund-requests/{request_id}/dept-approve": {
+      "post": {
+        "description": "Step 2: the department's elder approves (not the applicant).",
+        "operationId": "dept_approve_api_v1_fund_requests__request_id__dept_approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Comment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dept Approve",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
+    "/api/v1/fund-requests/{request_id}/dept-reject": {
+      "post": {
+        "operationId": "dept_reject_api_v1_fund_requests__request_id__dept_reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rejection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dept Reject",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
+    "/api/v1/fund-requests/{request_id}/final-approve": {
+      "post": {
+        "description": "Step 4: the pastor or head elder approves an amount (at most the amount requested).",
+        "operationId": "final_approve_api_v1_fund_requests__request_id__final_approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Final Approve",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
+    "/api/v1/fund-requests/{request_id}/final-reject": {
+      "post": {
+        "operationId": "final_reject_api_v1_fund_requests__request_id__final_reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rejection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Final Reject",
+        "tags": [
+          "fund requests"
+        ]
+      }
+    },
+    "/api/v1/fund-requests/{request_id}/funds-check": {
+      "post": {
+        "description": "Step 3: the treasurer says whether the money is there (\"Fedha ipo / haipo\").",
+        "operationId": "funds_check_api_v1_fund_requests__request_id__funds_check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundsCheck"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundRequestDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Funds Check",
+        "tags": [
+          "fund requests"
         ]
       }
     },

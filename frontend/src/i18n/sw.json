@@ -39,7 +39,8 @@
     "deposits": "Zilizopelekwa benki",
     "banking": "Makusanyo na benki",
     "monthlyReport": "Taarifa ya Mwezi",
-    "periods": "Kufunga mwezi"
+    "periods": "Kufunga mwezi",
+    "requests": "Maombi ya fedha"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -193,7 +194,13 @@
     "PERIOD_NOT_CLOSED": "Mwezi huu haujafungwa.",
     "PERIOD_NOT_ENDED": "Mwezi unaweza kufungwa baada ya kuisha tu.",
     "PERIOD_HAS_UNPOSTED": "Chapisha kwanza makundi yote ya mwezi.",
-    "PERIOD_HAS_UNBANKED": "Peleka benki kwanza fedha zote za mwezi."
+    "PERIOD_HAS_UNBANKED": "Peleka benki kwanza fedha zote za mwezi.",
+    "FUND_REQUEST_NOT_FOUND": "Ombi la fedha halikupatikana.",
+    "REQUEST_STATE_INVALID": "Ombi hili haliko kwenye hatua hiyo. Pakia ukurasa upya.",
+    "SELF_APPROVAL_FORBIDDEN": "Huwezi kuidhinisha ombi lako mwenyewe: mtu mwingine ndiye ataidhinisha.",
+    "CONSECUTIVE_STEP_FORBIDDEN": "Ulifanya hatua iliyotangulia: mtu mwingine ndiye afanye hii.",
+    "APPROVED_ABOVE_REQUESTED": "Kiasi kilichoidhinishwa hakiwezi kuzidi kiasi kilichoombwa.",
+    "NEEDED_BY_IN_PAST": "Tarehe ya kuhitajika haiwezi kuwa imepita."
   },
   "validation": {
     "required": "Inahitajika",
@@ -371,6 +378,35 @@
     "recordStatus": {
       "ACTIVE": "Hai",
       "VOID": "Imebatilishwa"
+    },
+    "requestStatus": {
+      "SUBMITTED": "Inasubiri mzee",
+      "DEPT_APPROVED": "Inasubiri uhakiki wa fedha",
+      "FUNDS_CONFIRMED": "Inasubiri mchungaji",
+      "FUNDS_UNAVAILABLE": "Fedha haipo bado",
+      "APPROVED": "Imeidhinishwa",
+      "REJECTED": "Imekataliwa",
+      "DISBURSED": "Imelipwa",
+      "RECEIVED": "Imepokelewa",
+      "RETIRED": "Imetolewa hesabu",
+      "CANCELLED": "Imeondolewa"
+    },
+    "requestStep": {
+      "SUBMIT": "1. Mwombaji",
+      "DEPT_APPROVAL": "2. Mzee wa idara",
+      "FUNDS_CHECK": "3. Mhazini",
+      "FINAL_APPROVAL": "4. Mchungaji au mzee kiongozi",
+      "DISBURSE": "5. Imelipwa",
+      "RECEIVE": "6. Imepokelewa",
+      "RETIRE": "Imetolewa hesabu",
+      "CANCEL": "Imeondolewa"
+    },
+    "stepDecision": {
+      "APPROVED": "ameidhinisha",
+      "REJECTED": "amekataa",
+      "AVAILABLE": "fedha ipo",
+      "UNAVAILABLE": "fedha haipo",
+      "DONE": "imefanyika"
     }
   },
   "households": {
@@ -652,5 +688,49 @@
     "local": "fedha za kanisa mahalia",
     "stillToDo": "Bado kufanyika",
     "ready": "Tayari kufungwa"
+  },
+  "requests": {
+    "title": "Maombi ya fedha",
+    "explain": "Fomu ya Maombi ya Fedha: idara inaomba, mzee wake anaidhinisha, mhazini anahakiki fedha, mchungaji au mzee kiongozi anaidhinisha kiasi.",
+    "new": "Ombi jipya la fedha",
+    "send": "Tuma ombi",
+    "views": {
+      "awaiting": "Yananisubiri",
+      "mine": "Maombi yangu",
+      "all": "Yote"
+    },
+    "status": "Hali",
+    "number": "Na. ya fomu",
+    "date": "Tarehe",
+    "department": "Idara",
+    "applicant": "Mwombaji",
+    "applicantHint": "Jaza unapoandika fomu kwa niaba ya mtu mwingine; vinginevyo jina lako linatumika",
+    "amount": "Kiasi kilichoombwa",
+    "amountTzs": "Kiasi kinachoombwa (TSh)",
+    "approved": "Kilichoidhinishwa",
+    "amountInvalid": "Andika kiasi zaidi ya sifuri, desimali 2 tu",
+    "neededBy": "Kinahitajika tarehe",
+    "purpose": "Madhumuni",
+    "none": "Hakuna maombi ya fedha.",
+    "nothingWaiting": "Hakuna kinachokusubiri.",
+    "all": "← Maombi yote",
+    "form": "Ombi la fedha {{no}}",
+    "steps": "Hatua",
+    "funds": "Salio la mifuko ya kanisa mahalia",
+    "fundsExplain": "Mapato yaliyochapishwa kutoa malipo. Mfuko wa idara yenyewe umewekewa alama.",
+    "localTotal": "Mifuko yote ya mahalia",
+    "fundsQuestion": "Je, fedha ya {{amount}} ipo?",
+    "fundsYes": "Fedha ipo",
+    "fundsNo": "Fedha haipo",
+    "amountApproved": "Kiasi kilichoidhinishwa (TSh)",
+    "amountApprovedHint": "Si zaidi ya {{amount}}",
+    "actions": {
+      "dept_approve": "Idhinisha",
+      "dept_reject": "Kataa",
+      "funds_check": "Hakiki fedha",
+      "final_approve": "Idhinisha kiasi",
+      "final_reject": "Kataa",
+      "cancel": "Ondoa ombi"
+    }
   }
 }

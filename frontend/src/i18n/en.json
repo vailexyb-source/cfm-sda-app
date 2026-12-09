@@ -39,7 +39,8 @@
     "deposits": "Bank deposits",
     "banking": "Collected vs banked",
     "monthlyReport": "Monthly report (Taarifa ya Mwezi)",
-    "periods": "Month close"
+    "periods": "Month close",
+    "requests": "Fund requests"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -193,7 +194,13 @@
     "PERIOD_NOT_CLOSED": "This month is not closed.",
     "PERIOD_NOT_ENDED": "A month can be closed only after it ends.",
     "PERIOD_HAS_UNPOSTED": "Post every batch of the month first.",
-    "PERIOD_HAS_UNBANKED": "Bank all the money of the month first."
+    "PERIOD_HAS_UNBANKED": "Bank all the money of the month first.",
+    "FUND_REQUEST_NOT_FOUND": "Fund request not found.",
+    "REQUEST_STATE_INVALID": "This request is not at that step. Reload the page.",
+    "SELF_APPROVAL_FORBIDDEN": "You cannot approve your own request: someone else must.",
+    "CONSECUTIVE_STEP_FORBIDDEN": "You did the previous step: someone else must do this one.",
+    "APPROVED_ABOVE_REQUESTED": "The approved amount cannot be more than the amount requested.",
+    "NEEDED_BY_IN_PAST": "The date needed cannot be in the past."
   },
   "validation": {
     "required": "Required",
@@ -371,6 +378,35 @@
     "recordStatus": {
       "ACTIVE": "Active",
       "VOID": "Void"
+    },
+    "requestStatus": {
+      "SUBMITTED": "Waiting for the elder",
+      "DEPT_APPROVED": "Waiting for the funds check",
+      "FUNDS_CONFIRMED": "Waiting for the pastor",
+      "FUNDS_UNAVAILABLE": "No funds yet",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "DISBURSED": "Paid",
+      "RECEIVED": "Received",
+      "RETIRED": "Accounted for",
+      "CANCELLED": "Withdrawn"
+    },
+    "requestStep": {
+      "SUBMIT": "1. Applicant",
+      "DEPT_APPROVAL": "2. Department elder",
+      "FUNDS_CHECK": "3. Treasurer",
+      "FINAL_APPROVAL": "4. Pastor or head elder",
+      "DISBURSE": "5. Paid out",
+      "RECEIVE": "6. Received",
+      "RETIRE": "Accounted for",
+      "CANCEL": "Withdrawn"
+    },
+    "stepDecision": {
+      "APPROVED": "approved",
+      "REJECTED": "rejected",
+      "AVAILABLE": "funds available",
+      "UNAVAILABLE": "funds not available",
+      "DONE": "done"
     }
   },
   "households": {
@@ -652,5 +688,49 @@
     "local": "local money",
     "stillToDo": "Still to do",
     "ready": "Ready to close"
+  },
+  "requests": {
+    "title": "Fund requests",
+    "explain": "The Fomu ya Maombi ya Fedha: a department asks, its elder approves, the treasurer checks the money, the pastor or head elder approves an amount.",
+    "new": "New fund request",
+    "send": "Send request",
+    "views": {
+      "awaiting": "Waiting for me",
+      "mine": "My requests",
+      "all": "All"
+    },
+    "status": "Status",
+    "number": "Form no.",
+    "date": "Date",
+    "department": "Department",
+    "applicant": "Applicant",
+    "applicantHint": "Fill in when entering the form for someone else; otherwise your name is used",
+    "amount": "Amount requested",
+    "amountTzs": "Amount requested (TSh)",
+    "approved": "Approved",
+    "amountInvalid": "Type an amount above zero, at most 2 decimals",
+    "neededBy": "Needed by",
+    "purpose": "Purpose",
+    "none": "No fund requests.",
+    "nothingWaiting": "Nothing is waiting for you.",
+    "all": "← All requests",
+    "form": "Fund request {{no}}",
+    "steps": "Steps",
+    "funds": "Local fund balances",
+    "fundsExplain": "Posted income less payments. The department's own fund is highlighted.",
+    "localTotal": "All local funds",
+    "fundsQuestion": "Is there money for {{amount}}?",
+    "fundsYes": "Funds available",
+    "fundsNo": "Not available",
+    "amountApproved": "Amount approved (TSh)",
+    "amountApprovedHint": "At most {{amount}}",
+    "actions": {
+      "dept_approve": "Approve",
+      "dept_reject": "Reject",
+      "funds_check": "Check funds",
+      "final_approve": "Approve amount",
+      "final_reject": "Reject",
+      "cancel": "Withdraw request"
+    }
   }
 }

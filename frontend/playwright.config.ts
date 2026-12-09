@@ -36,7 +36,8 @@ const channel = process.env.E2E_CHANNEL ?? (process.platform === 'win32' ? 'msed
 export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/global-setup.ts',
-  // The journeys build on each other's data (one database), so files run one at a time.
+  // The journeys build on each other's data (one database), so files run one at a time,
+  // in the order of their number prefix (01-auth, 02-sabbath, ...).
   workers: 1,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,

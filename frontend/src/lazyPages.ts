@@ -57,3 +57,9 @@ export const MonthlyReportPage = lazy(() =>
 export const PeriodsPage = lazy(() =>
   import('./features/periods/PeriodsPage').then((m) => ({ default: m.PeriodsPage })),
 )
+export const RequestsPage = lazy(() =>
+  import('./features/requests/RequestsPage').then((m) => ({ default: m.RequestsPage })),
+)
+export const RequestPage = lazy(() =>
+  import('./features/requests/RequestPage').then((m) => ({ default: m.RequestPage })),
+)

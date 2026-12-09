@@ -15,7 +15,7 @@ from httpx import AsyncClient
 from app.core.clock import church_today
 from tests.integration.conftest import MakeUser
 from tests.integration.test_banking_api import account, checked_batch, deposit
-from tests.integration.test_receipts_api import API, Headers, as_user, new_batch
+from tests.integration.test_receipts_api import API, Headers, as_user
 
 pytestmark = pytest.mark.integration
 
@@ -43,11 +43,13 @@ async def test_close_needs_posted_and_banked_then_blocks_writes(
     deacon = await as_user(client, make_user, "HEAD_DEACON")
     admin = await as_user(client, make_user, "ADMIN")
     clerk = await as_user(client, make_user, "CLERK")
-    month = random.randint(1, 12)  # noqa: S311 - test data
+    # A month no earlier run left unfinished work in (a failed run may have).
+    months = (await client.get(f"{API}/periods", params={"year": YEAR}, headers=treasurer)).json()
+    clean = [p["month"] for p in months if p["readiness"] and p["readiness"]["ready"]]
+    if not clean:
+        pytest.skip("every month of the test year holds unfinished test data")
+    month = random.choice(clean)  # noqa: S311 - test data
     url = f"{API}/periods/{YEAR}/{month}"
-    if (await period(client, treasurer, month))["status"] == "CLOSED":  # left by a failed run
-        reason = {"reason": "Test run cleanup, as the Pastor asked"}
-        await client.post(f"{url}/reopen", json=reason, headers=admin)
 
     saturday = mid_month_saturday(month)
     batch = await checked_batch(client, deacon, treasurer, saturday, "10000", post=False)
@@ -120,7 +122,10 @@ async def test_close_needs_posted_and_banked_then_blocks_writes(
     body = reopened.json()
     assert (body["status"], body["reopen_reason"]) == ("OPEN", reason["reason"])
     assert body["closed_by_name"] and body["reopened_by_name"]
-    assert (await new_batch(client, deacon, week_ending_date=sunday.isoformat()))["id"]
+    # Open again: it can be closed again (left open, and with no unfinished work, for the
+    # next run).
+    assert (await client.post(f"{url}/close", headers=treasurer)).status_code == 200
+    assert (await client.post(f"{url}/reopen", json=reason, headers=admin)).status_code == 200
 
 
 async def test_a_month_closes_only_after_it_ends(client: AsyncClient, make_user: MakeUser) -> None:

@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 import app.models  # noqa: F401  (registers every table: all FKs resolve)
 from app.core.config import get_settings
 from app.core.security import encrypt_secret, hash_password
+from app.modules.departments.models import Department
 from app.modules.users.models import Role, User, UserRole
 
 BACKEND = Path(__file__).resolve().parents[2]
@@ -37,6 +38,7 @@ class Account:
     role: str
     mfa: bool
     must_change_password: bool = False
+    department: str | None = None  # role limited to this department (code)
 
 
 ACCOUNTS = [
@@ -45,8 +47,8 @@ ACCOUNTS = [
     Account("pastor", "e2e.pastor", "PASTOR", mfa=True),
     Account("clerk", "e2e.clerk", "CLERK", mfa=False),
     Account("deacon", "e2e.deacon", "HEAD_DEACON", mfa=False),
-    Account("elder", "e2e.elder", "ELDER", mfa=False),
-    Account("leader", "e2e.leader", "DEPT_LEADER", mfa=False),
+    Account("elder", "e2e.elder", "ELDER", mfa=False, department="KWAYA"),
+    Account("leader", "e2e.leader", "DEPT_LEADER", mfa=False, department="KWAYA"),
     # First sign-in: must change the password, then enrol two-step (role requires it).
     Account("newcomer", "e2e.newcomer", "ASST_TREASURER", mfa=False, must_change_password=True),
 ]
@@ -103,7 +105,14 @@ async def _seed(accounts: list[Account]) -> dict[str, dict[str, object]]:
             role = (
                 await session.execute(select(Role).where(Role.code == account.role))
             ).scalar_one()
-            session.add(UserRole(user_id=user.id, role_id=role.id))
+            department_id = None
+            if account.department:
+                department_id = (
+                    await session.execute(
+                        select(Department.id).where(Department.code == account.department)
+                    )
+                ).scalar_one()
+            session.add(UserRole(user_id=user.id, role_id=role.id, department_id=department_id))
             out[account.key] = {
                 **asdict(account),
                 "id": user.id,

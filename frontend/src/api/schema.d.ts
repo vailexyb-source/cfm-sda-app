@@ -602,6 +602,155 @@ export interface paths {
         patch: operations["update_fund_account_api_v1_fund_accounts__fund_id__patch"];
         trace?: never;
     };
+    "/api/v1/fund-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Requests */
+        get: operations["list_requests_api_v1_fund_requests_get"];
+        put?: never;
+        /** Create Request */
+        post: operations["create_request_api_v1_fund_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Request */
+        get: operations["get_request_api_v1_fund_requests__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-requests/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel
+         * @description The applicant withdraws the request before it is finally approved.
+         */
+        post: operations["cancel_api_v1_fund_requests__request_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-requests/{request_id}/dept-approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dept Approve
+         * @description Step 2: the department's elder approves (not the applicant).
+         */
+        post: operations["dept_approve_api_v1_fund_requests__request_id__dept_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-requests/{request_id}/dept-reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dept Reject */
+        post: operations["dept_reject_api_v1_fund_requests__request_id__dept_reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-requests/{request_id}/final-approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Final Approve
+         * @description Step 4: the pastor or head elder approves an amount (at most the amount requested).
+         */
+        post: operations["final_approve_api_v1_fund_requests__request_id__final_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-requests/{request_id}/final-reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Final Reject */
+        post: operations["final_reject_api_v1_fund_requests__request_id__final_reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fund-requests/{request_id}/funds-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Funds Check
+         * @description Step 3: the treasurer says whether the money is there ("Fedha ipo / haipo").
+         */
+        post: operations["funds_check_api_v1_fund_requests__request_id__funds_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1185,6 +1334,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActionOut */
+        ActionOut: {
+            /**
+             * Acted At
+             * Format: date-time
+             */
+            acted_at: string;
+            /** Actor Name */
+            actor_name: string;
+            /** Amount */
+            amount: string | null;
+            /** Comment */
+            comment: string | null;
+            decision: components["schemas"]["StepDecision"];
+            step: components["schemas"]["RequestStep"];
+        };
         /** AuditLogOut */
         AuditLogOut: {
             /** Action */
@@ -1616,6 +1781,11 @@ export interface components {
             /** Weeks */
             weeks: components["schemas"]["WeekBanking"][];
         };
+        /** Comment */
+        Comment: {
+            /** Comment */
+            comment?: string | null;
+        };
         /** DepartmentCreate */
         DepartmentCreate: {
             /** Code */
@@ -1790,6 +1960,16 @@ export interface components {
             /** Field */
             field: string;
         };
+        /** FinalApproval */
+        FinalApproval: {
+            /**
+             * Amount Approved
+             * @description At most the amount requested
+             */
+            amount_approved: number | string;
+            /** Comment */
+            comment?: string | null;
+        };
         /** FundAccountCreate */
         FundAccountCreate: {
             /** Code */
@@ -1841,6 +2021,143 @@ export interface components {
             /** Name Sw */
             name_sw?: string | null;
         };
+        /** FundBalance */
+        FundBalance: {
+            /** Balance */
+            balance: string;
+            /** Code */
+            code: string;
+            /** Department Id */
+            department_id: number | null;
+            /** Fund Account Id */
+            fund_account_id: number;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /** FundRequestCreate */
+        FundRequestCreate: {
+            /** Amount Requested */
+            amount_requested: number | string;
+            /** Department Id */
+            department_id: number;
+            /** Needed By */
+            needed_by?: string | null;
+            /** Purpose */
+            purpose: string;
+            /**
+             * Requester Name
+             * @description The applicant, when the treasurer enters the form for someone
+             */
+            requester_name?: string | null;
+        };
+        /** FundRequestDetail */
+        FundRequestDetail: {
+            /** Actions */
+            actions: components["schemas"]["ActionOut"][];
+            /**
+             * Allowed
+             * @description What the signed-in user may do next
+             */
+            allowed: ("dept_approve" | "dept_reject" | "funds_check" | "final_approve" | "final_reject" | "cancel")[];
+            /** Amount Approved */
+            amount_approved: string | null;
+            /** Amount Requested */
+            amount_requested: string;
+            /** @description For those who check or approve funds */
+            context: components["schemas"]["FundsContext"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Department Id */
+            department_id: number;
+            /** Department Name En */
+            department_name_en: string;
+            /** Department Name Sw */
+            department_name_sw: string;
+            /** Funds Available */
+            funds_available: boolean | null;
+            /** Id */
+            id: number;
+            /** Needed By */
+            needed_by: string | null;
+            /** Purpose */
+            purpose: string;
+            /**
+             * Request Date
+             * Format: date
+             */
+            request_date: string;
+            /** Request No */
+            request_no: string;
+            /** Requester Name */
+            requester_name: string;
+            /** Requester User Id */
+            requester_user_id: number;
+            status: components["schemas"]["RequestStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** FundRequestOut */
+        FundRequestOut: {
+            /** Amount Approved */
+            amount_approved: string | null;
+            /** Amount Requested */
+            amount_requested: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Department Id */
+            department_id: number;
+            /** Department Name En */
+            department_name_en: string;
+            /** Department Name Sw */
+            department_name_sw: string;
+            /** Funds Available */
+            funds_available: boolean | null;
+            /** Id */
+            id: number;
+            /** Needed By */
+            needed_by: string | null;
+            /** Purpose */
+            purpose: string;
+            /**
+             * Request Date
+             * Format: date
+             */
+            request_date: string;
+            /** Request No */
+            request_no: string;
+            /** Requester Name */
+            requester_name: string;
+            /** Requester User Id */
+            requester_user_id: number;
+            status: components["schemas"]["RequestStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** FundRequestPage */
+        FundRequestPage: {
+            /** Items */
+            items: components["schemas"]["FundRequestOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /**
          * FundSection
          * @description Fedha za Amana (CONFERENCE) or Fedha za Kanisa Mahalia (LOCAL).
@@ -1876,6 +2193,30 @@ export interface components {
          * @enum {string}
          */
         FundType: "CONFERENCE" | "LOCAL";
+        /** FundsCheck */
+        FundsCheck: {
+            /**
+             * Available
+             * @description "Fedha ipo" (true) or "Fedha haipo" (false)
+             */
+            available: boolean;
+            /** Comment */
+            comment?: string | null;
+        };
+        /**
+         * FundsContext
+         * @description BR-EXP-04: what the treasurer sees when checking funds. The department's budget
+         *     and its spending to date are added with budgets (step 15) and vouchers (step 13).
+         */
+        FundsContext: {
+            /**
+             * Local Funds
+             * @description Every active local fund, with balance
+             */
+            local_funds: components["schemas"]["FundBalance"][];
+            /** Local Total */
+            local_total: string;
+        };
         /**
          * Gender
          * @enum {string}
@@ -2725,6 +3066,11 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Rejection */
+        Rejection: {
+            /** Comment */
+            comment: string;
+        };
         /** Reopen */
         Reopen: {
             /**
@@ -2751,6 +3097,16 @@ export interface components {
              */
             weeks: string[];
         };
+        /**
+         * RequestStatus
+         * @enum {string}
+         */
+        RequestStatus: "SUBMITTED" | "DEPT_APPROVED" | "FUNDS_CONFIRMED" | "FUNDS_UNAVAILABLE" | "APPROVED" | "REJECTED" | "DISBURSED" | "RECEIVED" | "RETIRED" | "CANCELLED";
+        /**
+         * RequestStep
+         * @enum {string}
+         */
+        RequestStep: "SUBMIT" | "DEPT_APPROVAL" | "FUNDS_CHECK" | "FINAL_APPROVAL" | "DISBURSE" | "RECEIVE" | "RETIRE" | "CANCEL";
         /** RoleGrantIn */
         RoleGrantIn: {
             /**
@@ -2845,6 +3201,11 @@ export interface components {
             /** To Status */
             to_status: string;
         };
+        /**
+         * StepDecision
+         * @enum {string}
+         */
+        StepDecision: "APPROVED" | "REJECTED" | "AVAILABLE" | "UNAVAILABLE" | "DONE";
         /** TemporaryPasswordOut */
         TemporaryPasswordOut: {
             /**
@@ -4383,6 +4744,317 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FundAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_requests_api_v1_fund_requests_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["RequestStatus"] | null;
+                department_id?: number | null;
+                mine?: boolean;
+                /** @description Only requests waiting for me */
+                awaiting?: boolean;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_request_api_v1_fund_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_request_api_v1_fund_requests__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_fund_requests__request_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Comment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dept_approve_api_v1_fund_requests__request_id__dept_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Comment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dept_reject_api_v1_fund_requests__request_id__dept_reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Rejection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    final_approve_api_v1_fund_requests__request_id__final_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    final_reject_api_v1_fund_requests__request_id__final_reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Rejection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    funds_check_api_v1_fund_requests__request_id__funds_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundsCheck"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundRequestDetail"];
                 };
             };
             /** @description Validation Error */
