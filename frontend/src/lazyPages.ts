@@ -51,3 +51,6 @@ export const CollectedVsBankedPage = lazy(() =>
 export const BatchPage = lazy(() =>
   import('./features/receipts/BatchPage').then((m) => ({ default: m.BatchPage })),
 )
+export const MonthlyReportPage = lazy(() =>
+  import('./features/reports/MonthlyReportPage').then((m) => ({ default: m.MonthlyReportPage })),
+)

@@ -300,4 +300,6 @@ Developers install the same software natively (no Docker): MariaDB 11.8 (Windows
 
 Shortcut for a development PC only: the app and migrations may both use `root` (`DB_USER=root`, `DB_MIGRATE_USER=root`, both passwords the root password). Migrations then skip the table grants, and the integration tests that prove the limited account's refusals (append-only audit log, no deletes, no schema changes) are skipped, so those safeguards are not exercised locally; CI still checks them. The app refuses to start with `root` (or the migration account) as `DB_USER` when `APP_ENV` is `staging` or `production`.
 
+PDF reports need WeasyPrint's system libraries (Pango). On Ubuntu they come from apt (§3.2). On Windows they are not installed by default: the API then answers a PDF request with 503 `PDF_UNAVAILABLE` and the PDF tests skip, while everything else works. To print PDFs on a Windows PC, install Pango through MSYS2 as the WeasyPrint documentation describes. CI installs the libraries and sets `REQUIRE_PDF=1`, so there the PDF tests must pass.
+
 CI on GitHub runs the same tests against a MariaDB 11.8 service provided by GitHub Actions; that is part of CI only, not of deployment.

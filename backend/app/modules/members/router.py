@@ -5,7 +5,6 @@ Reading needs members.read held for the whole church: a department-limited grant
 department leader never sees the whole register (Security §4.2, §5).
 """
 
-import io
 from datetime import date
 from typing import Annotated, Literal
 
@@ -17,6 +16,7 @@ from sqlalchemy import func, select
 from app.core import audit
 from app.core.clock import church_today
 from app.core.errors import not_found
+from app.core.exports import XLSX, workbook_bytes
 from app.core.text import clean, like_escape, normalize_phone
 from app.modules.auth.dependencies import ContextDep, SessionDep, require, require_unscoped
 from app.modules.members import repository, service
@@ -104,7 +104,6 @@ EXPORT_HEADERS = {
         "Household",
     ],
 }
-XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 @router.get(
@@ -145,8 +144,7 @@ async def export_members(
             ]
         )
     sheet.freeze_panes = "A2"
-    buffer = io.BytesIO()
-    workbook.save(buffer)
+    content = workbook_bytes(workbook)  # names typed as "=..." stay text
     audit.record(
         session,
         ctx,
@@ -166,7 +164,7 @@ async def export_members(
     )
     await session.commit()
     return Response(
-        buffer.getvalue(),
+        content,
         media_type=XLSX,
         headers={
             "Content-Disposition": f'attachment; filename="members-{today.isoformat()}.xlsx"',

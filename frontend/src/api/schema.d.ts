@@ -969,6 +969,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/monthly-conference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Monthly Conference
+         * @description Taarifa ya Mwezi (BR-RPT-02): trust and local funds by week, banked and difference.
+         */
+        get: operations["monthly_conference_api_v1_reports_monthly_conference_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -1768,6 +1788,36 @@ export interface components {
             name_sw?: string | null;
         };
         /**
+         * FundSection
+         * @description Fedha za Amana (CONFERENCE) or Fedha za Kanisa Mahalia (LOCAL).
+         */
+        FundSection: {
+            /**
+             * Banked
+             * @description Zilizopelekwa Benki, per week
+             */
+            banked: string[];
+            /** Banked Total */
+            banked_total: string;
+            /**
+             * Collected
+             * @description Jumla, per week
+             */
+            collected: string[];
+            /** Collected Total */
+            collected_total: string;
+            /**
+             * Difference
+             * @description Tofauti = collected - banked, per week
+             */
+            difference: string[];
+            /** Difference Total */
+            difference_total: string;
+            fund_type: components["schemas"]["FundType"];
+            /** Lines */
+            lines: components["schemas"]["ReportLine"][];
+        };
+        /**
          * FundType
          * @enum {string}
          */
@@ -2320,6 +2370,43 @@ export interface components {
              */
             token_type: string;
         };
+        /**
+         * MonthlyConferenceReport
+         * @description Taarifa ya Mwezi ya Fedha za Amana na Kanisa Mahalia (BR-RPT-02).
+         */
+        MonthlyConferenceReport: {
+            /** Church Name */
+            church_name: string;
+            conference: components["schemas"]["FundSection"];
+            /** Conference Name */
+            conference_name: string | null;
+            /** District Name */
+            district_name: string | null;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Income
+             * @description Jumla ya Mapato (trust + local), per week
+             */
+            income: string[];
+            /** Income Total */
+            income_total: string;
+            local: components["schemas"]["FundSection"];
+            /** Month */
+            month: number;
+            /** Pending Batches */
+            pending_batches: components["schemas"]["PendingBatch"][];
+            /**
+             * Weeks
+             * @description Every Saturday of the month: the report's columns
+             */
+            weeks: string[];
+            /** Year */
+            year: number;
+        };
         /** NumberCheck */
         NumberCheck: {
             /** Batch Id */
@@ -2353,6 +2440,23 @@ export interface components {
          * @enum {string}
          */
         PaymentMethod: "CASH" | "MOBILE_MONEY" | "BANK_TRANSFER" | "CHEQUE";
+        /**
+         * PendingBatch
+         * @description A batch of the month that is not posted, so not in the report.
+         */
+        PendingBatch: {
+            /** Batch Id */
+            batch_id: number;
+            batch_type: components["schemas"]["BatchType"];
+            /** Description */
+            description: string | null;
+            status: components["schemas"]["BatchStatus"];
+            /**
+             * Week Ending Date
+             * Format: date
+             */
+            week_ending_date: string;
+        };
         /** PermissionOut */
         PermissionOut: {
             /** Code */
@@ -2513,6 +2617,24 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** ReportLine */
+        ReportLine: {
+            /** Code */
+            code: string;
+            /** Fund Account Id */
+            fund_account_id: number;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+            /** Total */
+            total: string;
+            /**
+             * Weeks
+             * @description One amount per week, in the order of `weeks`
+             */
+            weeks: string[];
         };
         /** RoleGrantIn */
         RoleGrantIn: {
@@ -4962,6 +5084,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    monthly_conference_api_v1_reports_monthly_conference_get: {
+        parameters: {
+            query: {
+                year: number;
+                month: number;
+                format?: "json" | "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report as JSON, or as a PDF or Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlyConferenceReport"];
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
                 };
             };
             /** @description Validation Error */

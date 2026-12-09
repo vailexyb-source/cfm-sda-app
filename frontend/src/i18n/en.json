@@ -37,7 +37,8 @@
     "bankAccounts": "Bank accounts",
     "receipts": "Weekly receipts",
     "deposits": "Bank deposits",
-    "banking": "Collected vs banked"
+    "banking": "Collected vs banked",
+    "monthlyReport": "Monthly report (Taarifa ya Mwezi)"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -183,7 +184,9 @@
     "DEPOSIT_BEFORE_COLLECTION": "The deposit date is before the batch date.",
     "DEPOSIT_EXCEEDS_COLLECTED": "That is more than the batch has left to bank. Refresh and try again.",
     "DEPOSIT_NOT_FOUND": "Deposit not found.",
-    "DEPOSIT_ALREADY_VOID": "This deposit is already void."
+    "DEPOSIT_ALREADY_VOID": "This deposit is already void.",
+    "PDF_UNAVAILABLE": "PDF files cannot be made on this server yet. Download the Excel file instead, or ask the administrator.",
+    "MONTH_INVALID": "Choose a month between 2000 and 2100."
   },
   "validation": {
     "required": "Required",
@@ -600,5 +603,24 @@
     "difference": "Difference",
     "monthTotal": "Month total",
     "noBatches": "No verified or posted batches in this month."
+  },
+  "reports": {
+    "month": "Month",
+    "downloadPdf": "Download PDF",
+    "downloadExcel": "Download Excel",
+    "preparing": "Preparing…",
+    "monthly": {
+      "title": "Monthly report to the Conference",
+      "explain": "Taarifa ya Mwezi: trust and local funds by week, the amount banked and the difference. Print the PDF for signing by the Treasurer, an Elder and the Pastor.",
+      "church": "Church: {{church}} · District: {{district}}",
+      "item": "Item",
+      "week": "Week {{n}}",
+      "total": "Total",
+      "banked": "Banked",
+      "difference": "Difference",
+      "income": "Total income (trust + local)",
+      "pending": "These batches of the month are not posted yet, so they are not in this report:",
+      "postedOnly": "Only posted batches are counted. A batch belongs to the week ending on the Saturday on or after its date."
+    }
   }
 }

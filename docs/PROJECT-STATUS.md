@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Last updated | 2026-12-08 |
+| Last updated | 2026-12-09 |
 | Deployment | **Native install** on Ubuntu 24.04 with systemd, **no Docker** (decided 2026-12-07); see [06-Deployment.md](06-Deployment.md) |
 | Current phase | Phase 1 (foundation), in progress |
 | Working branch | `phase-1/foundation` (ahead of `main`), **not pushed** |
@@ -31,8 +31,8 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 | 6 | Finance configuration API + screens (categories, fund accounts, split rules, bank accounts) | ✅ | "Add finance configuration: categories, funds, split approvals, bank accounts" | A split change is a proposal the pastor approves (new tables, migration 0006); it may not start before existing rules or receipts, so history never changes. Tested on MariaDB 11.8 at port 3306 |
 | 7 | Weekly receipt grid: batches, draft → submit → verify → post, void | ✅ | "Add the weekly receipt grid and batch workflow" | Whole-grid save with splits computed on the server; rows refused by a rule are named by row number. Giver type-ahead (members who may give, households), automatic `A-000001` numbers when no book number is typed, cash count by note and coin, difference needs a note to verify, preparer cannot verify, void with reason. Migration 0007 (DELETE on `receipts` for draft rows, RECEIPT sequence). Tested on MariaDB 11.8; screens with a mocked API only (G17) |
 | 8 | Bank deposits and collected-vs-banked | ✅ | "Add bank deposits and collected-vs-banked" | A deposit goes to one account, so it is trust or local money; it covers parts of one or more VERIFIED/POSTED batches, the batch amounts must equal the typed slip total, and no batch can be banked beyond what it collected for that fund type. Void with reason (migration 0008). Collected-vs-banked by batch, by week and by month. Tested on MariaDB 11.8; screens with a mocked API only (G17) |
-| 9 | Taarifa ya Mwezi report (screen, PDF, Excel) | ⬜ | | **Next**. Needs WeasyPrint (+ Pango) |
-| 10 | Phase 1 end-to-end tests and user acceptance with the treasurer | ⬜ | | One month in parallel with Excel |
+| 9 | Taarifa ya Mwezi report (screen, PDF, Excel) | ✅ | "Add Taarifa ya Mwezi: screen, PDF and Excel" | `GET /reports/monthly-conference?year=&month=&format=json\|pdf\|xlsx` (`reports.financial`, whole church only). Columns are the month's Saturdays; posted batches only, with the month's unposted batches listed as a warning; trust and local by fund account, Jumla, Zilizopelekwa Benki, Tofauti, Jumla ya Mapato; blank signature lines. PDF from a Jinja2 template with WeasyPrint (loaded only when asked: 503 `PDF_UNAVAILABLE` without Pango), Excel with openpyxl (values only). Downloads audited. Shared `app/core/exports.py`; the member export now also keeps `=`-text as text. Tested on MariaDB 11.8; the PDF itself is **not yet produced on this PC** (no Pango, G31); screens with a mocked API only (G17) |
+| 10 | Phase 1 end-to-end tests and user acceptance with the treasurer | ⬜ | | **Next**. One month in parallel with Excel |
 
 ### Later phases (System Design §10)
 
@@ -48,13 +48,13 @@ Phase 1 scope (System Design §10): auth, users/roles, church profile, departmen
 
 | Check | Result | Where it runs |
 |---|---|---|
-| Backend unit tests (schema conventions, reference data, security helpers, settings, CLI, allocation engine, text/phone helpers, settings for root on development PCs) | 267 pass | Anywhere |
-| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests, 20 church/department/member/household API tests, 6 finance configuration API tests, 7 receipt batch API tests, 2 deposit API tests) | 66 pass and 8 skip on this PC (root account: the 8 limited-account privilege tests skip). The step 6–8 tests and the grants of migrations 0006–0007 have **not yet run as `cfm_app`**; CI does that on first push | Needs a migrated MariaDB; skip otherwise |
+| Backend unit tests (schema conventions, reference data, security helpers, settings, CLI, allocation engine, text/phone helpers, settings for root on development PCs, report weeks, Excel layout and formula-safe cells, PDF template escaping) | 272 pass, 1 skip (PDF printing: no Pango on this PC; CI requires it with `REQUIRE_PDF=1`) | Anywhere |
+| Backend integration tests (DB rules as `cfm_app`, 19 auth/user API tests, 4 allocation tests, 20 church/department/member/household API tests, 6 finance configuration API tests, 7 receipt batch API tests, 2 deposit API tests, 3 monthly report API tests) | 69 pass and 8 skip on this PC (root account: the 8 limited-account privilege tests skip). The step 6–8 tests and the grants of migrations 0006–0007 have **not yet run as `cfm_app`**; CI does that on first push | Needs a migrated MariaDB; skip otherwise |
 | `alembic check` (models vs migrations) | No drift | Needs MariaDB |
 | Allocation engine vs the workbook's own 58/42 cells | 46 of 46 rows equal (one-off check; the workbook is not in the tests, PDPA) | Dev PC with the workbook |
 | Migration round trip (upgrade → downgrade → upgrade) | Clean | Needs MariaDB |
 | Frontend lint, types, build, `npm audit` | Pass | Anywhere |
-| Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard; permission-gated navigation, member list search and filter, registration with validation and duplicate warning, server rule errors, profile and status change, language saved to the profile, church profile, departments, households; finance navigation, category list, split proposal with total check and server errors, pastor approval and rejection, no self-approval, bank account last 4 digits; member edit form shows saved choices; batch list and new Sabbath batch, grid entry with giver type-ahead and Enter-to-next-row, row errors from the server, amount check, cash count by denomination, verification by another user with a difference note, preparer not offered verification, posting and voiding; deposit list, new deposit with slip-total and left-to-bank checks, server refusal, void with reason, read-only for the pastor, collected vs banked by week and batch | 60 pass | Anywhere |
+| Frontend tests: sign-in, two-step code, rate limit, forced password change, two-step enrolment, idle sign-out, token refresh and retry, dashboard; permission-gated navigation, member list search and filter, registration with validation and duplicate warning, server rule errors, profile and status change, language saved to the profile, church profile, departments, households; finance navigation, category list, split proposal with total check and server errors, pastor approval and rejection, no self-approval, bank account last 4 digits; member edit form shows saved choices; batch list and new Sabbath batch, grid entry with giver type-ahead and Enter-to-next-row, row errors from the server, amount check, cash count by denomination, verification by another user with a difference note, preparer not offered verification, posting and voiding; deposit list, new deposit with slip-total and left-to-bank checks, server refusal, void with reason, read-only for the pastor, collected vs banked by week and batch; Taarifa ya Mwezi table, unposted-batch warning, Excel download, PDF-unavailable message, hidden from a department leader | 64 pass | Anywhere |
 | `frontend/openapi.json` and `src/api/schema.d.ts` up to date | Checked in CI | CI |
 | Screens in a real browser against the running API | **Not done yet** (G17) | MariaDB 11.8 now runs on this PC; needs the API + `npm run dev` |
 | ruff, mypy (strict), bandit, pip-audit, npm audit | Clean | Anywhere |
@@ -92,7 +92,7 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | Q2 | Are "AMO/Dorkas" and "Mnacho" one fund or two? | Income categories (seeded as one) |
 | Q3 | Should members see their own giving statements later? | Phase 4 scope |
 | Q4 | Which mobile-money channels are used? | Receipt payment methods |
-| Q5 | Does the Conference need any format other than the printed report? | Step 9 |
+| Q5 | Does the Conference need any format other than the printed report? | Step 9 built the printed (PDF) and Excel forms; anything else is extra work |
 | Q6 | Who besides the Pastor approves disposals and fund requests? Any amount limit for the board? | Phase 2–3 approvals |
 | — | BRS sign-off by Pastor, Head Elder, Treasurer, Clerk | Formal scope agreement |
 
@@ -126,9 +126,13 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | G24 | Security §7.3 wants an alert when an allocation rule changes; changes are only in the audit log and the proposal history | Security §7.3 | With G4 (notifications) |
 | G23 | ~~Member change history showed a household or previous church as its id~~ ✅ fixed: the history API adds `before_label`/`after_label` with the name | BRS BR-MEM-03 | — |
 | G25 | Receipt grid has no offline draft: a power or network cut loses rows typed since the last save | System Design §4 (slow links) | Keep unsaved rows in `localStorage` per batch, or accept (save often) |
-| G26 | Receipt PDF (`GET /receipts/{id}/pdf`) not built | System Design API catalog | With the PDF work in step 9 (WeasyPrint) |
+| G26 | Receipt PDF (`GET /receipts/{id}/pdf`) not built; the PDF machinery now exists (step 9) | System Design API catalog | Small addition when the church wants printed receipts (they use pre-printed books today) |
 | G27 | Deposits are recorded per batch only: money banked that came from no batch (e.g. a late cash gift) cannot be recorded yet | BRS BR-BNK-02 | Accept for Phase 1 (enter it as a SPECIAL batch first); revisit with month close |
 | G28 | Voiding a receipt after its batch was banked leaves banked above collected (a negative *Tofauti*); nothing warns the treasurer at the time | BRS BR-BNK-03 | Shown in collected-vs-banked; add a warning on void if wanted |
+| G29 | Taarifa ya Mwezi signature lines are blank: the System Design wants them pre-filled with the current Treasurer, Elder and Pastor from leadership | System Design §3.3 | Phase 3 (leadership terms) |
+| G30 | Report PDFs have no letterhead logo: the church profile has `logo_path` but no logo upload exists | System Design §5 | With attachments/uploads (Phase 3) |
+| G31 | The Taarifa ya Mwezi PDF has not been looked at yet: this PC has no Pango, so the layout (A4 portrait, column widths, page breaks) is unchecked by eye | — | Open the PDF from the first CI run (or the trial VM, D10) and adjust the template; or install Pango through MSYS2 here |
+| G32 | Exports have no 10-per-minute limit (Security §6) | Security §6 | With G2 (shared limiter) |
 | G19 | The 30-minute idle sign-out is per browser tab; an active second tab does not keep the first one signed in | Security §3 | Accept (safer), or share activity between tabs with `BroadcastChannel` |
 
 ---
@@ -172,6 +176,11 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | Deposits and collected-vs-banked are readable with `giving.read` too (pastor, auditor), not only `banking.manage`: they hold totals, not individual giving | System Design API catalog |
 | Collected-vs-banked covers VERIFIED and POSTED batches (money is banked before posting); a midweek batch counts in the week ending the next Saturday | System Design API catalog |
 | `ReasonDialog` moved to `components/ui` (used by receipts and deposits) | — |
+| Taarifa ya Mwezi columns are every Saturday of the month (4 or 5), not only weeks with posted batches; a batch belongs to the Saturday on or after its date; unposted batches of the month are listed on the report | System Design §3.3 |
+| Signature lines on the report are blank until leadership exists (Phase 3) | System Design §3.3 |
+| WeasyPrint is imported only when a PDF is asked for; without Pango the API answers 503 `PDF_UNAVAILABLE`. CI installs Pango and sets `REQUIRE_PDF=1` | Deployment Guide §9 |
+| Excel exports never contain formulas: cells whose text starts with `=` are stored as text (instead of an apostrophe prefix, which would show and spoil phone numbers like `+255…`) | — |
+| Report downloads (PDF, Excel) are audited as `EXPORT` on entity `report` with the report name, month and format | System Design §3.3 |
 | Vitest's root is pinned to the config folder with an upper-case drive letter: run from Git Bash (working folder `c:\…`) it otherwise loaded vitest twice and every suite failed with "failed to find the current suite" | — |
 
 ---
@@ -192,3 +201,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-08 | G23 fixed (names in member change history). |
 | 2026-12-08 | Step 7 done: weekly receipt grid, cash count and batch workflow (migration 0007); vitest drive-letter fix; G25, G26 added. |
 | 2026-12-08 | Step 8 done: bank deposits and collected-vs-banked (migration 0008); D8 closed; G27, G28 added. |
+| 2026-12-09 | Step 9 done: Taarifa ya Mwezi on screen, as PDF (WeasyPrint) and Excel; CI installs Pango; G29–G32 added, G26 updated. |

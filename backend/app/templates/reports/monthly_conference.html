@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} - {{ period }}</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 12mm 10mm 14mm 10mm;
+    @bottom-left { content: "Taarifa ya Mwezi · {{ period }}"; font-size: 7pt; color: #64748b; }
+    @bottom-right { content: "Ukurasa " counter(page) " / " counter(pages); font-size: 7pt; color: #64748b; }
+  }
+  body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 8.5pt; color: #0f172a; }
+  header { text-align: center; margin-bottom: 4mm; }
+  header p { margin: 0.6mm 0; }
+  .church { font-size: 12pt; font-weight: bold; }
+  .conference { font-size: 10pt; font-weight: bold; text-transform: uppercase; }
+  .title { font-size: 10pt; font-weight: bold; margin-top: 2mm; }
+  .meta { display: flex; justify-content: space-between; margin: 3mm 0; font-weight: bold; }
+  .meta span { display: inline-block; margin-right: 10mm; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 0.4pt solid #94a3b8; padding: 1.2mm 1.4mm; }
+  thead th { background: #e2e8f0; font-size: 7.5pt; }
+  col.label { width: 30%; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.total { font-weight: bold; }
+  tr.section td { background: #e2e8f0; font-weight: bold; letter-spacing: 0.3pt; }
+  tr.sum td { font-weight: bold; }
+  tr.diff td { font-weight: bold; }
+  tr.income td { font-weight: bold; background: #f1f5f9; border-top: 1.2pt solid #0f172a; }
+  td.negative { color: #b91c1c; }
+  .spacer td { border: none; height: 2mm; padding: 0; }
+  .pending { margin-top: 4mm; border: 0.8pt solid #b91c1c; padding: 2mm 3mm; color: #7f1d1d; }
+  .pending ul { margin: 1mm 0 0 0; padding-left: 5mm; }
+  .signatures { margin-top: 10mm; width: 100%; border: none; }
+  .signatures td { border: none; padding: 0 3mm 8mm 0; vertical-align: bottom; }
+  .line { border-bottom: 0.6pt solid #0f172a; height: 6mm; }
+  .caption { font-size: 7.5pt; color: #475569; }
+  .generated { margin-top: 2mm; font-size: 7pt; color: #64748b; }
+</style>
+</head>
+<body>
+<header>
+  <p class="church">SEVENTH-DAY ADVENTIST CHURCH</p>
+  {% if report.conference_name %}<p class="conference">{{ report.conference_name }}</p>{% endif %}
+  <p class="title">{{ title }}</p>
+</header>
+<div class="meta">
+  <div><span>Kanisa: {{ report.church_name }}</span><span>Mtaa: {{ report.district_name or "" }}</span></div>
+  <div>Mwezi: {{ period }}</div>
+</div>
+
+<table>
+  <colgroup>
+    <col class="label">
+    {% for _ in report.weeks %}<col>{% endfor %}
+    <col>
+  </colgroup>
+  <thead>
+    <tr>
+      <th>MAELEZO</th>
+      {% for week in report.weeks %}<th class="num">Wiki {{ loop.index }}<br>{{ week|dmy }}</th>{% endfor %}
+      <th class="num">JUMLA</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for name, section in sections %}
+    {% if not loop.first %}<tr class="spacer"><td colspan="{{ report.weeks|length + 2 }}"></td></tr>{% endif %}
+    <tr class="section"><td colspan="{{ report.weeks|length + 2 }}">{{ name }}</td></tr>
+    {% for line in section.lines %}
+    <tr>
+      <td>{{ line.name_sw }}</td>
+      {% for amount in line.weeks %}<td class="num">{{ amount|money }}</td>{% endfor %}
+      <td class="num total">{{ line.total|money }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="sum">
+      <td>JUMLA</td>
+      {% for amount in section.collected %}<td class="num">{{ amount|money }}</td>{% endfor %}
+      <td class="num">{{ section.collected_total|money }}</td>
+    </tr>
+    <tr>
+      <td>ZILIZOPELEKWA BENKI</td>
+      {% for amount in section.banked %}<td class="num">{{ amount|money }}</td>{% endfor %}
+      <td class="num total">{{ section.banked_total|money }}</td>
+    </tr>
+    <tr class="diff">
+      <td>TOFAUTI</td>
+      {% for amount in section.difference %}<td class="num{% if amount != 0 %} negative{% endif %}">{{ amount|money }}</td>{% endfor %}
+      <td class="num{% if section.difference_total != 0 %} negative{% endif %}">{{ section.difference_total|money }}</td>
+    </tr>
+  {% endfor %}
+    <tr class="spacer"><td colspan="{{ report.weeks|length + 2 }}"></td></tr>
+    <tr class="income">
+      <td>JUMLA YA MAPATO (AMANA + MAHALIA)</td>
+      {% for amount in report.income %}<td class="num">{{ amount|money }}</td>{% endfor %}
+      <td class="num">{{ report.income_total|money }}</td>
+    </tr>
+  </tbody>
+</table>
+
+{% if report.pending_batches %}
+<div class="pending">
+  <strong>ANGALIA:</strong> makundi haya ya mwezi huu bado hayajachapishwa (posted), kwa hiyo hayamo kwenye taarifa hii:
+  <ul>
+  {% for b in report.pending_batches %}
+    <li>{{ b.week_ending_date|dmy }}{% if b.description %} · {{ b.description }}{% endif %} · {{ status_sw.get(b.status.value, b.status.value) }}</li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<table class="signatures">
+  <tr>
+  {% for signer in signers %}
+    <td>
+      <div class="line"></div>
+      <div><strong>{{ signer }}</strong></div>
+      <div class="caption">Jina, sahihi na tarehe</div>
+    </td>
+  {% endfor %}
+  </tr>
+</table>
+<p class="generated">Imetolewa na mfumo wa CFM: {{ report.generated_at.strftime("%d/%m/%Y %H:%M") }} UTC</p>
+</body>
+</html>

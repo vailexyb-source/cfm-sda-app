@@ -329,12 +329,14 @@ Rules: the same user cannot act at two consecutive steps or approve their own re
 ### 3.3 Report calculations
 
 **Taarifa ya Mwezi (monthly Conference report)**
-- Columns: one per posted batch week in the month (sorted by `week_ending_date`), plus **JUMLA**.
-- *Fedha za Amana* rows: every `CONFERENCE` fund account → `SUM(v_weekly_fund_totals.amount)`.
-- *Zilizopelekwa Benki*: sum of the CONFERENCE deposits linked to that week's batches. *Tofauti* = total − banked.
+- Columns: every Saturday of the month (4 or 5, like the workbook's week blocks, so an empty week shows as zeros), plus **JUMLA**. A batch belongs to the week ending on the Saturday on or after its date (as in collected-vs-banked), so a midweek batch in the last days of a month can fall in the next month's report.
+- Only `POSTED` batches count. Batches of the month that are not posted are listed under the table (screen, PDF and Excel), so an incomplete report is not taken as final.
+- *Fedha za Amana* rows: every active `CONFERENCE` fund account (an inactive one only if money landed in it), in display order → the stored allocations of the week's posted batches.
+- *Zilizopelekwa Benki*: what active CONFERENCE deposits took from that week's posted batches. *Tofauti* = total − banked.
 - *Fedha za Kanisa Mahalia*: the same for every `LOCAL` fund account.
 - *Jumla ya Mapato* = Amana + Mahalia.
-- The footer has signature lines for Mhazini, Mzee wa Kanisa and Mchungaji, pre-filled with the current officers from leadership.
+- The footer has signature lines for Mhazini, Mzee wa Kanisa and Mchungaji. Until leadership terms exist (Phase 3) the lines are blank, to be filled by hand.
+- Needs `reports.financial` for the whole church (a department-limited grant is refused). `?format=pdf|xlsx` downloads are audited as `EXPORT` on entity `report`. Without WeasyPrint's system libraries the PDF request answers 503 `PDF_UNAVAILABLE`; JSON and Excel still work.
 
 **Income & Expenditure vs Budget (YTD)**
 - Report month *m*. Actual = Σ from January to *m*. Budget YTD = annual × *m* / 12 (BRL-13).

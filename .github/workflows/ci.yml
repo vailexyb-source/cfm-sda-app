@@ -63,7 +63,13 @@ jobs:
           uv run alembic downgrade base
           uv run alembic upgrade head
           uv run alembic check
+      - name: WeasyPrint system libraries (as on the server, Deployment Guide §3.2)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends             libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core
       - name: Test (unit + integration)
+        env:
+          REQUIRE_PDF: "1"  # PDF tests must run here, not skip
         run: uv run pytest -q -rs
       - name: frontend/openapi.json matches the API
         run: |

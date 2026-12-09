@@ -37,7 +37,8 @@
     "bankAccounts": "Akaunti za benki",
     "receipts": "Michango ya wiki",
     "deposits": "Zilizopelekwa benki",
-    "banking": "Makusanyo na benki"
+    "banking": "Makusanyo na benki",
+    "monthlyReport": "Taarifa ya Mwezi"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -183,7 +184,9 @@
     "DEPOSIT_BEFORE_COLLECTION": "Tarehe ya kupeleka benki ni kabla ya tarehe ya kundi.",
     "DEPOSIT_EXCEEDS_COLLECTED": "Kiasi hicho ni zaidi ya kilichobaki kwenye kundi. Onyesha upya kisha ujaribu tena.",
     "DEPOSIT_NOT_FOUND": "Amana haikupatikana.",
-    "DEPOSIT_ALREADY_VOID": "Amana hii imeshabatilishwa."
+    "DEPOSIT_ALREADY_VOID": "Amana hii imeshabatilishwa.",
+    "PDF_UNAVAILABLE": "Seva hii bado haiwezi kutengeneza PDF. Pakua Excel badala yake, au mwulize msimamizi wa mfumo.",
+    "MONTH_INVALID": "Chagua mwezi kati ya mwaka 2000 na 2100."
   },
   "validation": {
     "required": "Inahitajika",
@@ -600,5 +603,24 @@
     "difference": "Tofauti",
     "monthTotal": "Jumla ya mwezi",
     "noBatches": "Hakuna makundi yaliyohakikiwa au kuchapishwa mwezi huu."
+  },
+  "reports": {
+    "month": "Mwezi",
+    "downloadPdf": "Pakua PDF",
+    "downloadExcel": "Pakua Excel",
+    "preparing": "Inaandaliwa…",
+    "monthly": {
+      "title": "Taarifa ya Mwezi kwa Konferensi",
+      "explain": "Fedha za Amana na za Kanisa Mahalia kwa kila wiki, zilizopelekwa benki na tofauti. Pakua PDF ili itiwe sahihi na Mhazini, Mzee wa Kanisa na Mchungaji.",
+      "church": "Kanisa: {{church}} · Mtaa: {{district}}",
+      "item": "Maelezo",
+      "week": "Wiki {{n}}",
+      "total": "Jumla",
+      "banked": "Zilizopelekwa benki",
+      "difference": "Tofauti",
+      "income": "Jumla ya mapato (Amana + Mahalia)",
+      "pending": "Makundi haya ya mwezi huu bado hayajachapishwa, kwa hiyo hayamo kwenye taarifa hii:",
+      "postedOnly": "Makundi yaliyochapishwa tu ndiyo yanahesabiwa. Kundi ni la wiki inayoishia Jumamosi ya tarehe yake au inayofuata."
+    }
   }
 }

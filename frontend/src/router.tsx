@@ -24,9 +24,11 @@ import {
   BatchPage,
   CollectedVsBankedPage,
   DepositsPage,
+  MonthlyReportPage,
 } from './lazyPages'
 import { BANKING_READERS } from './features/banking/api'
 import { RECEIPT_READERS } from './features/receipts/api'
+import { FINANCIAL_REPORTS } from './features/reports/api'
 
 // The treasurer proposes split changes; the pastor reviews them (Security §4.2).
 const FINANCE_REVIEW = ['finance.config', 'finance.config_approve']
@@ -129,6 +131,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={BANKING_READERS}>
                 <CollectedVsBankedPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'reports/monthly',
+            element: (
+              <RequirePermission code={FINANCIAL_REPORTS} wholeChurch>
+                <MonthlyReportPage />
               </RequirePermission>
             ),
           },
