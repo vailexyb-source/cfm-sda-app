@@ -117,7 +117,7 @@ async def void_deposit(
     deposit_id: int, body: Reason, session: SessionDep, ctx: ContextDep, actor: Manage
 ) -> DepositOut:
     deposit = await service.require_deposit(session, deposit_id, lock=True)
-    service.void_deposit(deposit, actor.user_id, body.reason)
+    await service.void_deposit(session, deposit, actor.user_id, body.reason)
     await session.flush()
     await session.refresh(deposit)
     (out,) = await service.deposit_outs(session, [deposit])

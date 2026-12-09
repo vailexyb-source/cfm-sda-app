@@ -25,6 +25,7 @@ from app.core.text import like_escape
 from app.modules.finance_config.models import AllocationRule, IncomeCategory
 from app.modules.members.models import Household, Member, MembershipStatus
 from app.modules.members.repository import full_name, search_conditions
+from app.modules.periods.guard import ensure_open
 from app.modules.receipts import repository
 from app.modules.receipts.allocation import (
     Allocation,
@@ -269,6 +270,7 @@ async def _check_date(
 
 
 async def create_batch(session: AsyncSession, body: BatchCreate, user_id: int) -> CollectionBatch:
+    await ensure_open(session, batch_dates=[body.week_ending_date])
     await _check_date(session, body.week_ending_date, body.batch_type)
     batch = CollectionBatch(**body.model_dump(), prepared_by=user_id)
     session.add(batch)
@@ -281,6 +283,7 @@ async def update_batch(session: AsyncSession, batch: CollectionBatch, body: Batc
     _require_editable(batch)
     changes = body.model_dump(exclude_unset=True)
     week = changes.get("week_ending_date") or batch.week_ending_date
+    await ensure_open(session, batch_dates=[batch.week_ending_date, week])
     batch_type = changes.get("batch_type") or batch.batch_type
     if week != batch.week_ending_date:
         has_receipts = await session.scalar(
@@ -301,6 +304,10 @@ async def update_batch(session: AsyncSession, batch: CollectionBatch, body: Batc
 def _require_editable(batch: CollectionBatch) -> None:
     if batch.status not in EDITABLE:
         raise conflict("BATCH_NOT_EDITABLE", "Only a draft or rejected batch can be changed")
+
+
+async def _require_open(session: AsyncSession, batch: CollectionBatch) -> None:
+    await ensure_open(session, batch_dates=[batch.week_ending_date])
 
 
 # --- The grid --------------------------------------------------------------------------
@@ -415,6 +422,7 @@ async def save_grid(
     session: AsyncSession, batch: CollectionBatch, grid: Sequence[GridRow], user_id: int
 ) -> None:
     _require_editable(batch)
+    await _require_open(session, batch)
     existing = {
         r.id: r
         for r in (
@@ -517,6 +525,7 @@ async def save_grid(
 async def set_cash_count(session: AsyncSession, batch: CollectionBatch, body: CashCount) -> None:
     if batch.status not in COUNTABLE:
         raise conflict("BATCH_NOT_EDITABLE", "The cash count is fixed once the batch is verified")
+    await _require_open(session, batch)
     details = {k: v for k, v in (body.count_details or {}).items() if v > 0}
     if body.count_details is not None:
         counted = sum((Decimal(k) * v for k, v in details.items()), ZERO)
@@ -532,6 +541,7 @@ async def set_cash_count(session: AsyncSession, batch: CollectionBatch, body: Ca
 
 async def submit(session: AsyncSession, batch: CollectionBatch) -> None:
     _require_editable(batch)
+    await _require_open(session, batch)
     has_receipts = await session.scalar(
         select(Receipt.id).where(Receipt.batch_id == batch.id).limit(1)
     )
@@ -555,6 +565,7 @@ async def verify(
     session: AsyncSession, batch: CollectionBatch, user_id: int, note: str | None
 ) -> None:
     _require_checker(batch, user_id)
+    await _require_open(session, batch)
     if batch.cash_counted is None:
         raise business_rule("CASH_NOT_COUNTED", "Record the counted cash first")
     [totals] = (await _totals(session, [batch])).values()
@@ -569,15 +580,17 @@ async def verify(
     batch.verified_at = utcnow()
 
 
-def reject(batch: CollectionBatch, user_id: int, reason: str) -> None:
+async def reject(session: AsyncSession, batch: CollectionBatch, user_id: int, reason: str) -> None:
     _require_checker(batch, user_id)
+    await _require_open(session, batch)
     batch.status = BatchStatus.REJECTED
     batch.rejection_reason = reason
 
 
-def post(batch: CollectionBatch, user_id: int) -> None:
+async def post(session: AsyncSession, batch: CollectionBatch, user_id: int) -> None:
     if batch.status != BatchStatus.VERIFIED:
         raise conflict("BATCH_NOT_VERIFIED", "Only a verified batch can be posted")
+    await _require_open(session, batch)
     batch.status = BatchStatus.POSTED
     batch.posted_by = user_id
     batch.posted_at = utcnow()
@@ -596,6 +609,7 @@ async def void_receipt(
         raise conflict("RECEIPT_NOT_POSTED", "Change a receipt in its batch until it is posted")
     if receipt.status == RecordStatus.VOID:
         raise conflict("RECEIPT_ALREADY_VOID", "This receipt is already void")
+    await _require_open(session, batch)
     receipt.status = RecordStatus.VOID
     receipt.void_reason = reason
     receipt.voided_by = user_id

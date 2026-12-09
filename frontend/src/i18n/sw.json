@@ -38,7 +38,8 @@
     "receipts": "Michango ya wiki",
     "deposits": "Zilizopelekwa benki",
     "banking": "Makusanyo na benki",
-    "monthlyReport": "Taarifa ya Mwezi"
+    "monthlyReport": "Taarifa ya Mwezi",
+    "periods": "Kufunga mwezi"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -186,7 +187,13 @@
     "DEPOSIT_NOT_FOUND": "Amana haikupatikana.",
     "DEPOSIT_ALREADY_VOID": "Amana hii imeshabatilishwa.",
     "PDF_UNAVAILABLE": "Seva hii bado haiwezi kutengeneza PDF. Pakua Excel badala yake, au mwulize msimamizi wa mfumo.",
-    "MONTH_INVALID": "Chagua mwezi kati ya mwaka 2000 na 2100."
+    "MONTH_INVALID": "Chagua mwezi kati ya mwaka 2000 na 2100.",
+    "PERIOD_CLOSED": "Mwezi huo umefungwa. Mwombe msimamizi wa mfumo aufungue.",
+    "PERIOD_ALREADY_CLOSED": "Mwezi huu tayari umefungwa.",
+    "PERIOD_NOT_CLOSED": "Mwezi huu haujafungwa.",
+    "PERIOD_NOT_ENDED": "Mwezi unaweza kufungwa baada ya kuisha tu.",
+    "PERIOD_HAS_UNPOSTED": "Chapisha kwanza makundi yote ya mwezi.",
+    "PERIOD_HAS_UNBANKED": "Peleka benki kwanza fedha zote za mwezi."
   },
   "validation": {
     "required": "Inahitajika",
@@ -622,5 +629,28 @@
       "pending": "Makundi haya ya mwezi huu bado hayajachapishwa, kwa hiyo hayamo kwenye taarifa hii:",
       "postedOnly": "Makundi yaliyochapishwa tu ndiyo yanahesabiwa. Kundi ni la wiki inayoishia Jumamosi ya tarehe yake au inayofuata."
     }
+  },
+  "periods": {
+    "title": "Kufunga mwezi",
+    "explain": "Mwezi uliofungwa haupokei makundi, risiti au amana mpya wala mabadiliko. Funga mwezi baada ya makundi yake yote kuchapishwa na fedha zake zote kupelekwa benki.",
+    "year": "Mwaka",
+    "open": "Wazi",
+    "closed": "Umefungwa",
+    "close": "Funga mwezi",
+    "closeMonth": "Funga {{month}}",
+    "closeWarning": "Baada ya kufunga, hakuna atakayeweza kuongeza au kubadilisha makundi, risiti au amana za mwezi huu. Msimamizi wa mfumo pekee ndiye anaweza kuufungua tena, kwa ombi la Mchungaji.",
+    "reopen": "Fungua tena",
+    "reopenTitle": "Fungua tena {{month}}",
+    "reopenIntro": "Fungua tena kwa ombi la Mchungaji tu. Andika aliyeomba na sababu (angalau herufi 10).",
+    "closedBy": "Umefungwa na {{name}} tarehe {{at}}",
+    "reopenedBy": "Umefunguliwa tena na {{name}} tarehe {{at}}: {{reason}}",
+    "notEnded": "Mwezi bado haujaisha",
+    "unposted_one": "Kundi {{count}} halijachapishwa",
+    "unposted_other": "Makundi {{count}} hayajachapishwa",
+    "unbanked": "{{amount}} za {{fund}} hazijapelekwa benki",
+    "trust": "fedha za amana",
+    "local": "fedha za kanisa mahalia",
+    "stillToDo": "Bado kufanyika",
+    "ready": "Tayari kufungwa"
   }
 }

@@ -9,13 +9,13 @@ A wrong deposit is voided with a reason, never edited or deleted.
 
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
-from datetime import date, timedelta
+from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.clock import church_today
+from app.core.clock import church_today, week_ending
 from app.core.errors import business_rule, conflict, not_found
 from app.core.security import utcnow
 from app.modules.banking.models import BankDeposit, DepositBatch
@@ -29,17 +29,13 @@ from app.modules.banking.schemas import (
     WeekBanking,
 )
 from app.modules.finance_config.models import BankAccount, FundType
+from app.modules.periods.guard import ensure_open
 from app.modules.receipts.models import BatchStatus, CollectionBatch, Receipt, RecordStatus
 from app.modules.users.models import User
 
 ZERO = Decimal("0.00")
 BANKABLE = (BatchStatus.VERIFIED, BatchStatus.POSTED)
 MAX_RANGE_DAYS = 366
-
-
-def week_ending(day: date) -> date:
-    """The Saturday on or after the day: a midweek batch belongs to that Sabbath's week."""
-    return day + timedelta(days=(5 - day.weekday()) % 7)
 
 
 def _banking(collected: Decimal, banked: Decimal) -> Banking:
@@ -214,6 +210,9 @@ async def create_deposit(session: AsyncSession, body: DepositCreate, user_id: in
         .with_for_update()
     )
     batches = {b.id: b for b in locked.scalars()}
+    await ensure_open(
+        session, body.deposit_date, batch_dates=[b.week_ending_date for b in batches.values()]
+    )
     fund_type = account.fund_type
     got, put = await collected(session, ids), await banked(session, ids)
     for part in body.batches:
@@ -263,9 +262,18 @@ async def create_deposit(session: AsyncSession, body: DepositCreate, user_id: in
     return deposit
 
 
-def void_deposit(deposit: BankDeposit, user_id: int, reason: str) -> None:
+async def void_deposit(
+    session: AsyncSession, deposit: BankDeposit, user_id: int, reason: str
+) -> None:
     if deposit.status == RecordStatus.VOID:
         raise conflict("DEPOSIT_ALREADY_VOID", "This deposit is already void")
+    # Voiding changes what was banked for its batches' months as well as its own.
+    batch_dates = await session.scalars(
+        select(CollectionBatch.week_ending_date)
+        .join(DepositBatch, DepositBatch.batch_id == CollectionBatch.id)
+        .where(DepositBatch.deposit_id == deposit.id)
+    )
+    await ensure_open(session, deposit.deposit_date, batch_dates=list(batch_dates))
     deposit.status = RecordStatus.VOID
     deposit.void_reason = reason
     deposit.voided_by = user_id

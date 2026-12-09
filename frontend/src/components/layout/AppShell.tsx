@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { can, useAuth } from '../../auth/context'
 import { BANKING_READERS } from '../../features/banking/api'
 import { RECEIPT_READERS } from '../../features/receipts/api'
+import { PERIOD_READERS } from '../../features/periods/api'
 import { FINANCIAL_REPORTS } from '../../features/reports/api'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
@@ -42,6 +43,12 @@ const NAV: NavItem[] = [
     to: '/reports/monthly',
     label: 'nav.monthlyReport',
     permission: FINANCIAL_REPORTS,
+    options: { wholeChurch: true },
+  },
+  {
+    to: '/periods',
+    label: 'nav.periods',
+    permission: PERIOD_READERS,
     options: { wholeChurch: true },
   },
   { to: '/finance/categories', label: 'nav.categories', permission: 'finance.config' },

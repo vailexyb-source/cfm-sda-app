@@ -4383,6 +4383,110 @@
         "title": "PendingBatch",
         "type": "object"
       },
+      "PeriodOut": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By Name"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "readiness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Readiness"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for open months"
+          },
+          "reopen_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reopen Reason"
+          },
+          "reopened_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reopened At"
+          },
+          "reopened_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reopened By Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PeriodStatus"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "status",
+          "closed_by_name",
+          "closed_at",
+          "reopened_by_name",
+          "reopened_at",
+          "reopen_reason",
+          "readiness"
+        ],
+        "title": "PeriodOut",
+        "type": "object"
+      },
+      "PeriodStatus": {
+        "enum": [
+          "OPEN",
+          "CLOSED"
+        ],
+        "title": "PeriodStatus",
+        "type": "string"
+      },
       "PermissionOut": {
         "properties": {
           "code": {
@@ -4675,6 +4779,44 @@
         "title": "ProposalStatus",
         "type": "string"
       },
+      "Readiness": {
+        "description": "What still stops the month from closing (empty lists and zeros: ready).",
+        "properties": {
+          "ended": {
+            "description": "The month is over (in church time)",
+            "title": "Ended",
+            "type": "boolean"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "unbanked_conference": {
+            "description": "Posted trust money not yet banked",
+            "title": "Unbanked Conference",
+            "type": "string"
+          },
+          "unbanked_local": {
+            "description": "Posted local money not yet banked",
+            "title": "Unbanked Local",
+            "type": "string"
+          },
+          "unposted_batches": {
+            "description": "Batches of the month not yet posted",
+            "title": "Unposted Batches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ended",
+          "unposted_batches",
+          "unbanked_conference",
+          "unbanked_local",
+          "ready"
+        ],
+        "title": "Readiness",
+        "type": "object"
+      },
       "Reason": {
         "properties": {
           "reason": {
@@ -4851,6 +4993,22 @@
           "name"
         ],
         "title": "Ref",
+        "type": "object"
+      },
+      "Reopen": {
+        "properties": {
+          "reason": {
+            "description": "Why the month is reopened, and that the Pastor asked for it (BR-PRD-02)",
+            "maxLength": 500,
+            "minLength": 10,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "Reopen",
         "type": "object"
       },
       "ReportLine": {
@@ -9421,6 +9579,189 @@
         "summary": "Change Member Status",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/periods": {
+      "get": {
+        "description": "The twelve months of a year; open months that have started say what stops closing.",
+        "operationId": "list_periods_api_v1_periods_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PeriodOut"
+                  },
+                  "title": "Response List Periods Api V1 Periods Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Periods",
+        "tags": [
+          "periods"
+        ]
+      }
+    },
+    "/api/v1/periods/{year}/{month}/close": {
+      "post": {
+        "operationId": "close_period_api_v1_periods__year___month__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Period",
+        "tags": [
+          "periods"
+        ]
+      }
+    },
+    "/api/v1/periods/{year}/{month}/reopen": {
+      "post": {
+        "operationId": "reopen_period_api_v1_periods__year___month__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reopen"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Period",
+        "tags": [
+          "periods"
         ]
       }
     },

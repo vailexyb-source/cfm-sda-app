@@ -19,9 +19,10 @@ from decimal import Decimal
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.clock import week_ending
 from app.core.errors import business_rule
 from app.core.security import utcnow
-from app.modules.banking.service import banked, week_ending
+from app.modules.banking.service import banked
 from app.modules.church.models import ChurchProfile
 from app.modules.finance_config.models import FundAccount, FundType
 from app.modules.receipts.models import (

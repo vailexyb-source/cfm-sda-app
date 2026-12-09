@@ -189,7 +189,7 @@ async def reject_batch(
     batch_id: int, body: Reason, session: SessionDep, ctx: ContextDep, actor: Check
 ) -> BatchDetail:
     batch = await service.require_batch(session, batch_id, lock=True)
-    service.reject(batch, actor.user_id, body.reason)
+    await service.reject(session, batch, actor.user_id, body.reason)
     await session.flush()
     out = await service.batch_detail(session, batch)
     _audit(session, ctx, actor, "REJECT", out)
@@ -202,7 +202,7 @@ async def post_batch(
     batch_id: int, session: SessionDep, ctx: ContextDep, actor: Post
 ) -> BatchDetail:
     batch = await service.require_batch(session, batch_id, lock=True)
-    service.post(batch, actor.user_id)
+    await service.post(session, batch, actor.user_id)
     await session.flush()
     out = await service.batch_detail(session, batch)
     _audit(session, ctx, actor, "POST", out)

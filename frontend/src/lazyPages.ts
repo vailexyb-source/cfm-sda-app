@@ -54,3 +54,6 @@ export const BatchPage = lazy(() =>
 export const MonthlyReportPage = lazy(() =>
   import('./features/reports/MonthlyReportPage').then((m) => ({ default: m.MonthlyReportPage })),
 )
+export const PeriodsPage = lazy(() =>
+  import('./features/periods/PeriodsPage').then((m) => ({ default: m.PeriodsPage })),
+)

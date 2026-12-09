@@ -878,6 +878,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Periods
+         * @description The twelve months of a year; open months that have started say what stops closing.
+         */
+        get: operations["list_periods_api_v1_periods_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/periods/{year}/{month}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Period */
+        post: operations["close_period_api_v1_periods__year___month__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/periods/{year}/{month}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Period */
+        post: operations["reopen_period_api_v1_periods__year___month__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/permissions": {
         parameters: {
             query?: never;
@@ -2457,6 +2511,31 @@ export interface components {
              */
             week_ending_date: string;
         };
+        /** PeriodOut */
+        PeriodOut: {
+            /** Closed At */
+            closed_at: string | null;
+            /** Closed By Name */
+            closed_by_name: string | null;
+            /** Month */
+            month: number;
+            /** @description Only for open months */
+            readiness: components["schemas"]["Readiness"] | null;
+            /** Reopen Reason */
+            reopen_reason: string | null;
+            /** Reopened At */
+            reopened_at: string | null;
+            /** Reopened By Name */
+            reopened_by_name: string | null;
+            status: components["schemas"]["PeriodStatus"];
+            /** Year */
+            year: number;
+        };
+        /**
+         * PeriodStatus
+         * @enum {string}
+         */
+        PeriodStatus: "OPEN" | "CLOSED";
         /** PermissionOut */
         PermissionOut: {
             /** Code */
@@ -2562,6 +2641,34 @@ export interface components {
          * @enum {string}
          */
         ProposalStatus: "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+        /**
+         * Readiness
+         * @description What still stops the month from closing (empty lists and zeros: ready).
+         */
+        Readiness: {
+            /**
+             * Ended
+             * @description The month is over (in church time)
+             */
+            ended: boolean;
+            /** Ready */
+            ready: boolean;
+            /**
+             * Unbanked Conference
+             * @description Posted trust money not yet banked
+             */
+            unbanked_conference: string;
+            /**
+             * Unbanked Local
+             * @description Posted local money not yet banked
+             */
+            unbanked_local: string;
+            /**
+             * Unposted Batches
+             * @description Batches of the month not yet posted
+             */
+            unposted_batches: number;
+        };
         /** Reason */
         Reason: {
             /** Reason */
@@ -2617,6 +2724,14 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** Reopen */
+        Reopen: {
+            /**
+             * Reason
+             * @description Why the month is reopened, and that the Pastor asked for it (BR-PRD-02)
+             */
+            reason: string;
         };
         /** ReportLine */
         ReportLine: {
@@ -4935,6 +5050,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_periods_api_v1_periods_get: {
+        parameters: {
+            query?: {
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_period_api_v1_periods__year___month__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                month: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_period_api_v1_periods__year___month__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                month: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reopen"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodOut"];
                 };
             };
             /** @description Validation Error */

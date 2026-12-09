@@ -38,7 +38,8 @@
     "receipts": "Weekly receipts",
     "deposits": "Bank deposits",
     "banking": "Collected vs banked",
-    "monthlyReport": "Monthly report (Taarifa ya Mwezi)"
+    "monthlyReport": "Monthly report (Taarifa ya Mwezi)",
+    "periods": "Month close"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -186,7 +187,13 @@
     "DEPOSIT_NOT_FOUND": "Deposit not found.",
     "DEPOSIT_ALREADY_VOID": "This deposit is already void.",
     "PDF_UNAVAILABLE": "PDF files cannot be made on this server yet. Download the Excel file instead, or ask the administrator.",
-    "MONTH_INVALID": "Choose a month between 2000 and 2100."
+    "MONTH_INVALID": "Choose a month between 2000 and 2100.",
+    "PERIOD_CLOSED": "That month is closed. Ask the administrator to reopen it.",
+    "PERIOD_ALREADY_CLOSED": "This month is already closed.",
+    "PERIOD_NOT_CLOSED": "This month is not closed.",
+    "PERIOD_NOT_ENDED": "A month can be closed only after it ends.",
+    "PERIOD_HAS_UNPOSTED": "Post every batch of the month first.",
+    "PERIOD_HAS_UNBANKED": "Bank all the money of the month first."
   },
   "validation": {
     "required": "Required",
@@ -622,5 +629,28 @@
       "pending": "These batches of the month are not posted yet, so they are not in this report:",
       "postedOnly": "Only posted batches are counted. A batch belongs to the week ending on the Saturday on or after its date."
     }
+  },
+  "periods": {
+    "title": "Month close",
+    "explain": "A closed month accepts no new or changed batches, receipts or deposits. Close a month once all its batches are posted and all its money is banked.",
+    "year": "Year",
+    "open": "Open",
+    "closed": "Closed",
+    "close": "Close month",
+    "closeMonth": "Close {{month}}",
+    "closeWarning": "After closing, nobody can add or change batches, receipts or deposits of this month. Only the administrator can reopen it, at the pastor's request.",
+    "reopen": "Reopen",
+    "reopenTitle": "Reopen {{month}}",
+    "reopenIntro": "Reopen only at the pastor's request. Write who asked and why (at least 10 characters).",
+    "closedBy": "Closed by {{name}} on {{at}}",
+    "reopenedBy": "Reopened by {{name}} on {{at}}: {{reason}}",
+    "notEnded": "The month is not over yet",
+    "unposted_one": "{{count}} batch not posted",
+    "unposted_other": "{{count}} batches not posted",
+    "unbanked": "{{amount}} of {{fund}} not banked",
+    "trust": "trust money",
+    "local": "local money",
+    "stillToDo": "Still to do",
+    "ready": "Ready to close"
   }
 }
