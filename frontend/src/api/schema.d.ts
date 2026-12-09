@@ -448,6 +448,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Budgets */
+        get: operations["list_budgets_api_v1_budgets_get"];
+        put?: never;
+        /**
+         * Create Budget
+         * @description A new, empty draft for a year that has no budget yet.
+         */
+        post: operations["create_budget_api_v1_budgets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/budgets/{budget_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Budget */
+        get: operations["get_budget_api_v1_budgets__budget_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/budgets/{budget_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Budget
+         * @description Approves a draft with the board minute; the year's previous approved budget is
+         *     superseded.
+         */
+        post: operations["approve_budget_api_v1_budgets__budget_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/budgets/{budget_id}/copy-from/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy From
+         * @description Fills a draft from another year's budget or actuals (replacing its lines).
+         */
+        post: operations["copy_from_api_v1_budgets__budget_id__copy_from__year__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/budgets/{budget_id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Lines
+         * @description Replaces a draft's lines (formula lines are worked out here).
+         */
+        put: operations["save_lines_api_v1_budgets__budget_id__lines_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/budgets/{budget_id}/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revise Budget
+         * @description A new draft revision copied from the approved budget.
+         */
+        post: operations["revise_budget_api_v1_budgets__budget_id__revise_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/church-profile": {
         parameters: {
             query?: never;
@@ -1693,6 +1812,14 @@ export interface components {
             decision: components["schemas"]["StepDecision"];
             step: components["schemas"]["RequestStep"];
         };
+        /** Approval */
+        Approval: {
+            /**
+             * Board Minute Ref
+             * @description The board minute that approved it
+             */
+            board_minute_ref: string;
+        };
         /** AuditLogOut */
         AuditLogOut: {
             /** Action */
@@ -2026,6 +2153,144 @@ export interface components {
             /** Week Ending Date */
             week_ending_date?: string | null;
         };
+        /** BudgetCreate */
+        BudgetCreate: {
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** BudgetDetail */
+        BudgetDetail: {
+            /** Allowed */
+            allowed: ("edit" | "approve" | "revise")[];
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By Name */
+            approved_by_name: string | null;
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /** Conference Income */
+            conference_income: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string;
+            /** Expense */
+            expense: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Id */
+            id: number;
+            /** Lines */
+            lines: components["schemas"]["BudgetLineOut"][];
+            /** Local Income */
+            local_income: string;
+            /** Notes */
+            notes: string | null;
+            /** Revision No */
+            revision_no: number;
+            status: components["schemas"]["BudgetStatus"];
+        };
+        /** BudgetLineIn */
+        BudgetLineIn: {
+            /** Amount */
+            amount: number | string;
+            /**
+             * Department Id
+             * @description EXPENSE: the department
+             */
+            department_id?: number | null;
+            /**
+             * Formula
+             * @description PCT:<fund code>:<percent>; the amount is then worked out
+             */
+            formula?: string | null;
+            /**
+             * Fund Account Id
+             * @description INCOME: the fund it budgets
+             */
+            fund_account_id?: number | null;
+            /**
+             * Label
+             * @description INCOME without a fund: its name
+             */
+            label?: string | null;
+            line_type: components["schemas"]["LineType"];
+        };
+        /** BudgetLineOut */
+        BudgetLineOut: {
+            /** Amount */
+            amount: string;
+            /** Department Code */
+            department_code: string | null;
+            /** Department Id */
+            department_id: number | null;
+            /** Formula */
+            formula: string | null;
+            /** Fund Account Id */
+            fund_account_id: number | null;
+            /** Fund Code */
+            fund_code: string | null;
+            fund_type: components["schemas"]["FundType"] | null;
+            /** Id */
+            id: number;
+            /** Label */
+            label: string | null;
+            line_type: components["schemas"]["LineType"];
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /** BudgetLines */
+        BudgetLines: {
+            /** Lines */
+            lines: components["schemas"]["BudgetLineIn"][];
+            /** Notes */
+            notes?: string | null;
+        };
+        /** BudgetOut */
+        BudgetOut: {
+            /** Allowed */
+            allowed: ("edit" | "approve" | "revise")[];
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By Name */
+            approved_by_name: string | null;
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /** Conference Income */
+            conference_income: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string;
+            /** Expense */
+            expense: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /** Id */
+            id: number;
+            /** Local Income */
+            local_income: string;
+            /** Notes */
+            notes: string | null;
+            /** Revision No */
+            revision_no: number;
+            status: components["schemas"]["BudgetStatus"];
+        };
+        /**
+         * BudgetStatus
+         * @enum {string}
+         */
+        BudgetStatus: "DRAFT" | "APPROVED" | "SUPERSEDED";
         /**
          * CashCount
          * @description Either the denominations (note or coin value → how many) or just the total.
@@ -2719,10 +2984,19 @@ export interface components {
         };
         /**
          * FundsContext
-         * @description BR-EXP-04: what the treasurer sees when checking funds. The department's budget
-         *     comes with budgets (step 15).
+         * @description BR-EXP-04: what the treasurer sees when checking funds.
          */
         FundsContext: {
+            /**
+             * Budget Left
+             * @description department_budget - department_spent
+             */
+            budget_left: string | null;
+            /**
+             * Department Budget
+             * @description Its line in this year's approved budget (None: no approved budget)
+             */
+            department_budget: string | null;
             /**
              * Department Spent
              * @description The department's posted payments this financial year, less returns
@@ -2983,6 +3257,11 @@ export interface components {
          * @enum {string}
          */
         Language: "sw" | "en";
+        /**
+         * LineType
+         * @enum {string}
+         */
+        LineType: "INCOME" | "EXPENSE";
         /** LoginRequest */
         LoginRequest: {
             /**
@@ -5178,6 +5457,236 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_budgets_api_v1_budgets_get: {
+        parameters: {
+            query?: {
+                fiscal_year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_budget_api_v1_budgets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_budget_api_v1_budgets__budget_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                budget_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_budget_api_v1_budgets__budget_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                budget_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Approval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_from_api_v1_budgets__budget_id__copy_from__year__post: {
+        parameters: {
+            query?: {
+                source?: "budget" | "actuals";
+            };
+            header?: never;
+            path: {
+                budget_id: number;
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_lines_api_v1_budgets__budget_id__lines_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                budget_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetLines"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revise_budget_api_v1_budgets__budget_id__revise_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                budget_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetDetail"];
                 };
             };
             /** @description Validation Error */

@@ -78,8 +78,7 @@ class FundBalance(BaseModel):
 
 
 class FundsContext(BaseModel):
-    """BR-EXP-04: what the treasurer sees when checking funds. The department's budget
-    comes with budgets (step 15)."""
+    """BR-EXP-04: what the treasurer sees when checking funds."""
 
     local_funds: list[FundBalance] = Field(description="Every active local fund, with balance")
     local_total: Decimal
@@ -87,6 +86,10 @@ class FundsContext(BaseModel):
     department_spent: Decimal = Field(
         description="The department's posted payments this financial year, less returns"
     )
+    department_budget: Decimal | None = Field(
+        description="Its line in this year's approved budget (None: no approved budget)"
+    )
+    budget_left: Decimal | None = Field(description="department_budget - department_spent")
 
 
 class FundRequestOut(BaseModel):

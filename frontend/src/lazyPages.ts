@@ -83,3 +83,9 @@ export const RemittanceStatementPage = lazy(() =>
     default: m.RemittanceStatementPage,
   })),
 )
+export const BudgetsPage = lazy(() =>
+  import('./features/budgets/BudgetsPage').then((m) => ({ default: m.BudgetsPage })),
+)
+export const BudgetPage = lazy(() =>
+  import('./features/budgets/BudgetPage').then((m) => ({ default: m.BudgetPage })),
+)

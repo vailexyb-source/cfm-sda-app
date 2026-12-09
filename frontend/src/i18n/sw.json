@@ -45,7 +45,8 @@
     "expenditure": "Matumizi",
     "remittances": "Fedha za Konferensi",
     "bankBalances": "Salio halisi benki",
-    "remittanceStatement": "Taarifa ya fedha za Konferensi"
+    "remittanceStatement": "Taarifa ya fedha za Konferensi",
+    "budgets": "Bajeti"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -227,7 +228,16 @@
     "PERIOD_IN_FUTURE": "Mwezi huo bado haujaanza.",
     "FUND_NOT_CONFERENCE": "Mifuko ya amana (Konferensi) pekee ndiyo hupelekwa.",
     "BANK_ACCOUNT_NOT_CONFERENCE": "Fedha za amana hutoka kwenye akaunti ya amana.",
-    "BALANCE_DATE_FUTURE": "Tarehe ya salio haiwezi kuwa ya baadaye."
+    "BALANCE_DATE_FUTURE": "Tarehe ya salio haiwezi kuwa ya baadaye.",
+    "BUDGET_NOT_FOUND": "Bajeti haikupatikana.",
+    "BUDGET_EXISTS": "Mwaka huo tayari una bajeti: rekebisha rasimu yake, au fanya marekebisho ya iliyoidhinishwa.",
+    "BUDGET_NOT_DRAFT": "Rasimu pekee ndiyo hubadilishwa: fanya marekebisho ya bajeti iliyoidhinishwa.",
+    "BUDGET_NOT_APPROVED": "Bajeti iliyoidhinishwa pekee ndiyo hurekebishwa.",
+    "BUDGET_DRAFT_EXISTS": "Marekebisho ya mwaka huu tayari yako kwenye rasimu.",
+    "BUDGET_EMPTY": "Ongeza mistari ya bajeti kabla ya kuidhinisha.",
+    "BUDGET_LINE_INVALID": "Mistari ya mapato hutaja mfuko (au jina); ya matumizi hutaja idara.",
+    "BUDGET_LINE_REPEATED": "Kila mfuko na idara iandikwe mara moja.",
+    "BUDGET_FORMULA_INVALID": "Fomula huchukua asilimia ya mstari wa mapato wa mfuko mwingine."
   },
   "validation": {
     "required": "Inahitajika",
@@ -440,6 +450,11 @@
       "APPROVED": "Imeidhinishwa",
       "POSTED": "Imechapishwa",
       "VOID": "Imebatilishwa"
+    },
+    "budgetStatus": {
+      "DRAFT": "Rasimu",
+      "APPROVED": "Imeidhinishwa",
+      "SUPERSEDED": "Imebadilishwa"
     }
   },
   "households": {
@@ -781,7 +796,10 @@
     "spentInvalid": "Andika kiasi kati ya 0 na {{amount}}",
     "disburseExplain": "Kulipa kunatengeneza hati ya malipo ya ombi hili, iliyoidhinishwa na ombi. Ichapishe fedha inapotoka.",
     "retireExplain": "Kati ya {{amount}} zilizopokelewa, kiasi gani kimetumika? Kinachobaki kinarudi mfukoni.",
-    "departmentSpent": "Matumizi ya idara tangu {{date}}"
+    "departmentSpent": "Matumizi ya idara tangu {{date}}",
+    "departmentBudget": "Bajeti ya idara mwaka huu",
+    "budgetLeft": "Bajeti iliyobaki",
+    "noBudget": "Hakuna bajeti iliyoidhinishwa mwaka huu"
   },
   "vouchers": {
     "title": "Hati za malipo",
@@ -896,5 +914,50 @@
     "recorded": "Salio zilizoandikwa",
     "recordedBy": "Imeandikwa na",
     "none": "Bado hakuna salio lililoandikwa."
+  },
+  "budgets": {
+    "title": "Bajeti",
+    "explain": "Bajeti ya mwaka: mapato ya Konferensi na ya kanisa, na matumizi ya kila idara. Mhazini anaiandaa; mchungaji anaiidhinisha kwa kumbukumbu ya kikao cha bodi.",
+    "new": "Bajeti mpya",
+    "create": "Tengeneza rasimu",
+    "year": "Mwaka wa fedha",
+    "yearHint": "Mwaka ambao mwaka wa fedha unaanza",
+    "yearInvalid": "Mwaka kati ya 2000 na 2100",
+    "revision": "Marekebisho",
+    "status": "Hali",
+    "conferenceIncome": "Mapato ya Konferensi",
+    "localIncome": "Mapato ya kanisa",
+    "expense": "Matumizi",
+    "approved": "Imeidhinishwa",
+    "name": "Bajeti {{year}}",
+    "none": "Bado hakuna bajeti.",
+    "all": "← Bajeti zote",
+    "titleOf": "Bajeti {{year}}, marekebisho {{revision}}",
+    "approvedBy": "Imeidhinishwa na {{name}} tarehe {{at}} (kumbukumbu {{minute}}).",
+    "conference": "Mapato ya Konferensi (amana)",
+    "local": "Mapato ya kanisa mahalia",
+    "expenses": "Matumizi kwa idara",
+    "total": "Jumla",
+    "noLines": "Hakuna mistari ya bajeti.",
+    "editExplain": "Acha mstari wazi ili usiingie. Fomula kama PCT:C_ZAKA:4 hufanya mstari kuwa 4% ya mstari wa mfuko mwingine.",
+    "amountFor": "Kiasi cha {{name}}",
+    "formulaFor": "Fomula ya {{name}}",
+    "formulaPlaceholder": "mf. PCT:C_ZAKA:4",
+    "formulaInvalid": "Andika PCT:<msimbo wa mfuko>:<asilimia>",
+    "amountInvalid": "Kiasi cha 0 au zaidi, desimali 2 tu",
+    "otherName": "Mapato mengine {{n}}: jina",
+    "otherAmount": "Mapato mengine {{n}}: kiasi",
+    "otherPlaceholder": "Jina la mapato",
+    "addOther": "+ Ongeza mstari mwingine wa mapato",
+    "save": "Hifadhi rasimu",
+    "approve": "Idhinisha bajeti",
+    "approveExplain": "Mapato {{income}}, matumizi {{expense}}. Kuidhinisha kunachukua nafasi ya bajeti yoyote iliyoidhinishwa awali ya mwaka huu.",
+    "minute": "Kumbukumbu ya kikao cha bodi",
+    "revise": "Fanya marekebisho",
+    "copy": "Nakili kutoka mwaka mwingine",
+    "copyExplain": "Hii inachukua nafasi ya mistari ya rasimu.",
+    "copySource": "Nakili kutoka",
+    "fromBudget": "Bajeti ya mwaka huo",
+    "fromActuals": "Mapato na matumizi halisi ya mwaka huo"
   }
 }

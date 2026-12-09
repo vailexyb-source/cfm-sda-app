@@ -45,7 +45,8 @@
     "expenditure": "Expenditure (Matumizi)",
     "remittances": "Conference remittances",
     "bankBalances": "Bank balances",
-    "remittanceStatement": "Remittance statement"
+    "remittanceStatement": "Remittance statement",
+    "budgets": "Budgets"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -227,7 +228,16 @@
     "PERIOD_IN_FUTURE": "That month has not started yet.",
     "FUND_NOT_CONFERENCE": "Only trust (Conference) funds are remitted.",
     "BANK_ACCOUNT_NOT_CONFERENCE": "Trust money is sent from the trust account.",
-    "BALANCE_DATE_FUTURE": "The balance date cannot be in the future."
+    "BALANCE_DATE_FUTURE": "The balance date cannot be in the future.",
+    "BUDGET_NOT_FOUND": "Budget not found.",
+    "BUDGET_EXISTS": "That year already has a budget: edit its draft, or revise the approved one.",
+    "BUDGET_NOT_DRAFT": "Only a draft can be changed: revise the approved budget instead.",
+    "BUDGET_NOT_APPROVED": "Only the approved budget is revised.",
+    "BUDGET_DRAFT_EXISTS": "A revision of this year is already in draft.",
+    "BUDGET_EMPTY": "Add the budget lines before approving.",
+    "BUDGET_LINE_INVALID": "Income lines name a fund (or a label); expense lines a department.",
+    "BUDGET_LINE_REPEATED": "Each fund and department appears once.",
+    "BUDGET_FORMULA_INVALID": "A formula takes a percentage of another fund's income line."
   },
   "validation": {
     "required": "Required",
@@ -440,6 +450,11 @@
       "APPROVED": "Approved",
       "POSTED": "Posted",
       "VOID": "Void"
+    },
+    "budgetStatus": {
+      "DRAFT": "Draft",
+      "APPROVED": "Approved",
+      "SUPERSEDED": "Superseded"
     }
   },
   "households": {
@@ -781,7 +796,10 @@
     "spentInvalid": "Type an amount from 0 to {{amount}}",
     "disburseExplain": "Paying makes the request's payment voucher, approved by the request. Post it when the money leaves.",
     "retireExplain": "Of the {{amount}} received, how much was spent? The rest goes back to the fund.",
-    "departmentSpent": "Spent by the department since {{date}}"
+    "departmentSpent": "Spent by the department since {{date}}",
+    "departmentBudget": "Department budget this year",
+    "budgetLeft": "Budget left",
+    "noBudget": "No approved budget this year"
   },
   "vouchers": {
     "title": "Payment vouchers",
@@ -896,5 +914,50 @@
     "recorded": "Recorded balances",
     "recordedBy": "Recorded by",
     "none": "No balances recorded yet."
+  },
+  "budgets": {
+    "title": "Budgets",
+    "explain": "The annual budget: Conference and church income, and spending per department. The treasurer prepares it; the pastor approves it with the board minute.",
+    "new": "New budget",
+    "create": "Create draft",
+    "year": "Fiscal year",
+    "yearHint": "The year the financial year starts in",
+    "yearInvalid": "A year from 2000 to 2100",
+    "revision": "Revision",
+    "status": "Status",
+    "conferenceIncome": "Conference income",
+    "localIncome": "Church income",
+    "expense": "Spending",
+    "approved": "Approved",
+    "name": "Budget {{year}}",
+    "none": "No budgets yet.",
+    "all": "← All budgets",
+    "titleOf": "Budget {{year}}, revision {{revision}}",
+    "approvedBy": "Approved by {{name}} on {{at}} (minute {{minute}}).",
+    "conference": "Conference (trust) income",
+    "local": "Church (local) income",
+    "expenses": "Spending by department",
+    "total": "Total",
+    "noLines": "No budget lines.",
+    "editExplain": "Leave a line empty to leave it out. A formula such as PCT:C_ZAKA:4 makes a line 4% of another fund's line.",
+    "amountFor": "Amount for {{name}}",
+    "formulaFor": "Formula for {{name}}",
+    "formulaPlaceholder": "e.g. PCT:C_ZAKA:4",
+    "formulaInvalid": "Write PCT:<fund code>:<percent>",
+    "amountInvalid": "An amount of 0 or more, at most 2 decimals",
+    "otherName": "Other income {{n}}: name",
+    "otherAmount": "Other income {{n}}: amount",
+    "otherPlaceholder": "Name of the income",
+    "addOther": "+ Add another income line",
+    "save": "Save draft",
+    "approve": "Approve budget",
+    "approveExplain": "Income {{income}}, spending {{expense}}. Approving replaces any earlier approved budget of the year.",
+    "minute": "Board minute reference",
+    "revise": "Revise",
+    "copy": "Copy from another year",
+    "copyExplain": "This replaces the draft's lines.",
+    "copySource": "Copy from",
+    "fromBudget": "That year's budget",
+    "fromActuals": "That year's actual income and spending"
   }
 }

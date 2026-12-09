@@ -22,6 +22,7 @@ from app.core.audit import RequestContext
 from app.core.clock import church_today
 from app.core.errors import business_rule, conflict, forbidden, not_found
 from app.core.numbers import next_number
+from app.modules.budgets.service import department_budget
 from app.modules.departments.models import Department
 from app.modules.expenditure import vouchers
 from app.modules.expenditure.balances import department_spent, fiscal_year_start, local_balances
@@ -244,9 +245,13 @@ async def funds_context(session: AsyncSession, request: FundRequest) -> FundsCon
     balances = await local_balances(session)
     today = church_today()
     year_start = await fiscal_year_start(session, today)
+    spent = await department_spent(session, request.department_id, year_start, today)
+    budget = await department_budget(session, year_start.year, request.department_id)
     return FundsContext(
         fiscal_year_start=year_start,
-        department_spent=await department_spent(session, request.department_id, year_start, today),
+        department_spent=spent,
+        department_budget=budget,
+        budget_left=None if budget is None else budget - spent,
         local_funds=[
             FundBalance(
                 fund_account_id=f.id,

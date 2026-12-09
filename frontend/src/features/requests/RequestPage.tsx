@@ -179,6 +179,21 @@ function FundsPanel({ request }: { request: FundRequestDetail }) {
         {t('requests.departmentSpent', { date: formatDate(context.fiscal_year_start) })}:{' '}
         <span className="font-semibold tabular-nums">{formatMoney(context.department_spent)}</span>
       </p>
+      {context.department_budget === null ? (
+        <p className="text-xs text-slate-600">{t('requests.noBudget')}</p>
+      ) : (
+        <dl className="mt-1 grid grid-cols-2 gap-x-2 text-sm">
+          <dt>{t('requests.departmentBudget')}</dt>
+          <dd className="text-right tabular-nums">{formatMoney(context.department_budget)}</dd>
+          <dt>{t('requests.budgetLeft')}</dt>
+          <dd
+            className={`text-right font-semibold tabular-nums ${Number(context.budget_left) < 0 ? 'text-red-700' : ''}`}
+            data-testid="budget-left"
+          >
+            {formatMoney(context.budget_left)}
+          </dd>
+        </dl>
+      )}
     </section>
   )
 }

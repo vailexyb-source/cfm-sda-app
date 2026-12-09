@@ -112,6 +112,8 @@ describe('Fund requests', () => {
       local_total: '80000.00',
       fiscal_year_start: '2026-01-01',
       department_spent: '0.00',
+      department_budget: '300000.00',
+      budget_left: '300000.00',
     }
     const api = mockApi({
       ...session({ 'requests.funds_check': null }),

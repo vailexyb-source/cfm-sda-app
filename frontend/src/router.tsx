@@ -31,11 +31,14 @@ import {
   VouchersPage,
   VoucherPage,
   ExpenditurePage,
+  BudgetsPage,
+  BudgetPage,
   RemittancesPage,
   BankBalancesPage,
   RemittanceStatementPage,
 } from './lazyPages'
 import { BANKING_READERS } from './features/banking/api'
+import { BUDGET_READERS } from './features/budgets/api'
 import { RECEIPT_READERS } from './features/receipts/api'
 import { FINANCIAL_REPORTS } from './features/reports/api'
 import { PERIOD_READERS } from './features/periods/api'
@@ -216,6 +219,22 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={REMITTANCE_READERS} wholeChurch>
                 <RemittanceStatementPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'budgets',
+            element: (
+              <RequirePermission code={BUDGET_READERS}>
+                <BudgetsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'budgets/:id',
+            element: (
+              <RequirePermission code={BUDGET_READERS}>
+                <BudgetPage />
               </RequirePermission>
             ),
           },
