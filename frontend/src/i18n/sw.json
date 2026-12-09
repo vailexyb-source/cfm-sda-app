@@ -46,7 +46,8 @@
     "remittances": "Fedha za Konferensi",
     "bankBalances": "Salio halisi benki",
     "remittanceStatement": "Taarifa ya fedha za Konferensi",
-    "budgets": "Bajeti"
+    "budgets": "Bajeti",
+    "incomeExpenditure": "Mapato na Matumizi"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -712,6 +713,28 @@
       "income": "Jumla ya mapato (Amana + Mahalia)",
       "pending": "Makundi haya ya mwezi huu bado hayajachapishwa, kwa hiyo hayamo kwenye taarifa hii:",
       "postedOnly": "Makundi yaliyochapishwa tu ndiyo yanahesabiwa. Kundi ni la wiki inayoishia Jumamosi ya tarehe yake au inayofuata."
+    },
+    "ytd": {
+      "title": "Mapato na Matumizi dhidi ya Bajeti",
+      "explain": "Hali halisi tangu mwanzo wa mwaka wa fedha hadi mwisho wa mwezi uliochaguliwa, ikilinganishwa na bajeti iliyoidhinishwa. Bajeti hadi sasa = bajeti ya mwaka × miezi iliyopita ÷ 12.",
+      "period": "Mwezi wa {{n}} wa mwaka wa fedha {{year}}: {{start}} hadi {{through}}",
+      "budget": "Bajeti ya {{year}}, marekebisho {{revision}}",
+      "noBudget": "Hakuna bajeti iliyoidhinishwa kwa mwaka huu wa fedha: safu za bajeti ni sifuri.",
+      "actual": "Halisi",
+      "annual": "Bajeti ya mwaka",
+      "toDate": "Bajeti hadi sasa",
+      "variance": "Tofauti",
+      "conference": "Mapato ya Konferensi (Amana)",
+      "local": "Mapato ya Kanisa Mahalia",
+      "expense": "Matumizi kwa Idara",
+      "balance": "Salio (mapato ya mahalia − matumizi)",
+      "bank": "Salio halisi benki",
+      "bankAsOf": "Hadi {{date}}",
+      "bankNone": "Haijaandikwa",
+      "difference": "Tofauti (benki − salio)",
+      "bankMissing_one": "Akaunti {{count}} ya mahalia haina salio lililoandikwa.",
+      "bankMissing_other": "Akaunti {{count}} za mahalia hazina salio lililoandikwa.",
+      "note": "Tofauti chanya ni nzuri: mapato juu ya bajeti, au matumizi chini ya bajeti. Makundi yaliyochapishwa na hati za malipo zilizolipwa tu ndizo zinahesabiwa."
     }
   },
   "periods": {

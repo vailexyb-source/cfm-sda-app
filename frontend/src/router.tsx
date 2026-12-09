@@ -25,6 +25,7 @@ import {
   CollectedVsBankedPage,
   DepositsPage,
   MonthlyReportPage,
+  IncomeExpenditurePage,
   PeriodsPage,
   RequestPage,
   RequestsPage,
@@ -155,6 +156,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={FINANCIAL_REPORTS} wholeChurch>
                 <MonthlyReportPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'reports/income-expenditure',
+            element: (
+              <RequirePermission code={FINANCIAL_REPORTS} wholeChurch>
+                <IncomeExpenditurePage />
               </RequirePermission>
             ),
           },

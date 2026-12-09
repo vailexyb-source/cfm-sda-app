@@ -46,3 +46,37 @@ export async function downloadMonthlyReport(month: string, format: 'pdf' | 'xlsx
   link.click()
   URL.revokeObjectURL(url)
 }
+
+export type IncomeExpenditureReport = Schemas['IncomeExpenditureReport']
+export type BudgetSection = Schemas['BudgetSection']
+
+/** Income & Expenditure vs Budget, year to date (BR-RPT-04). */
+export function useIncomeExpenditure(month: string) {
+  const [year, m] = month ? yearMonth(month) : [0, 0]
+  return useQuery({
+    queryKey: ['reports', 'income-expenditure-budget', month],
+    queryFn: async () =>
+      (await unwrap(
+        api.GET('/api/v1/reports/income-expenditure-budget', {
+          params: { query: { year, month: m } },
+        }),
+      )) as IncomeExpenditureReport,
+    enabled: month !== '',
+  })
+}
+
+export async function downloadIncomeExpenditure(month: string, format: 'pdf' | 'xlsx') {
+  const [year, m] = yearMonth(month)
+  const blob = await unwrap(
+    api.GET('/api/v1/reports/income-expenditure-budget', {
+      params: { query: { year, month: m, format } },
+      parseAs: 'blob',
+    }),
+  )
+  const url = URL.createObjectURL(blob as Blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `mapato-na-matumizi-${month}.${format}`
+  link.click()
+  URL.revokeObjectURL(url)
+}

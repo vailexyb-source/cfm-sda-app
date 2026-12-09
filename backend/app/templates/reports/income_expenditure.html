@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} - {{ period }}</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 12mm 10mm 14mm 10mm;
+    @bottom-left { content: "Mapato na Matumizi · {{ period }}"; font-size: 7pt; color: #64748b; }
+    @bottom-right { content: "Ukurasa " counter(page) " / " counter(pages); font-size: 7pt; color: #64748b; }
+  }
+  body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 8.5pt; color: #0f172a; }
+  header { text-align: center; margin-bottom: 4mm; }
+  header p { margin: 0.6mm 0; }
+  .church { font-size: 12pt; font-weight: bold; }
+  .title { font-size: 10pt; font-weight: bold; margin-top: 2mm; }
+  .meta { margin: 3mm 0; }
+  .meta p { margin: 0.6mm 0; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 0.4pt solid #94a3b8; padding: 1.2mm 1.4mm; }
+  thead th { background: #e2e8f0; font-size: 7.5pt; }
+  col.label { width: 36%; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.section td { background: #e2e8f0; font-weight: bold; letter-spacing: 0.3pt; }
+  tr.sum td { font-weight: bold; }
+  td.negative { color: #b91c1c; }
+  .spacer td { border: none; height: 2mm; padding: 0; }
+  table.balance { margin-top: 4mm; width: 60%; }
+  table.balance td { font-weight: bold; }
+  .warn { color: #b91c1c; }
+  .generated { margin-top: 4mm; font-size: 7pt; color: #64748b; }
+</style>
+</head>
+<body>
+<header>
+  <p class="church">{{ report.church_name }}</p>
+  <p class="title">{{ title }}</p>
+</header>
+<div class="meta">
+  <p><strong>Hadi mwisho wa {{ period }}</strong> · mwezi {{ report.months_elapsed }} wa mwaka wa fedha {{ report.fiscal_year }} (kuanzia {{ report.fiscal_start|dmy }})</p>
+  <p{% if not report.budget %} class="warn"{% endif %}>{{ budget_note }}</p>
+</div>
+
+<table>
+  <colgroup><col class="label"><col><col><col><col></colgroup>
+  <thead>
+    <tr>{% for h in headings %}<th{% if not loop.first %} class="num"{% endif %}>{{ h }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+  {% for name, section in sections %}
+    {% if not loop.first %}<tr class="spacer"><td colspan="5"></td></tr>{% endif %}
+    <tr class="section"><td colspan="5">{{ name }}</td></tr>
+    {% for line in section.lines %}
+    <tr>
+      <td>{{ line.name_sw }}</td>
+      <td class="num">{{ line.actual|money }}</td>
+      <td class="num">{{ line.budget_annual|money }}</td>
+      <td class="num">{{ line.budget_ytd|money }}</td>
+      <td class="num{% if line.variance < 0 %} negative{% endif %}">{{ line.variance|money }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="sum">
+      <td>JUMLA</td>
+      <td class="num">{{ section.actual|money }}</td>
+      <td class="num">{{ section.budget_annual|money }}</td>
+      <td class="num">{{ section.budget_ytd|money }}</td>
+      <td class="num{% if section.variance < 0 %} negative{% endif %}">{{ section.variance|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<table class="balance">
+  <tr><td>SALIO (mapato ya mahalia − matumizi)</td><td class="num">{{ report.balance|money }}</td></tr>
+  <tr><td>SALIO HALISI BENKI{% if report.bank_as_of %} ({{ report.bank_as_of|dmy }}){% endif %}</td>
+      <td class="num">{% if report.bank_balance is none %}Haijaandikwa{% else %}{{ report.bank_balance|money }}{% endif %}</td></tr>
+  {% if report.reconciliation_difference is not none %}
+  <tr><td>TOFAUTI (benki − salio)</td>
+      <td class="num{% if report.reconciliation_difference != 0 %} negative{% endif %}">{{ report.reconciliation_difference|money }}</td></tr>
+  {% endif %}
+</table>
+{% if report.bank_missing %}<p class="warn">Akaunti {{ report.bank_missing }} za mahalia hazina salio lililoandikwa.</p>{% endif %}
+<p class="generated">Imetolewa na mfumo wa CFM: {{ report.generated_at.strftime("%d/%m/%Y %H:%M") }} UTC</p>
+</body>
+</html>

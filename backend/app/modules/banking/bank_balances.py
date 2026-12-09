@@ -114,7 +114,7 @@ async def outs(session: AsyncSession, snapshots: Sequence[BankBalanceSnapshot]) 
     ]
 
 
-async def _latest(session: AsyncSession, as_of: date) -> dict[int, BankBalanceSnapshot]:
+async def latest_balances(session: AsyncSession, as_of: date) -> dict[int, BankBalanceSnapshot]:
     """Each account's latest recorded balance on or before the day."""
     latest = (
         select(
@@ -136,7 +136,7 @@ async def _latest(session: AsyncSession, as_of: date) -> dict[int, BankBalanceSn
 
 
 async def reconciliation(session: AsyncSession, as_of: date) -> Reconciliations:
-    latest = await _latest(session, as_of)
+    latest = await latest_balances(session, as_of)
     accounts = (
         await session.execute(
             select(BankAccount)

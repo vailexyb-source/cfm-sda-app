@@ -64,6 +64,12 @@ const NAV: NavItem[] = [
     options: { wholeChurch: true },
   },
   { to: '/budgets', label: 'nav.budgets', permission: BUDGET_READERS },
+  {
+    to: '/reports/income-expenditure',
+    label: 'nav.incomeExpenditure',
+    permission: FINANCIAL_REPORTS,
+    options: { wholeChurch: true },
+  },
   { to: '/reports/expenditure', label: 'nav.expenditure', permission: REGISTER_READERS },
   {
     to: '/reports/remittance',

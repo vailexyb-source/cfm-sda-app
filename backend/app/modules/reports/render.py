@@ -9,7 +9,12 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.properties import PageSetupProperties
 
 from app.core.exports import MONTHS_SW, day_month_year, html_to_pdf, render_html, workbook_bytes
-from app.modules.reports.schemas import FundSection, MonthlyConferenceReport
+from app.modules.reports.schemas import (
+    BudgetSection,
+    FundSection,
+    IncomeExpenditureReport,
+    MonthlyConferenceReport,
+)
 
 TITLE = "TAARIFA YA MWEZI YA FEDHA ZA AMANA NA KANISA MAHALIA"
 SIGNERS = ("Mhazini", "Mzee wa Kanisa", "Mchungaji")
@@ -137,6 +142,113 @@ def monthly_conference_xlsx(report: MonthlyConferenceReport) -> bytes:
     sheet.row_dimensions[8].height = 30
     sheet.freeze_panes = "B9"
     sheet.page_setup.orientation = "landscape"
+    sheet.page_setup.paperSize = sheet.PAPERSIZE_A4
+    sheet.page_setup.fitToWidth = 1
+    sheet.page_setup.fitToHeight = 0
+    sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    return workbook_bytes(workbook)
+
+
+# --- Income & Expenditure vs Budget (BR-RPT-04) ----------------------------------------
+
+YTD_TITLE = "TAARIFA YA MAPATO NA MATUMIZI YA MWEZI (HADI SASA) DHIDI YA BAJETI"
+YTD_SECTIONS = (
+    ("conference", "MAPATO YA KONFERENSI (AMANA)"),
+    ("local", "MAPATO YA KANISA MAHALIA"),
+    ("expense", "MATUMIZI KWA IDARA"),
+)
+YTD_HEADINGS = ("MAELEZO", "HALISI", "BAJETI YA MWAKA", "BAJETI HADI SASA", "TOFAUTI")
+
+
+def ytd_period(report: IncomeExpenditureReport) -> str:
+    return f"{MONTHS_SW[report.month - 1]} {report.year}"
+
+
+def ytd_filename(report: IncomeExpenditureReport, extension: str) -> str:
+    return f"mapato-na-matumizi-{report.year}-{report.month:02d}.{extension}"
+
+
+def _budget_note(report: IncomeExpenditureReport) -> str:
+    if report.budget is None:
+        return "Hakuna bajeti iliyoidhinishwa kwa mwaka huu."
+    minute = f", kumb. {report.budget.board_minute_ref}" if report.budget.board_minute_ref else ""
+    return f"Bajeti ya {report.fiscal_year}, marekebisho {report.budget.revision_no}{minute}"
+
+
+def income_expenditure_pdf(report: IncomeExpenditureReport) -> bytes:
+    html = render_html(
+        "reports/income_expenditure.html",
+        report=report,
+        title=YTD_TITLE,
+        period=ytd_period(report),
+        sections=[(name, getattr(report, key)) for key, name in YTD_SECTIONS],
+        headings=YTD_HEADINGS,
+        budget_note=_budget_note(report),
+    )
+    return html_to_pdf(html)
+
+
+def income_expenditure_xlsx(report: IncomeExpenditureReport) -> bytes:
+    workbook = Workbook()
+    sheet = workbook.active
+    if sheet is None:  # a new workbook always has one sheet
+        raise RuntimeError("openpyxl created a workbook without a sheet")
+    sheet.title = "Mapato na Matumizi"
+    sheet.append([YTD_TITLE])
+    sheet["A1"].font = Font(bold=True, size=12)
+    sheet.append([f"Kanisa: {report.church_name}"])
+    sheet.append(
+        [
+            f"Hadi mwisho wa {ytd_period(report)} (mwezi {report.months_elapsed} wa mwaka wa"
+            f" fedha {report.fiscal_year}, kuanzia {day_month_year(report.fiscal_start)})"
+        ]
+    )
+    sheet.append([_budget_note(report)])
+    sheet.append([])
+
+    def money_row(values: list[object], bold: bool = False) -> None:
+        sheet.append(values)
+        for col in range(1, len(values) + 1):
+            cell = sheet.cell(sheet.max_row, col)
+            cell.border = BOX
+            cell.font = Font(bold=bold)
+            if col > 1:
+                cell.number_format = MONEY_FORMAT
+
+    for key, name in YTD_SECTIONS:
+        section: BudgetSection = getattr(report, key)
+        sheet.append([name])
+        sheet.cell(sheet.max_row, 1).font = BOLD
+        sheet.cell(sheet.max_row, 1).fill = SHADE
+        sheet.append(list(YTD_HEADINGS))
+        for cell in sheet[sheet.max_row]:
+            cell.font, cell.fill, cell.border = BOLD, SHADE, BOX
+        for x in section.lines:
+            money_row([x.name_sw, x.actual, x.budget_annual, x.budget_ytd, x.variance])
+        money_row(
+            [
+                "JUMLA",
+                section.actual,
+                section.budget_annual,
+                section.budget_ytd,
+                section.variance,
+            ],
+            bold=True,
+        )
+        sheet.append([])
+
+    money_row(["SALIO (mapato ya mahalia - matumizi)", report.balance], bold=True)
+    bank = "Haijaandikwa" if report.bank_balance is None else report.bank_balance
+    money_row(["SALIO HALISI BENKI", bank], bold=True)
+    if report.reconciliation_difference is not None:
+        money_row(["TOFAUTI (benki - salio)", report.reconciliation_difference], bold=True)
+    if report.bank_as_of:
+        sheet.append([f"Salio la benki hadi {day_month_year(report.bank_as_of)}"])
+
+    sheet.column_dimensions["A"].width = 42
+    for col in "BCDE":
+        sheet.column_dimensions[col].width = 18
+    sheet.page_setup.orientation = "portrait"
     sheet.page_setup.paperSize = sheet.PAPERSIZE_A4
     sheet.page_setup.fitToWidth = 1
     sheet.page_setup.fitToHeight = 0

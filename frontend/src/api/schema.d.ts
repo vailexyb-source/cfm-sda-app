@@ -1485,6 +1485,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/income-expenditure-budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Income Expenditure Budget
+         * @description Income & Expenditure vs Budget, year to date (BR-RPT-04): actual, budget to date
+         *     (annual x m / 12), variance; Salio and Salio Halisi Benki.
+         */
+        get: operations["income_expenditure_budget_api_v1_reports_income_expenditure_budget_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/monthly-conference": {
         parameters: {
             query?: never;
@@ -2246,6 +2267,33 @@ export interface components {
             /** Name Sw */
             name_sw: string;
         };
+        /**
+         * BudgetLineYtd
+         * @description One income or expense line. Income variance = actual - budget to date; expense
+         *     variance = budget to date - actual (the workbook's signs: positive is good).
+         */
+        BudgetLineYtd: {
+            /** Actual */
+            actual: string;
+            /** Budget Annual */
+            budget_annual: string;
+            /**
+             * Budget Ytd
+             * @description Annual budget x months elapsed / 12
+             */
+            budget_ytd: string;
+            /**
+             * Code
+             * @description Fund or department code; None for a named line
+             */
+            code: string | null;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+            /** Variance */
+            variance: string;
+        };
         /** BudgetLines */
         BudgetLines: {
             /** Lines */
@@ -2286,11 +2334,33 @@ export interface components {
             revision_no: number;
             status: components["schemas"]["BudgetStatus"];
         };
+        /** BudgetSection */
+        BudgetSection: {
+            /** Actual */
+            actual: string;
+            /** Budget Annual */
+            budget_annual: string;
+            /** Budget Ytd */
+            budget_ytd: string;
+            /** Lines */
+            lines: components["schemas"]["BudgetLineYtd"][];
+            /** Variance */
+            variance: string;
+        };
         /**
          * BudgetStatus
          * @enum {string}
          */
         BudgetStatus: "DRAFT" | "APPROVED" | "SUPERSEDED";
+        /** BudgetUsed */
+        BudgetUsed: {
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /** Id */
+            id: number;
+            /** Revision No */
+            revision_no: number;
+        };
         /**
          * CashCount
          * @description Either the denominations (note or coin value → how many) or just the total.
@@ -3246,6 +3316,71 @@ export interface components {
             name_en?: string | null;
             /** Name Sw */
             name_sw?: string | null;
+        };
+        /**
+         * IncomeExpenditureReport
+         * @description Taarifa ya Mapato na Matumizi ya Mwezi: the year to date against the budget.
+         */
+        IncomeExpenditureReport: {
+            /**
+             * Balance
+             * @description Salio: local income less spending, year to date
+             */
+            balance: string;
+            /**
+             * Bank As Of
+             * @description The latest of those balance dates
+             */
+            bank_as_of: string | null;
+            /**
+             * Bank Balance
+             * @description Salio Halisi Benki: latest recorded balances of the local accounts on or before `through` (None: none recorded)
+             */
+            bank_balance: string | null;
+            /**
+             * Bank Missing
+             * @description Active local accounts with no balance recorded
+             */
+            bank_missing: number;
+            /** @description The year's approved budget, if any */
+            budget: components["schemas"]["BudgetUsed"] | null;
+            /** Church Name */
+            church_name: string;
+            conference: components["schemas"]["BudgetSection"];
+            expense: components["schemas"]["BudgetSection"];
+            /**
+             * Fiscal Start
+             * Format: date
+             */
+            fiscal_start: string;
+            /** Fiscal Year */
+            fiscal_year: number;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            local: components["schemas"]["BudgetSection"];
+            /** Month */
+            month: number;
+            /**
+             * Months Elapsed
+             * @description m in annual x m / 12 (BRL-13)
+             */
+            months_elapsed: number;
+            /**
+             * Reconciliation Difference
+             * @description bank_balance - balance
+             */
+            reconciliation_difference: string | null;
+            /**
+             * Through
+             * Format: date
+             * @description The last day of the report month
+             */
+            through: string;
+            /** Year */
+            year: number;
         };
         /**
          * JoinMethod
@@ -7732,6 +7867,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExpenditureRegister"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    income_expenditure_budget_api_v1_reports_income_expenditure_budget_get: {
+        parameters: {
+            query: {
+                year: number;
+                month: number;
+                format?: "json" | "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The report as JSON, or as a PDF or Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeExpenditureReport"];
+                    "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
                 };
             };

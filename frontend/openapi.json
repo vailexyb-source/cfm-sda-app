@@ -1548,6 +1548,59 @@
         "title": "BudgetLineOut",
         "type": "object"
       },
+      "BudgetLineYtd": {
+        "description": "One income or expense line. Income variance = actual - budget to date; expense\nvariance = budget to date - actual (the workbook's signs: positive is good).",
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "string"
+          },
+          "budget_annual": {
+            "title": "Budget Annual",
+            "type": "string"
+          },
+          "budget_ytd": {
+            "description": "Annual budget x months elapsed / 12",
+            "title": "Budget Ytd",
+            "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fund or department code; None for a named line",
+            "title": "Code"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          },
+          "variance": {
+            "title": "Variance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name_sw",
+          "name_en",
+          "actual",
+          "budget_annual",
+          "budget_ytd",
+          "variance"
+        ],
+        "title": "BudgetLineYtd",
+        "type": "object"
+      },
       "BudgetLines": {
         "properties": {
           "lines": {
@@ -1692,6 +1745,42 @@
         "title": "BudgetOut",
         "type": "object"
       },
+      "BudgetSection": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "string"
+          },
+          "budget_annual": {
+            "title": "Budget Annual",
+            "type": "string"
+          },
+          "budget_ytd": {
+            "title": "Budget Ytd",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BudgetLineYtd"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "variance": {
+            "title": "Variance",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lines",
+          "actual",
+          "budget_annual",
+          "budget_ytd",
+          "variance"
+        ],
+        "title": "BudgetSection",
+        "type": "object"
+      },
       "BudgetStatus": {
         "enum": [
           "DRAFT",
@@ -1700,6 +1789,36 @@
         ],
         "title": "BudgetStatus",
         "type": "string"
+      },
+      "BudgetUsed": {
+        "properties": {
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "revision_no": {
+            "title": "Revision No",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision_no",
+          "board_minute_ref"
+        ],
+        "title": "BudgetUsed",
+        "type": "object"
       },
       "CashCount": {
         "description": "Either the denominations (note or coin value → how many) or just the total.",
@@ -4591,6 +4710,136 @@
           }
         },
         "title": "IncomeCategoryUpdate",
+        "type": "object"
+      },
+      "IncomeExpenditureReport": {
+        "description": "Taarifa ya Mapato na Matumizi ya Mwezi: the year to date against the budget.",
+        "properties": {
+          "balance": {
+            "description": "Salio: local income less spending, year to date",
+            "title": "Balance",
+            "type": "string"
+          },
+          "bank_as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest of those balance dates",
+            "title": "Bank As Of"
+          },
+          "bank_balance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Salio Halisi Benki: latest recorded balances of the local accounts on or before `through` (None: none recorded)",
+            "title": "Bank Balance"
+          },
+          "bank_missing": {
+            "description": "Active local accounts with no balance recorded",
+            "title": "Bank Missing",
+            "type": "integer"
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetUsed"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The year's approved budget, if any"
+          },
+          "church_name": {
+            "title": "Church Name",
+            "type": "string"
+          },
+          "conference": {
+            "$ref": "#/components/schemas/BudgetSection"
+          },
+          "expense": {
+            "$ref": "#/components/schemas/BudgetSection"
+          },
+          "fiscal_start": {
+            "format": "date",
+            "title": "Fiscal Start",
+            "type": "string"
+          },
+          "fiscal_year": {
+            "title": "Fiscal Year",
+            "type": "integer"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "local": {
+            "$ref": "#/components/schemas/BudgetSection"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "months_elapsed": {
+            "description": "m in annual x m / 12 (BRL-13)",
+            "title": "Months Elapsed",
+            "type": "integer"
+          },
+          "reconciliation_difference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "bank_balance - balance",
+            "title": "Reconciliation Difference"
+          },
+          "through": {
+            "description": "The last day of the report month",
+            "format": "date",
+            "title": "Through",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "church_name",
+          "fiscal_year",
+          "fiscal_start",
+          "through",
+          "months_elapsed",
+          "budget",
+          "conference",
+          "local",
+          "expense",
+          "balance",
+          "bank_balance",
+          "bank_as_of",
+          "bank_missing",
+          "reconciliation_difference",
+          "generated_at"
+        ],
+        "title": "IncomeExpenditureReport",
         "type": "object"
       },
       "JoinMethod": {
@@ -14347,6 +14596,84 @@
         "summary": "Expenditure",
         "tags": [
           "payment vouchers"
+        ]
+      }
+    },
+    "/api/v1/reports/income-expenditure-budget": {
+      "get": {
+        "description": "Income & Expenditure vs Budget, year to date (BR-RPT-04): actual, budget to date\n(annual x m / 12), variance; Salio and Salio Halisi Benki.",
+        "operationId": "income_expenditure_budget_api_v1_reports_income_expenditure_budget_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Month",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "pdf",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeExpenditureReport"
+                }
+              },
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "The report as JSON, or as a PDF or Excel file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Income Expenditure Budget",
+        "tags": [
+          "reports"
         ]
       }
     },
