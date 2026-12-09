@@ -72,3 +72,14 @@ export const VoucherPage = lazy(() =>
 export const ExpenditurePage = lazy(() =>
   import('./features/vouchers/ExpenditurePage').then((m) => ({ default: m.ExpenditurePage })),
 )
+export const RemittancesPage = lazy(() =>
+  import('./features/remittances/RemittancesPage').then((m) => ({ default: m.RemittancesPage })),
+)
+export const BankBalancesPage = lazy(() =>
+  import('./features/remittances/BankBalancesPage').then((m) => ({ default: m.BankBalancesPage })),
+)
+export const RemittanceStatementPage = lazy(() =>
+  import('./features/remittances/RemittanceStatementPage').then((m) => ({
+    default: m.RemittanceStatementPage,
+  })),
+)

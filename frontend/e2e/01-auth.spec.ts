@@ -64,10 +64,12 @@ test('each role sees only its own menu', async ({ page }) => {
   await expect(menu.getByRole('link', { name: 'Members' })).toBeVisible()
   await expect(menu.getByRole('link', { name: 'Weekly receipts' })).toHaveCount(0)
   await expect(menu.getByRole('link', { name: /Monthly report/ })).toHaveCount(0)
+  await expect(menu.getByRole('link', { name: 'Conference remittances' })).toHaveCount(0)
   await signOut(page)
 
   await signIn(page, 'treasurer')
   await expect(menu.getByRole('link', { name: 'Weekly receipts' })).toBeVisible()
   await expect(menu.getByRole('link', { name: 'Bank deposits' })).toBeVisible()
   await expect(menu.getByRole('link', { name: /Monthly report/ })).toBeVisible()
+  await expect(menu.getByRole('link', { name: 'Conference remittances' })).toBeVisible()
 })

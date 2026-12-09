@@ -4,16 +4,28 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string
   hint?: string
   error?: string
+  /** Keep the label for screen readers only (e.g. an amount cell in a table row). */
+  hideLabel?: boolean
 }
 
 /** Labelled input with hint and error text wired up for screen readers (WCAG 2.1 AA). */
-export function TextField({ label, hint, error, className = '', ...input }: TextFieldProps) {
+export function TextField({
+  label,
+  hint,
+  error,
+  hideLabel = false,
+  className = '',
+  ...input
+}: TextFieldProps) {
   const id = useId()
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label
+        htmlFor={id}
+        className={hideLabel ? 'sr-only' : 'block text-sm font-medium text-slate-700'}
+      >
         {label}
       </label>
       <input

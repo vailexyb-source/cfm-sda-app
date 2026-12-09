@@ -6,6 +6,7 @@ import { can, useAuth } from '../../auth/context'
 import { BANKING_READERS } from '../../features/banking/api'
 import { RECEIPT_READERS } from '../../features/receipts/api'
 import { PERIOD_READERS } from '../../features/periods/api'
+import { REMITTANCE_READERS } from '../../features/remittances/api'
 import { REQUEST_READERS } from '../../features/requests/api'
 import { FINANCIAL_REPORTS } from '../../features/reports/api'
 import { REGISTER_READERS, VOUCHER_READERS } from '../../features/vouchers/api'
@@ -44,12 +45,30 @@ const NAV: NavItem[] = [
   { to: '/deposits', label: 'nav.deposits', permission: BANKING_READERS },
   { to: '/banking', label: 'nav.banking', permission: BANKING_READERS },
   {
+    to: '/remittances',
+    label: 'nav.remittances',
+    permission: REMITTANCE_READERS,
+    options: { wholeChurch: true },
+  },
+  {
+    to: '/bank-balances',
+    label: 'nav.bankBalances',
+    permission: REMITTANCE_READERS,
+    options: { wholeChurch: true },
+  },
+  {
     to: '/reports/monthly',
     label: 'nav.monthlyReport',
     permission: FINANCIAL_REPORTS,
     options: { wholeChurch: true },
   },
   { to: '/reports/expenditure', label: 'nav.expenditure', permission: REGISTER_READERS },
+  {
+    to: '/reports/remittance',
+    label: 'nav.remittanceStatement',
+    permission: REMITTANCE_READERS,
+    options: { wholeChurch: true },
+  },
   {
     to: '/periods',
     label: 'nav.periods',

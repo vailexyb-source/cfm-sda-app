@@ -32,8 +32,11 @@ from app.modules.receipts.models import (
 ZERO = Decimal("0.00")
 
 
-async def income_by_fund(session: AsyncSession, fund_type: FundType) -> dict[int, Decimal]:
-    rows = await session.execute(
+async def income_by_fund(
+    session: AsyncSession, fund_type: FundType, as_of: date | None = None
+) -> dict[int, Decimal]:
+    """Posted income of each fund of a type; with as_of, of batches dated up to that day."""
+    query = (
         select(ReceiptAllocation.fund_account_id, func.sum(ReceiptAllocation.amount))
         .join(ReceiptLine, ReceiptLine.id == ReceiptAllocation.receipt_line_id)
         .join(Receipt, Receipt.id == ReceiptLine.receipt_id)
@@ -46,15 +49,20 @@ async def income_by_fund(session: AsyncSession, fund_type: FundType) -> dict[int
         )
         .group_by(ReceiptAllocation.fund_account_id)
     )
+    if as_of is not None:
+        query = query.where(CollectionBatch.week_ending_date <= as_of)
+    rows = await session.execute(query)
     return {fund_id: amount for fund_id, amount in rows.all()}
 
 
-async def spent_by_fund(session: AsyncSession) -> dict[int, Decimal]:
-    """Posted vouchers less what came back unspent, by paying fund."""
+async def spent_by_fund(session: AsyncSession, as_of: date | None = None) -> dict[int, Decimal]:
+    """Posted vouchers less what came back unspent, by paying fund (with as_of: vouchers
+    dated up to that day)."""
     out: dict[int, Decimal] = defaultdict(lambda: ZERO)
+    dated = [] if as_of is None else [PaymentVoucher.pv_date <= as_of]
     paid = await session.execute(
         select(PaymentVoucher.fund_account_id, func.sum(PaymentVoucher.amount))
-        .where(PaymentVoucher.status == VoucherStatus.POSTED)
+        .where(PaymentVoucher.status == VoucherStatus.POSTED, *dated)
         .group_by(PaymentVoucher.fund_account_id)
     )
     for fund_id, amount in paid.all():
@@ -66,6 +74,7 @@ async def spent_by_fund(session: AsyncSession) -> dict[int, Decimal]:
             PaymentVoucher.status == VoucherStatus.POSTED,
             FundRequest.status == RequestStatus.RETIRED,
             FundRequest.amount_returned > 0,
+            *dated,
         )
         .group_by(PaymentVoucher.fund_account_id)
     )

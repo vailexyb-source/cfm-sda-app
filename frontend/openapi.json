@@ -1,6 +1,55 @@
 {
   "components": {
     "schemas": {
+      "AccountBalance": {
+        "properties": {
+          "as_of_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its latest recorded balance on or before",
+            "title": "As Of Date"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance"
+          },
+          "bank_account_id": {
+            "title": "Bank Account Id",
+            "type": "integer"
+          },
+          "institution": {
+            "title": "Institution",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bank_account_id",
+          "name",
+          "institution",
+          "as_of_date",
+          "balance"
+        ],
+        "title": "AccountBalance",
+        "type": "object"
+      },
       "Acknowledge": {
         "description": "Step 6: the recipient confirms what they received.",
         "properties": {
@@ -231,6 +280,147 @@
           "page_size"
         ],
         "title": "AuditLogPage",
+        "type": "object"
+      },
+      "BalanceOut": {
+        "properties": {
+          "as_of_date": {
+            "format": "date",
+            "title": "As Of Date",
+            "type": "string"
+          },
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "bank_account_id": {
+            "title": "Bank Account Id",
+            "type": "integer"
+          },
+          "bank_account_name": {
+            "title": "Bank Account Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "institution": {
+            "title": "Institution",
+            "type": "string"
+          },
+          "statement_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement Ref"
+          }
+        },
+        "required": [
+          "id",
+          "bank_account_id",
+          "bank_account_name",
+          "institution",
+          "fund_type",
+          "as_of_date",
+          "balance",
+          "statement_ref",
+          "created_by_name",
+          "created_at"
+        ],
+        "title": "BalanceOut",
+        "type": "object"
+      },
+      "BalancePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BalanceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "BalancePage",
+        "type": "object"
+      },
+      "BalanceRecord": {
+        "properties": {
+          "as_of_date": {
+            "format": "date",
+            "title": "As Of Date",
+            "type": "string"
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "From the statement; may be negative (overdrawn)",
+            "title": "Balance"
+          },
+          "bank_account_id": {
+            "title": "Bank Account Id",
+            "type": "integer"
+          },
+          "statement_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement Ref"
+          }
+        },
+        "required": [
+          "bank_account_id",
+          "as_of_date",
+          "balance"
+        ],
+        "title": "BalanceRecord",
         "type": "object"
       },
       "BankAccountCreate": {
@@ -2544,6 +2734,50 @@
           "balance"
         ],
         "title": "FundBalance",
+        "type": "object"
+      },
+      "FundOwed": {
+        "description": "One Conference fund: owed (posted trust income), remitted and still outstanding.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "owed": {
+            "title": "Owed",
+            "type": "string"
+          },
+          "remitted": {
+            "title": "Remitted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fund_account_id",
+          "code",
+          "name_sw",
+          "name_en",
+          "owed",
+          "remitted",
+          "outstanding"
+        ],
+        "title": "FundOwed",
         "type": "object"
       },
       "FundRequestCreate": {
@@ -5051,6 +5285,34 @@
         "title": "MfaVerifyResponse",
         "type": "object"
       },
+      "MonthOwed": {
+        "properties": {
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "owed": {
+            "title": "Owed",
+            "type": "string"
+          },
+          "remitted": {
+            "title": "Remitted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "owed",
+          "remitted",
+          "outstanding"
+        ],
+        "title": "MonthOwed",
+        "type": "object"
+      },
       "MonthlyConferenceReport": {
         "description": "Taarifa ya Mwezi ya Fedha za Amana na Kanisa Mahalia (BR-RPT-02).",
         "properties": {
@@ -5200,6 +5462,54 @@
           "missing"
         ],
         "title": "NumberGaps",
+        "type": "object"
+      },
+      "Outstanding": {
+        "description": "What a month still owes the Conference, fund by fund (batches by their Sabbath).",
+        "properties": {
+          "earlier_outstanding": {
+            "description": "Still owed for the months before it",
+            "title": "Earlier Outstanding",
+            "type": "string"
+          },
+          "funds": {
+            "items": {
+              "$ref": "#/components/schemas/FundOwed"
+            },
+            "title": "Funds",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "owed": {
+            "title": "Owed",
+            "type": "string"
+          },
+          "remitted": {
+            "title": "Remitted",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "funds",
+          "owed",
+          "remitted",
+          "outstanding",
+          "earlier_outstanding"
+        ],
+        "title": "Outstanding",
         "type": "object"
       },
       "PasswordChangeRequest": {
@@ -5866,6 +6176,73 @@
         "title": "ReceiptOut",
         "type": "object"
       },
+      "Reconciliation": {
+        "description": "One fund type: the book balance against what the bank statements say.",
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountBalance"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "bank": {
+            "description": "Latest recorded balance of each active account",
+            "title": "Bank",
+            "type": "string"
+          },
+          "book": {
+            "description": "Trust: posted trust income less remittances. Local: the local fund balances (posted income less payments plus returns)",
+            "title": "Book",
+            "type": "string"
+          },
+          "difference": {
+            "description": "bank - book",
+            "title": "Difference",
+            "type": "string"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "missing": {
+            "description": "Active accounts with no balance recorded yet",
+            "title": "Missing",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fund_type",
+          "book",
+          "bank",
+          "difference",
+          "missing",
+          "accounts"
+        ],
+        "title": "Reconciliation",
+        "type": "object"
+      },
+      "Reconciliations": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "conference": {
+            "$ref": "#/components/schemas/Reconciliation"
+          },
+          "local": {
+            "$ref": "#/components/schemas/Reconciliation"
+          }
+        },
+        "required": [
+          "as_of",
+          "conference",
+          "local"
+        ],
+        "title": "Reconciliations",
+        "type": "object"
+      },
       "RecordStatus": {
         "enum": [
           "ACTIVE",
@@ -5905,6 +6282,356 @@
           "comment"
         ],
         "title": "Rejection",
+        "type": "object"
+      },
+      "RemittanceCreate": {
+        "properties": {
+          "bank_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The trust account it left from",
+            "title": "Bank Account Id"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RemittanceLineIn"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Lines",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "period_month": {
+            "description": "The month whose trust money is sent",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Period Month",
+            "type": "integer"
+          },
+          "period_year": {
+            "maximum": 2100.0,
+            "minimum": 2000.0,
+            "title": "Period Year",
+            "type": "integer"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "remittance_date": {
+            "format": "date",
+            "title": "Remittance Date",
+            "type": "string"
+          },
+          "total_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Must equal the lines",
+            "title": "Total Amount"
+          }
+        },
+        "required": [
+          "period_year",
+          "period_month",
+          "remittance_date",
+          "total_amount",
+          "lines"
+        ],
+        "title": "RemittanceCreate",
+        "type": "object"
+      },
+      "RemittanceLineIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "fund_account_id": {
+            "description": "A Conference (trust) fund",
+            "title": "Fund Account Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fund_account_id",
+          "amount"
+        ],
+        "title": "RemittanceLineIn",
+        "type": "object"
+      },
+      "RemittanceLineOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fund_account_id",
+          "code",
+          "name_sw",
+          "name_en",
+          "amount"
+        ],
+        "title": "RemittanceLineOut",
+        "type": "object"
+      },
+      "RemittanceOut": {
+        "properties": {
+          "bank_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Account Id"
+          },
+          "bank_account_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Account Name"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RemittanceLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "period_month": {
+            "title": "Period Month",
+            "type": "integer"
+          },
+          "period_year": {
+            "title": "Period Year",
+            "type": "integer"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "remittance_date": {
+            "format": "date",
+            "title": "Remittance Date",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RecordStatus"
+          },
+          "total_amount": {
+            "title": "Total Amount",
+            "type": "string"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          },
+          "voided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided At"
+          },
+          "voided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voided By Name"
+          }
+        },
+        "required": [
+          "id",
+          "period_year",
+          "period_month",
+          "remittance_date",
+          "reference",
+          "bank_account_id",
+          "bank_account_name",
+          "total_amount",
+          "status",
+          "notes",
+          "void_reason",
+          "voided_by_name",
+          "voided_at",
+          "created_by_name",
+          "created_at",
+          "lines"
+        ],
+        "title": "RemittanceOut",
+        "type": "object"
+      },
+      "RemittanceStatement": {
+        "description": "BR-RPT-07: a year's owed vs remitted, by month and by fund.",
+        "properties": {
+          "earlier_outstanding": {
+            "description": "Still owed from before the year",
+            "title": "Earlier Outstanding",
+            "type": "string"
+          },
+          "funds": {
+            "items": {
+              "$ref": "#/components/schemas/FundOwed"
+            },
+            "title": "Funds",
+            "type": "array"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthOwed"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "owed": {
+            "title": "Owed",
+            "type": "string"
+          },
+          "remittances": {
+            "items": {
+              "$ref": "#/components/schemas/RemittanceOut"
+            },
+            "title": "Remittances",
+            "type": "array"
+          },
+          "remitted": {
+            "title": "Remitted",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "months",
+          "funds",
+          "owed",
+          "remitted",
+          "outstanding",
+          "earlier_outstanding",
+          "remittances"
+        ],
+        "title": "RemittanceStatement",
         "type": "object"
       },
       "Reopen": {
@@ -8129,6 +8856,218 @@
         "summary": "Update Bank Account",
         "tags": [
           "finance-config"
+        ]
+      }
+    },
+    "/api/v1/bank-balances": {
+      "get": {
+        "operationId": "list_balances_api_v1_bank_balances_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "bank_account_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bank Account Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalancePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Balances",
+        "tags": [
+          "remittances and bank balances"
+        ]
+      },
+      "post": {
+        "description": "Records an account's balance on a day; a second entry for that day replaces it.",
+        "operationId": "record_balance_api_v1_bank_balances_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceRecord"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Balance",
+        "tags": [
+          "remittances and bank balances"
+        ]
+      }
+    },
+    "/api/v1/bank-balances/reconciliation": {
+      "get": {
+        "description": "Salio Halisi Benki against the books, trust and local apart (default: today).",
+        "operationId": "reconciliation_api_v1_bank_balances_reconciliation_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reconciliations"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reconciliation",
+        "tags": [
+          "remittances and bank balances"
         ]
       }
     },
@@ -12111,6 +13050,302 @@
         ]
       }
     },
+    "/api/v1/remittances": {
+      "get": {
+        "operationId": "list_remittances_api_v1_remittances_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RecordStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RemittanceOut"
+                  },
+                  "title": "Response List Remittances Api V1 Remittances Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Remittances",
+        "tags": [
+          "remittances and bank balances"
+        ]
+      },
+      "post": {
+        "operationId": "create_remittance_api_v1_remittances_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemittanceCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemittanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Remittance",
+        "tags": [
+          "remittances and bank balances"
+        ]
+      }
+    },
+    "/api/v1/remittances/outstanding": {
+      "get": {
+        "description": "What the month still owes the Conference, fund by fund, and earlier arrears.",
+        "operationId": "outstanding_api_v1_remittances_outstanding_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Month",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Outstanding"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Outstanding",
+        "tags": [
+          "remittances and bank balances"
+        ]
+      }
+    },
+    "/api/v1/remittances/{remittance_id}": {
+      "get": {
+        "operationId": "get_remittance_api_v1_remittances__remittance_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "remittance_id",
+            "required": true,
+            "schema": {
+              "title": "Remittance Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemittanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Remittance",
+        "tags": [
+          "remittances and bank balances"
+        ]
+      }
+    },
+    "/api/v1/remittances/{remittance_id}/void": {
+      "post": {
+        "operationId": "void_remittance_api_v1_remittances__remittance_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "remittance_id",
+            "required": true,
+            "schema": {
+              "title": "Remittance Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemittanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Void Remittance",
+        "tags": [
+          "remittances and bank balances"
+        ]
+      }
+    },
     "/api/v1/reports/expenditure": {
       "get": {
         "description": "Matumizi ya Kanisa Mahalia: posted vouchers of a period, with totals by department.",
@@ -12260,6 +13495,71 @@
         "summary": "Monthly Conference",
         "tags": [
           "reports"
+        ]
+      }
+    },
+    "/api/v1/reports/remittance": {
+      "get": {
+        "description": "BR-RPT-07: what each month owed the Conference and what was sent.",
+        "operationId": "remittance_statement_api_v1_reports_remittance_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemittanceStatement"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "As JSON or as an Excel file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remittance Statement",
+        "tags": [
+          "remittances and bank balances"
         ]
       }
     },

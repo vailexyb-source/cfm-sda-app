@@ -246,6 +246,47 @@ export interface paths {
         patch: operations["update_bank_account_api_v1_bank_accounts__account_id__patch"];
         trace?: never;
     };
+    "/api/v1/bank-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Balances */
+        get: operations["list_balances_api_v1_bank_balances_get"];
+        put?: never;
+        /**
+         * Record Balance
+         * @description Records an account's balance on a day; a second entry for that day replaces it.
+         */
+        post: operations["record_balance_api_v1_bank_balances_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bank-balances/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reconciliation
+         * @description Salio Halisi Benki against the books, trust and local apart (default: today).
+         */
+        get: operations["reconciliation_api_v1_bank_balances_reconciliation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/banking/collected-vs-banked": {
         parameters: {
             query?: never;
@@ -1233,6 +1274,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/remittances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Remittances */
+        get: operations["list_remittances_api_v1_remittances_get"];
+        put?: never;
+        /** Create Remittance */
+        post: operations["create_remittance_api_v1_remittances_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remittances/outstanding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Outstanding
+         * @description What the month still owes the Conference, fund by fund, and earlier arrears.
+         */
+        get: operations["outstanding_api_v1_remittances_outstanding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remittances/{remittance_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Remittance */
+        get: operations["get_remittance_api_v1_remittances__remittance_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/remittances/{remittance_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Remittance */
+        post: operations["void_remittance_api_v1_remittances__remittance_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/expenditure": {
         parameters: {
             query?: never;
@@ -1265,6 +1378,26 @@ export interface paths {
          * @description Taarifa ya Mwezi (BR-RPT-02): trust and local funds by week, banked and difference.
          */
         get: operations["monthly_conference_api_v1_reports_monthly_conference_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/remittance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Remittance Statement
+         * @description BR-RPT-07: what each month owed the Conference and what was sent.
+         */
+        get: operations["remittance_statement_api_v1_reports_remittance_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1513,6 +1646,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountBalance */
+        AccountBalance: {
+            /**
+             * As Of Date
+             * @description Its latest recorded balance on or before
+             */
+            as_of_date: string | null;
+            /** Balance */
+            balance: string | null;
+            /** Bank Account Id */
+            bank_account_id: number;
+            /** Institution */
+            institution: string;
+            /** Name */
+            name: string;
+        };
         /**
          * Acknowledge
          * @description Step 6: the recipient confirms what they received.
@@ -1584,6 +1733,62 @@ export interface components {
             page_size: number;
             /** Total */
             total: number;
+        };
+        /** BalanceOut */
+        BalanceOut: {
+            /**
+             * As Of Date
+             * Format: date
+             */
+            as_of_date: string;
+            /** Balance */
+            balance: string;
+            /** Bank Account Id */
+            bank_account_id: number;
+            /** Bank Account Name */
+            bank_account_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string;
+            fund_type: components["schemas"]["FundType"];
+            /** Id */
+            id: number;
+            /** Institution */
+            institution: string;
+            /** Statement Ref */
+            statement_ref: string | null;
+        };
+        /** BalancePage */
+        BalancePage: {
+            /** Items */
+            items: components["schemas"]["BalanceOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** BalanceRecord */
+        BalanceRecord: {
+            /**
+             * As Of Date
+             * Format: date
+             */
+            as_of_date: string;
+            /**
+             * Balance
+             * @description From the statement; may be negative (overdrawn)
+             */
+            balance: number | string;
+            /** Bank Account Id */
+            bank_account_id: number;
+            /** Statement Ref */
+            statement_ref?: string | null;
         };
         /** BankAccountCreate */
         BankAccountCreate: {
@@ -2301,6 +2506,26 @@ export interface components {
             name_en: string;
             /** Name Sw */
             name_sw: string;
+        };
+        /**
+         * FundOwed
+         * @description One Conference fund: owed (posted trust income), remitted and still outstanding.
+         */
+        FundOwed: {
+            /** Code */
+            code: string;
+            /** Fund Account Id */
+            fund_account_id: number;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Owed */
+            owed: string;
+            /** Remitted */
+            remitted: string;
         };
         /** FundRequestCreate */
         FundRequestCreate: {
@@ -3064,6 +3289,17 @@ export interface components {
              */
             token_type: string;
         };
+        /** MonthOwed */
+        MonthOwed: {
+            /** Month */
+            month: number;
+            /** Outstanding */
+            outstanding: string;
+            /** Owed */
+            owed: string;
+            /** Remitted */
+            remitted: string;
+        };
         /**
          * MonthlyConferenceReport
          * @description Taarifa ya Mwezi ya Fedha za Amana na Kanisa Mahalia (BR-RPT-02).
@@ -3121,6 +3357,29 @@ export interface components {
             to_no: number;
             /** Used */
             used: number;
+        };
+        /**
+         * Outstanding
+         * @description What a month still owes the Conference, fund by fund (batches by their Sabbath).
+         */
+        Outstanding: {
+            /**
+             * Earlier Outstanding
+             * @description Still owed for the months before it
+             */
+            earlier_outstanding: string;
+            /** Funds */
+            funds: components["schemas"]["FundOwed"][];
+            /** Month */
+            month: number;
+            /** Outstanding */
+            outstanding: string;
+            /** Owed */
+            owed: string;
+            /** Remitted */
+            remitted: string;
+            /** Year */
+            year: number;
         };
         /** PasswordChangeRequest */
         PasswordChangeRequest: {
@@ -3359,6 +3618,45 @@ export interface components {
             voided_by_name: string | null;
         };
         /**
+         * Reconciliation
+         * @description One fund type: the book balance against what the bank statements say.
+         */
+        Reconciliation: {
+            /** Accounts */
+            accounts: components["schemas"]["AccountBalance"][];
+            /**
+             * Bank
+             * @description Latest recorded balance of each active account
+             */
+            bank: string;
+            /**
+             * Book
+             * @description Trust: posted trust income less remittances. Local: the local fund balances (posted income less payments plus returns)
+             */
+            book: string;
+            /**
+             * Difference
+             * @description bank - book
+             */
+            difference: string;
+            fund_type: components["schemas"]["FundType"];
+            /**
+             * Missing
+             * @description Active accounts with no balance recorded yet
+             */
+            missing: number;
+        };
+        /** Reconciliations */
+        Reconciliations: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            conference: components["schemas"]["Reconciliation"];
+            local: components["schemas"]["Reconciliation"];
+        };
+        /**
          * RecordStatus
          * @enum {string}
          */
@@ -3374,6 +3672,125 @@ export interface components {
         Rejection: {
             /** Comment */
             comment: string;
+        };
+        /** RemittanceCreate */
+        RemittanceCreate: {
+            /**
+             * Bank Account Id
+             * @description The trust account it left from
+             */
+            bank_account_id?: number | null;
+            /** Lines */
+            lines: components["schemas"]["RemittanceLineIn"][];
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Period Month
+             * @description The month whose trust money is sent
+             */
+            period_month: number;
+            /** Period Year */
+            period_year: number;
+            /** Reference */
+            reference?: string | null;
+            /**
+             * Remittance Date
+             * Format: date
+             */
+            remittance_date: string;
+            /**
+             * Total Amount
+             * @description Must equal the lines
+             */
+            total_amount: number | string;
+        };
+        /** RemittanceLineIn */
+        RemittanceLineIn: {
+            /** Amount */
+            amount: number | string;
+            /**
+             * Fund Account Id
+             * @description A Conference (trust) fund
+             */
+            fund_account_id: number;
+        };
+        /** RemittanceLineOut */
+        RemittanceLineOut: {
+            /** Amount */
+            amount: string;
+            /** Code */
+            code: string;
+            /** Fund Account Id */
+            fund_account_id: number;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /** RemittanceOut */
+        RemittanceOut: {
+            /** Bank Account Id */
+            bank_account_id: number | null;
+            /** Bank Account Name */
+            bank_account_name: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string;
+            /** Id */
+            id: number;
+            /** Lines */
+            lines: components["schemas"]["RemittanceLineOut"][];
+            /** Notes */
+            notes: string | null;
+            /** Period Month */
+            period_month: number;
+            /** Period Year */
+            period_year: number;
+            /** Reference */
+            reference: string | null;
+            /**
+             * Remittance Date
+             * Format: date
+             */
+            remittance_date: string;
+            status: components["schemas"]["RecordStatus"];
+            /** Total Amount */
+            total_amount: string;
+            /** Void Reason */
+            void_reason: string | null;
+            /** Voided At */
+            voided_at: string | null;
+            /** Voided By Name */
+            voided_by_name: string | null;
+        };
+        /**
+         * RemittanceStatement
+         * @description BR-RPT-07: a year's owed vs remitted, by month and by fund.
+         */
+        RemittanceStatement: {
+            /**
+             * Earlier Outstanding
+             * @description Still owed from before the year
+             */
+            earlier_outstanding: string;
+            /** Funds */
+            funds: components["schemas"]["FundOwed"][];
+            /** Months */
+            months: components["schemas"]["MonthOwed"][];
+            /** Outstanding */
+            outstanding: string;
+            /** Owed */
+            owed: string;
+            /** Remittances */
+            remittances: components["schemas"]["RemittanceOut"][];
+            /** Remitted */
+            remitted: string;
+            /** Year */
+            year: number;
         };
         /** Reopen */
         Reopen: {
@@ -4294,6 +4711,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BankAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_balances_api_v1_bank_balances_get: {
+        parameters: {
+            query?: {
+                bank_account_id?: number | null;
+                from_date?: string | null;
+                to_date?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalancePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_balance_api_v1_bank_balances_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BalanceRecord"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reconciliation_api_v1_bank_balances_reconciliation_get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reconciliations"];
                 };
             };
             /** @description Validation Error */
@@ -6523,6 +7039,170 @@ export interface operations {
             };
         };
     };
+    list_remittances_api_v1_remittances_get: {
+        parameters: {
+            query: {
+                year: number;
+                month?: number | null;
+                status?: components["schemas"]["RecordStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_remittance_api_v1_remittances_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemittanceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outstanding_api_v1_remittances_outstanding_get: {
+        parameters: {
+            query: {
+                year: number;
+                month: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Outstanding"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_remittance_api_v1_remittances__remittance_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                remittance_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_remittance_api_v1_remittances__remittance_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                remittance_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reason"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     expenditure_api_v1_reports_expenditure_get: {
         parameters: {
             query: {
@@ -6578,6 +7258,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MonthlyConferenceReport"];
                     "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remittance_statement_api_v1_reports_remittance_get: {
+        parameters: {
+            query: {
+                year: number;
+                format?: "json" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description As JSON or as an Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemittanceStatement"];
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
                 };
             };
