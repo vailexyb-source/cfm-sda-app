@@ -1,5 +1,7 @@
 """/departments (BR-DEP-01): read by anyone signed in; maintained by settings.manage.
 
+A new department gets the standard Leader, Assistant and Secretary positions.
+
 Departments are never deleted (they are referenced by funds, budgets and requests);
 they are deactivated instead.
 """
@@ -16,6 +18,7 @@ from app.core.errors import conflict, not_found
 from app.core.fields import OptText500, Text100
 from app.modules.auth.dependencies import ContextDep, PrincipalDep, SessionDep, require
 from app.modules.departments.models import Department
+from app.modules.leadership.service import add_department_positions
 from app.modules.users.repository import Principal
 
 router = APIRouter(tags=["departments"])
@@ -76,6 +79,8 @@ async def create_department(
     except IntegrityError as exc:
         await session.rollback()
         raise conflict("DEPARTMENT_CODE_TAKEN", "A department with this code exists") from exc
+    add_department_positions(session, department.id)
+    await session.flush()
     await session.refresh(department)
     out = DepartmentOut.model_validate(department)
     audit.record(

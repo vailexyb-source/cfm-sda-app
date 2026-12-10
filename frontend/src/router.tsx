@@ -33,6 +33,9 @@ import {
   VoucherPage,
   ExpenditurePage,
   BudgetsPage,
+  TermsPage,
+  TermPage,
+  PositionsPage,
   BudgetPage,
   RemittancesPage,
   BankBalancesPage,
@@ -244,6 +247,16 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={BUDGET_READERS}>
                 <BudgetPage />
+              </RequirePermission>
+            ),
+          },
+          { path: 'leadership', element: <TermsPage /> },
+          { path: 'leadership/:id', element: <TermPage /> },
+          {
+            path: 'settings/positions',
+            element: (
+              <RequirePermission code="leadership.manage">
+                <PositionsPage />
               </RequirePermission>
             ),
           },

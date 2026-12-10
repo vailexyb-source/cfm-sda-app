@@ -154,12 +154,14 @@ backend/
 **Departments & Leadership**
 | Method | Path | Permission |
 |---|---|---|
-| GET/POST/PATCH | `/departments` | read: any; write `settings.manage` |
-| GET | `/departments/{id}/leaders?term=current` | any authenticated |
-| GET/POST/PATCH | `/positions` | `leadership.manage` |
-| GET/POST | `/leadership-terms`; POST `/leadership-terms/{id}/activate` · `/close` · `/copy-from/{prevId}` | `leadership.manage` |
-| GET/POST | `/leadership-terms/{id}/appointments` | `leadership.manage` |
-| POST | `/appointments/{id}/end` (resign / replace) | `leadership.manage` |
+| GET/POST/PATCH | `/departments` (a new department gets Leader, Assistant and Secretary positions) | read: any; write `settings.manage` |
+| GET | `/departments/{id}/leaders` (current term; phone numbers only for whole-church `members.read`) | any authenticated |
+| GET/POST/PATCH | `/positions` (`?church_offices=true`, `?department_id=`) | read: any; write `leadership.manage` |
+| GET/POST/PATCH | `/leadership-terms`, `/leadership-terms/current`, `/leadership-terms/{id}`; POST `/leadership-terms/{id}/activate` · `/close` · `/copy-from/{prevId}` | read: any; write `leadership.manage` |
+| GET/POST | `/leadership-terms/{id}/appointments` | read: any; write `leadership.manage` |
+| POST | `/appointments/{id}/end` (resign / replace with a successor) | `leadership.manage` |
+| DELETE | `/appointments/{id}` (draft term only) | `leadership.manage` |
+| GET | `/leadership-history?member_id=` · `?department_id=` · `?church_offices=true` (BR-DEP-07) | any authenticated |
 
 **Assets**
 | Method | Path | Permission |

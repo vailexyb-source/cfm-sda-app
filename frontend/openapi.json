@@ -148,6 +148,304 @@
         "title": "ActionOut",
         "type": "object"
       },
+      "AppointmentCreate": {
+        "properties": {
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "integer"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the term's start (a draft) or today (the current term)",
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "position_id",
+          "member_id"
+        ],
+        "title": "AppointmentCreate",
+        "type": "object"
+      },
+      "AppointmentEnd": {
+        "description": "A mid-term change (BR-DEP-05): the holder resigned, or was replaced by another\nmember, who then starts the day after end_date.",
+        "properties": {
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "end_date": {
+            "description": "The last day in the position",
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "replacement_member_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replacement Member Id"
+          },
+          "status": {
+            "enum": [
+              "RESIGNED",
+              "REPLACED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "end_date",
+          "reason"
+        ],
+        "title": "AppointmentEnd",
+        "type": "object"
+      },
+      "AppointmentOut": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "enum": [
+                "end",
+                "remove"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "department_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Code"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "department_name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name En"
+          },
+          "department_name_sw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name Sw"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "end_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Reason"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_head": {
+            "title": "Is Head",
+            "type": "boolean"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          },
+          "member_no": {
+            "title": "Member No",
+            "type": "string"
+          },
+          "member_status": {
+            "$ref": "#/components/schemas/MembershipStatus"
+          },
+          "position_code": {
+            "title": "Position Code",
+            "type": "string"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "integer"
+          },
+          "replaces_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Id"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AppointmentStatus"
+          },
+          "term_id": {
+            "title": "Term Id",
+            "type": "integer"
+          },
+          "term_status": {
+            "$ref": "#/components/schemas/TermStatus"
+          },
+          "term_year": {
+            "title": "Term Year",
+            "type": "integer"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_sw": {
+            "title": "Title Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "term_id",
+          "term_year",
+          "term_status",
+          "position_id",
+          "position_code",
+          "title_sw",
+          "title_en",
+          "is_head",
+          "department_id",
+          "department_code",
+          "department_name_sw",
+          "department_name_en",
+          "member_id",
+          "member_no",
+          "member_name",
+          "member_status",
+          "start_date",
+          "end_date",
+          "status",
+          "end_reason",
+          "board_minute_ref",
+          "replaces_id",
+          "allowed"
+        ],
+        "title": "AppointmentOut",
+        "type": "object"
+      },
+      "AppointmentStatus": {
+        "enum": [
+          "ACTIVE",
+          "RESIGNED",
+          "REPLACED",
+          "ENDED"
+        ],
+        "title": "AppointmentStatus",
+        "type": "string"
+      },
       "Approval": {
         "properties": {
           "board_minute_ref": {
@@ -2402,6 +2700,94 @@
           }
         },
         "title": "Comment",
+        "type": "object"
+      },
+      "CopyResult": {
+        "properties": {
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/Skipped"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "term": {
+            "$ref": "#/components/schemas/TermDetail"
+          }
+        },
+        "required": [
+          "term",
+          "skipped"
+        ],
+        "title": "CopyResult",
+        "type": "object"
+      },
+      "CurrentLeader": {
+        "description": "A department's leadership in the current term (BR-DEP-04).",
+        "properties": {
+          "appointment_id": {
+            "title": "Appointment Id",
+            "type": "integer"
+          },
+          "is_head": {
+            "title": "Is Head",
+            "type": "boolean"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          },
+          "member_no": {
+            "title": "Member No",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for readers with members.read",
+            "title": "Phone"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_sw": {
+            "title": "Title Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "appointment_id",
+          "position_id",
+          "title_sw",
+          "title_en",
+          "is_head",
+          "member_id",
+          "member_no",
+          "member_name",
+          "phone",
+          "start_date"
+        ],
+        "title": "CurrentLeader",
         "type": "object"
       },
       "Dashboard": {
@@ -6679,6 +7065,246 @@
         "title": "PermissionOut",
         "type": "object"
       },
+      "PositionCreate": {
+        "properties": {
+          "code": {
+            "pattern": "^[A-Z][A-Z0-9_]{1,39}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: a church office",
+            "title": "Department Id"
+          },
+          "display_order": {
+            "default": 0,
+            "maximum": 9999.0,
+            "minimum": 0.0,
+            "title": "Display Order",
+            "type": "integer"
+          },
+          "is_head": {
+            "default": false,
+            "description": "The department's leader (one holder)",
+            "title": "Is Head",
+            "type": "boolean"
+          },
+          "max_holders": {
+            "anyOf": [
+              {
+                "maximum": 999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: no limit",
+            "title": "Max Holders"
+          },
+          "title_en": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_sw": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title_sw",
+          "title_en"
+        ],
+        "title": "PositionCreate",
+        "type": "object"
+      },
+      "PositionOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "department_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Code"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "department_name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name En"
+          },
+          "department_name_sw": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Name Sw"
+          },
+          "display_order": {
+            "title": "Display Order",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_head": {
+            "title": "Is Head",
+            "type": "boolean"
+          },
+          "max_holders": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Holders"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_sw": {
+            "title": "Title Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "department_id",
+          "department_code",
+          "department_name_sw",
+          "department_name_en",
+          "code",
+          "title_sw",
+          "title_en",
+          "is_head",
+          "max_holders",
+          "display_order",
+          "is_active"
+        ],
+        "title": "PositionOut",
+        "type": "object"
+      },
+      "PositionUpdate": {
+        "description": "Department, code and head flag are fixed once created.",
+        "properties": {
+          "display_order": {
+            "anyOf": [
+              {
+                "maximum": 9999.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Order"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "max_holders": {
+            "anyOf": [
+              {
+                "maximum": 999.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Holders"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_sw": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Sw"
+          }
+        },
+        "title": "PositionUpdate",
+        "type": "object"
+      },
       "ProposalCreate": {
         "properties": {
           "effective_from": {
@@ -7906,6 +8532,38 @@
         "title": "RuleOut",
         "type": "object"
       },
+      "Skipped": {
+        "properties": {
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "MEMBER_NOT_ACTIVE",
+              "POSITION_INACTIVE"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_sw": {
+            "title": "Title Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_name",
+          "title_sw",
+          "title_en",
+          "reason"
+        ],
+        "title": "Skipped",
+        "type": "object"
+      },
       "StatusChange": {
         "properties": {
           "board_minute_ref": {
@@ -8042,6 +8700,300 @@
           "temporary_password"
         ],
         "title": "TemporaryPasswordOut",
+        "type": "object"
+      },
+      "TermCreate": {
+        "properties": {
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "election_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Election Date"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "term_year": {
+            "maximum": 2100.0,
+            "minimum": 2000.0,
+            "title": "Term Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "term_year",
+          "start_date",
+          "end_date"
+        ],
+        "title": "TermCreate",
+        "type": "object"
+      },
+      "TermDetail": {
+        "properties": {
+          "active_appointments": {
+            "title": "Active Appointments",
+            "type": "integer"
+          },
+          "allowed": {
+            "items": {
+              "enum": [
+                "edit",
+                "activate",
+                "close",
+                "copy",
+                "appoint"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/AppointmentOut"
+            },
+            "title": "Appointments",
+            "type": "array"
+          },
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "election_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Election Date"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TermStatus"
+          },
+          "term_year": {
+            "title": "Term Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "term_year",
+          "start_date",
+          "end_date",
+          "election_date",
+          "board_minute_ref",
+          "status",
+          "active_appointments",
+          "allowed",
+          "appointments"
+        ],
+        "title": "TermDetail",
+        "type": "object"
+      },
+      "TermOut": {
+        "properties": {
+          "active_appointments": {
+            "title": "Active Appointments",
+            "type": "integer"
+          },
+          "allowed": {
+            "items": {
+              "enum": [
+                "edit",
+                "activate",
+                "close",
+                "copy",
+                "appoint"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "election_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Election Date"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TermStatus"
+          },
+          "term_year": {
+            "title": "Term Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "term_year",
+          "start_date",
+          "end_date",
+          "election_date",
+          "board_minute_ref",
+          "status",
+          "active_appointments",
+          "allowed"
+        ],
+        "title": "TermOut",
+        "type": "object"
+      },
+      "TermStatus": {
+        "enum": [
+          "DRAFT",
+          "CURRENT",
+          "CLOSED"
+        ],
+        "title": "TermStatus",
+        "type": "string"
+      },
+      "TermUpdate": {
+        "description": "A draft can change everything; a current term only its election date and minute.",
+        "properties": {
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "election_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Election Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "term_year": {
+            "anyOf": [
+              {
+                "maximum": 2100.0,
+                "minimum": 2000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Term Year"
+          }
+        },
+        "title": "TermUpdate",
         "type": "object"
       },
       "Todo": {
@@ -9268,6 +10220,109 @@
         "summary": "Reject Proposal",
         "tags": [
           "finance-config"
+        ]
+      }
+    },
+    "/api/v1/appointments/{appointment_id}": {
+      "delete": {
+        "description": "Only in a draft term (a mistake while preparing it).",
+        "operationId": "remove_appointment_api_v1_appointments__appointment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "title": "Appointment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Appointment",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/appointments/{appointment_id}/end": {
+      "post": {
+        "description": "A resignation or a replacement (BR-DEP-05). Returns the ended appointment and, for\na replacement, the new one.",
+        "operationId": "end_appointment_api_v1_appointments__appointment_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "appointment_id",
+            "required": true,
+            "schema": {
+              "title": "Appointment Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentEnd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppointmentOut"
+                  },
+                  "title": "Response End Appointment Api V1 Appointments  Appointment Id  End Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Appointment",
+        "tags": [
+          "leadership"
         ]
       }
     },
@@ -11500,6 +12555,58 @@
         ]
       }
     },
+    "/api/v1/departments/{department_id}/leaders": {
+      "get": {
+        "description": "The department's leaders in the current term (empty when no term is current).",
+        "operationId": "department_leaders_api_v1_departments__department_id__leaders_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "department_id",
+            "required": true,
+            "schema": {
+              "title": "Department Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CurrentLeader"
+                  },
+                  "title": "Response Department Leaders Api V1 Departments  Department Id  Leaders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Department Leaders",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
     "/api/v1/deposits": {
       "get": {
         "operationId": "list_deposits_api_v1_deposits_get",
@@ -13238,6 +14345,551 @@
         ]
       }
     },
+    "/api/v1/leadership-history": {
+      "get": {
+        "description": "BR-DEP-07: every appointment of a member, of a department, or of the church\noffices, newest term first.",
+        "operationId": "leadership_history_api_v1_leadership_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "member_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Member Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "church_offices",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Church Offices",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppointmentOut"
+                  },
+                  "title": "Response Leadership History Api V1 Leadership History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leadership History",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/leadership-terms": {
+      "get": {
+        "operationId": "list_terms_api_v1_leadership_terms_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TermOut"
+                  },
+                  "title": "Response List Terms Api V1 Leadership Terms Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Terms",
+        "tags": [
+          "leadership"
+        ]
+      },
+      "post": {
+        "operationId": "create_term_api_v1_leadership_terms_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Term",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/leadership-terms/current": {
+      "get": {
+        "operationId": "get_current_term_api_v1_leadership_terms_current_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Current Term",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/leadership-terms/{term_id}": {
+      "get": {
+        "operationId": "get_term_api_v1_leadership_terms__term_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Term",
+        "tags": [
+          "leadership"
+        ]
+      },
+      "patch": {
+        "operationId": "update_term_api_v1_leadership_terms__term_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Term",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/leadership-terms/{term_id}/activate": {
+      "post": {
+        "description": "Makes a draft the current term. The term current until then closes the day before\nthe new one starts, and its leaders' service ends.",
+        "operationId": "activate_term_api_v1_leadership_terms__term_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Activate Term",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/leadership-terms/{term_id}/appointments": {
+      "get": {
+        "operationId": "list_appointments_api_v1_leadership_terms__term_id__appointments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppointmentOut"
+                  },
+                  "title": "Response List Appointments Api V1 Leadership Terms  Term Id  Appointments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Appointments",
+        "tags": [
+          "leadership"
+        ]
+      },
+      "post": {
+        "operationId": "create_appointment_api_v1_leadership_terms__term_id__appointments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Appointment",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/leadership-terms/{term_id}/close": {
+      "post": {
+        "operationId": "close_term_api_v1_leadership_terms__term_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Term",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/leadership-terms/{term_id}/copy-from/{source_id}": {
+      "post": {
+        "description": "Fills an empty draft with another term's leaders (BR-DEP-06). Members no longer\nactive and positions no longer used are left out and listed in `skipped`.",
+        "operationId": "copy_term_api_v1_leadership_terms__term_id__copy_from__source_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "term_id",
+            "required": true,
+            "schema": {
+              "title": "Term Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "title": "Source Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Copy Term",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "description": "Works with limited tokens too, so the UI can show the password / MFA screens.",
@@ -14236,6 +15888,186 @@
         "summary": "List Permissions",
         "tags": [
           "users"
+        ]
+      }
+    },
+    "/api/v1/positions": {
+      "get": {
+        "description": "church_offices=true: only the offices with no department (Head Elder, Treasurer …).",
+        "operationId": "list_positions_api_v1_positions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "church_offices",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Church Offices",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PositionOut"
+                  },
+                  "title": "Response List Positions Api V1 Positions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Positions",
+        "tags": [
+          "leadership"
+        ]
+      },
+      "post": {
+        "operationId": "create_position_api_v1_positions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Position",
+        "tags": [
+          "leadership"
+        ]
+      }
+    },
+    "/api/v1/positions/{position_id}": {
+      "patch": {
+        "operationId": "update_position_api_v1_positions__position_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Position",
+        "tags": [
+          "leadership"
         ]
       }
     },

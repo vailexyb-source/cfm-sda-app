@@ -9,6 +9,7 @@ from app.modules.church import models as church_models
 from app.modules.departments import models as departments_models
 from app.modules.expenditure import models as expenditure_models
 from app.modules.finance_config import models as finance_config_models
+from app.modules.leadership import models as leadership_models
 from app.modules.members import models as members_models
 from app.modules.periods import models as periods_models
 from app.modules.receipts import models as receipts_models
@@ -24,6 +25,7 @@ __all__ = [
     "departments_models",
     "expenditure_models",
     "finance_config_models",
+    "leadership_models",
     "members_models",
     "periods_models",
     "receipts_models",

@@ -13,8 +13,14 @@ from app.core import audit
 from app.core.audit import RequestContext
 from app.core.errors import business_rule, not_found
 from app.modules.church.models import Church
+from app.modules.leadership import service as leadership
 from app.modules.members import repository
-from app.modules.members.models import Household, Member, MemberStatusHistory
+from app.modules.members.models import (
+    Household,
+    Member,
+    MembershipStatus,
+    MemberStatusHistory,
+)
 from app.modules.members.schemas import (
     HouseholdCreate,
     HouseholdUpdate,
@@ -164,6 +170,12 @@ async def change_status(
     old = member.membership_status
     member.membership_status = data.status
     member.updated_by = actor.user_id
+    ended_posts = 0
+    if old == MembershipStatus.ACTIVE:
+        # BRL-09: someone no longer active stops leading in the current term.
+        ended_posts = await leadership.end_for_member(
+            session, member.id, data.effective_date, data.status
+        )
     session.add(
         MemberStatusHistory(
             member_id=member.id,
@@ -188,6 +200,7 @@ async def change_status(
             "effective_date": data.effective_date.isoformat(),
             "reason": data.reason,
             "board_minute_ref": data.board_minute_ref,
+            "leadership_posts_ended": ended_posts,
         },
     )
     await session.commit()

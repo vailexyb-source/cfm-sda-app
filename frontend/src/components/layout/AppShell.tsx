@@ -40,6 +40,7 @@ const NAV: NavItem[] = [
     permission: 'members.read',
     options: { wholeChurch: true },
   },
+  { to: '/leadership', label: 'nav.leadership' },
   { to: '/receipts', label: 'nav.receipts', permission: RECEIPT_READERS },
   { to: '/fund-requests', label: 'nav.requests', permission: REQUEST_READERS },
   { to: '/vouchers', label: 'nav.vouchers', permission: VOUCHER_READERS },
@@ -97,6 +98,7 @@ const NAV: NavItem[] = [
   },
   { to: '/settings/church', label: 'nav.churchProfile', permission: 'settings.manage' },
   { to: '/settings/departments', label: 'nav.departments', permission: 'settings.manage' },
+  { to: '/settings/positions', label: 'nav.positions', permission: 'leadership.manage' },
 ]
 
 export function AppShell() {

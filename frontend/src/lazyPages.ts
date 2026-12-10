@@ -94,3 +94,12 @@ export const BudgetsPage = lazy(() =>
 export const BudgetPage = lazy(() =>
   import('./features/budgets/BudgetPage').then((m) => ({ default: m.BudgetPage })),
 )
+export const TermsPage = lazy(() =>
+  import('./features/leadership/TermsPage').then((m) => ({ default: m.TermsPage })),
+)
+export const TermPage = lazy(() =>
+  import('./features/leadership/TermPage').then((m) => ({ default: m.TermPage })),
+)
+export const PositionsPage = lazy(() =>
+  import('./features/leadership/PositionsPage').then((m) => ({ default: m.PositionsPage })),
+)

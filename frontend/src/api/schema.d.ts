@@ -92,6 +92,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appointments/{appointment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Appointment
+         * @description Only in a draft term (a mistake while preparing it).
+         */
+        delete: operations["remove_appointment_api_v1_appointments__appointment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appointments/{appointment_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End Appointment
+         * @description A resignation or a replacement (BR-DEP-05). Returns the ended appointment and, for
+         *     a replacement, the new one.
+         */
+        post: operations["end_appointment_api_v1_appointments__appointment_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-logs": {
         parameters: {
             query?: never;
@@ -676,6 +717,26 @@ export interface paths {
         patch: operations["update_department_api_v1_departments__department_id__patch"];
         trace?: never;
     };
+    "/api/v1/departments/{department_id}/leaders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Department Leaders
+         * @description The department's leaders in the current term (empty when no term is current).
+         */
+        get: operations["department_leaders_api_v1_departments__department_id__leaders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/deposits": {
         parameters: {
             query?: never;
@@ -1118,6 +1179,157 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leadership-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Leadership History
+         * @description BR-DEP-07: every appointment of a member, of a department, or of the church
+         *     offices, newest term first.
+         */
+        get: operations["leadership_history_api_v1_leadership_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leadership-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Terms */
+        get: operations["list_terms_api_v1_leadership_terms_get"];
+        put?: never;
+        /** Create Term */
+        post: operations["create_term_api_v1_leadership_terms_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leadership-terms/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Current Term */
+        get: operations["get_current_term_api_v1_leadership_terms_current_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leadership-terms/{term_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Term */
+        get: operations["get_term_api_v1_leadership_terms__term_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Term */
+        patch: operations["update_term_api_v1_leadership_terms__term_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/leadership-terms/{term_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate Term
+         * @description Makes a draft the current term. The term current until then closes the day before
+         *     the new one starts, and its leaders' service ends.
+         */
+        post: operations["activate_term_api_v1_leadership_terms__term_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leadership-terms/{term_id}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Appointments */
+        get: operations["list_appointments_api_v1_leadership_terms__term_id__appointments_get"];
+        put?: never;
+        /** Create Appointment */
+        post: operations["create_appointment_api_v1_leadership_terms__term_id__appointments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leadership-terms/{term_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Term */
+        post: operations["close_term_api_v1_leadership_terms__term_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leadership-terms/{term_id}/copy-from/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy Term
+         * @description Fills an empty draft with another term's leaders (BR-DEP-06). Members no longer
+         *     active and positions no longer used are left out and listed in `skipped`.
+         */
+        post: operations["copy_term_api_v1_leadership_terms__term_id__copy_from__source_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1338,6 +1550,44 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Positions
+         * @description church_offices=true: only the offices with no department (Head Elder, Treasurer …).
+         */
+        get: operations["list_positions_api_v1_positions_get"];
+        put?: never;
+        /** Create Position */
+        post: operations["create_position_api_v1_positions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/positions/{position_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Position */
+        patch: operations["update_position_api_v1_positions__position_id__patch"];
         trace?: never;
     };
     "/api/v1/receipts/check-number": {
@@ -1854,6 +2104,100 @@ export interface components {
             decision: components["schemas"]["StepDecision"];
             step: components["schemas"]["RequestStep"];
         };
+        /** AppointmentCreate */
+        AppointmentCreate: {
+            /** Board Minute Ref */
+            board_minute_ref?: string | null;
+            /** Member Id */
+            member_id: number;
+            /** Position Id */
+            position_id: number;
+            /**
+             * Start Date
+             * @description Default: the term's start (a draft) or today (the current term)
+             */
+            start_date?: string | null;
+        };
+        /**
+         * AppointmentEnd
+         * @description A mid-term change (BR-DEP-05): the holder resigned, or was replaced by another
+         *     member, who then starts the day after end_date.
+         */
+        AppointmentEnd: {
+            /** Board Minute Ref */
+            board_minute_ref?: string | null;
+            /**
+             * End Date
+             * Format: date
+             * @description The last day in the position
+             */
+            end_date: string;
+            /** Reason */
+            reason: string;
+            /** Replacement Member Id */
+            replacement_member_id?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "RESIGNED" | "REPLACED";
+        };
+        /** AppointmentOut */
+        AppointmentOut: {
+            /** Allowed */
+            allowed: ("end" | "remove")[];
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /** Department Code */
+            department_code: string | null;
+            /** Department Id */
+            department_id: number | null;
+            /** Department Name En */
+            department_name_en: string | null;
+            /** Department Name Sw */
+            department_name_sw: string | null;
+            /** End Date */
+            end_date: string | null;
+            /** End Reason */
+            end_reason: string | null;
+            /** Id */
+            id: number;
+            /** Is Head */
+            is_head: boolean;
+            /** Member Id */
+            member_id: number;
+            /** Member Name */
+            member_name: string;
+            /** Member No */
+            member_no: string;
+            member_status: components["schemas"]["MembershipStatus"];
+            /** Position Code */
+            position_code: string;
+            /** Position Id */
+            position_id: number;
+            /** Replaces Id */
+            replaces_id: number | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            status: components["schemas"]["AppointmentStatus"];
+            /** Term Id */
+            term_id: number;
+            term_status: components["schemas"]["TermStatus"];
+            /** Term Year */
+            term_year: number;
+            /** Title En */
+            title_en: string;
+            /** Title Sw */
+            title_sw: string;
+        };
+        /**
+         * AppointmentStatus
+         * @enum {string}
+         */
+        AppointmentStatus: "ACTIVE" | "RESIGNED" | "REPLACED" | "ENDED";
         /** Approval */
         Approval: {
             /**
@@ -2540,6 +2884,44 @@ export interface components {
         Comment: {
             /** Comment */
             comment?: string | null;
+        };
+        /** CopyResult */
+        CopyResult: {
+            /** Skipped */
+            skipped: components["schemas"]["Skipped"][];
+            term: components["schemas"]["TermDetail"];
+        };
+        /**
+         * CurrentLeader
+         * @description A department's leadership in the current term (BR-DEP-04).
+         */
+        CurrentLeader: {
+            /** Appointment Id */
+            appointment_id: number;
+            /** Is Head */
+            is_head: boolean;
+            /** Member Id */
+            member_id: number;
+            /** Member Name */
+            member_name: string;
+            /** Member No */
+            member_no: string;
+            /**
+             * Phone
+             * @description Only for readers with members.read
+             */
+            phone: string | null;
+            /** Position Id */
+            position_id: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Title En */
+            title_en: string;
+            /** Title Sw */
+            title_sw: string;
         };
         /** Dashboard */
         Dashboard: {
@@ -3966,6 +4348,79 @@ export interface components {
             /** Description */
             description: string | null;
         };
+        /** PositionCreate */
+        PositionCreate: {
+            /** Code */
+            code: string;
+            /**
+             * Department Id
+             * @description None: a church office
+             */
+            department_id?: number | null;
+            /**
+             * Display Order
+             * @default 0
+             */
+            display_order: number;
+            /**
+             * Is Head
+             * @description The department's leader (one holder)
+             * @default false
+             */
+            is_head: boolean;
+            /**
+             * Max Holders
+             * @description None: no limit
+             */
+            max_holders?: number | null;
+            /** Title En */
+            title_en: string;
+            /** Title Sw */
+            title_sw: string;
+        };
+        /** PositionOut */
+        PositionOut: {
+            /** Code */
+            code: string;
+            /** Department Code */
+            department_code: string | null;
+            /** Department Id */
+            department_id: number | null;
+            /** Department Name En */
+            department_name_en: string | null;
+            /** Department Name Sw */
+            department_name_sw: string | null;
+            /** Display Order */
+            display_order: number;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Head */
+            is_head: boolean;
+            /** Max Holders */
+            max_holders: number | null;
+            /** Title En */
+            title_en: string;
+            /** Title Sw */
+            title_sw: string;
+        };
+        /**
+         * PositionUpdate
+         * @description Department, code and head flag are fixed once created.
+         */
+        PositionUpdate: {
+            /** Display Order */
+            display_order?: number | null;
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Max Holders */
+            max_holders?: number | null;
+            /** Title En */
+            title_en?: string | null;
+            /** Title Sw */
+            title_sw?: string | null;
+        };
         /** ProposalCreate */
         ProposalCreate: {
             /**
@@ -4422,6 +4877,20 @@ export interface components {
             /** Receives Remainder */
             receives_remainder: boolean;
         };
+        /** Skipped */
+        Skipped: {
+            /** Member Name */
+            member_name: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "MEMBER_NOT_ACTIVE" | "POSITION_INACTIVE";
+            /** Title En */
+            title_en: string;
+            /** Title Sw */
+            title_sw: string;
+        };
         /** StatusChange */
         StatusChange: {
             /** Board Minute Ref */
@@ -4471,6 +4940,100 @@ export interface components {
              */
             temporary_password: string;
             user: components["schemas"]["UserDetailOut"];
+        };
+        /** TermCreate */
+        TermCreate: {
+            /** Board Minute Ref */
+            board_minute_ref?: string | null;
+            /** Election Date */
+            election_date?: string | null;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** Term Year */
+            term_year: number;
+        };
+        /** TermDetail */
+        TermDetail: {
+            /** Active Appointments */
+            active_appointments: number;
+            /** Allowed */
+            allowed: ("edit" | "activate" | "close" | "copy" | "appoint")[];
+            /** Appointments */
+            appointments: components["schemas"]["AppointmentOut"][];
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /** Election Date */
+            election_date: string | null;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Id */
+            id: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            status: components["schemas"]["TermStatus"];
+            /** Term Year */
+            term_year: number;
+        };
+        /** TermOut */
+        TermOut: {
+            /** Active Appointments */
+            active_appointments: number;
+            /** Allowed */
+            allowed: ("edit" | "activate" | "close" | "copy" | "appoint")[];
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /** Election Date */
+            election_date: string | null;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+            /** Id */
+            id: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            status: components["schemas"]["TermStatus"];
+            /** Term Year */
+            term_year: number;
+        };
+        /**
+         * TermStatus
+         * @enum {string}
+         */
+        TermStatus: "DRAFT" | "CURRENT" | "CLOSED";
+        /**
+         * TermUpdate
+         * @description A draft can change everything; a current term only its election date and minute.
+         */
+        TermUpdate: {
+            /** Board Minute Ref */
+            board_minute_ref?: string | null;
+            /** Election Date */
+            election_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
+            /** Start Date */
+            start_date?: string | null;
+            /** Term Year */
+            term_year?: number | null;
         };
         /** Todo */
         Todo: {
@@ -4927,6 +5490,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_appointment_api_v1_appointments__appointment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_appointment_api_v1_appointments__appointment_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentEnd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"][];
                 };
             };
             /** @description Validation Error */
@@ -6226,6 +6853,37 @@ export interface operations {
             };
         };
     };
+    department_leaders_api_v1_departments__department_id__leaders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                department_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentLeader"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_deposits_api_v1_deposits_get: {
         parameters: {
             query?: {
@@ -7228,6 +7886,338 @@ export interface operations {
             };
         };
     };
+    leadership_history_api_v1_leadership_history_get: {
+        parameters: {
+            query?: {
+                member_id?: number | null;
+                department_id?: number | null;
+                church_offices?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_terms_api_v1_leadership_terms_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermOut"][];
+                };
+            };
+        };
+    };
+    create_term_api_v1_leadership_terms_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_current_term_api_v1_leadership_terms_current_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermDetail"];
+                };
+            };
+        };
+    };
+    get_term_api_v1_leadership_terms__term_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_term_api_v1_leadership_terms__term_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TermUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_term_api_v1_leadership_terms__term_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_appointments_api_v1_leadership_terms__term_id__appointments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_appointment_api_v1_leadership_terms__term_id__appointments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_term_api_v1_leadership_terms__term_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TermDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_term_api_v1_leadership_terms__term_id__copy_from__source_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                term_id: number;
+                source_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -7690,6 +8680,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionOut"][];
+                };
+            };
+        };
+    };
+    list_positions_api_v1_positions_get: {
+        parameters: {
+            query?: {
+                include_inactive?: boolean;
+                department_id?: number | null;
+                church_offices?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_position_api_v1_positions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PositionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_position_api_v1_positions__position_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                position_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PositionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PositionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -8,6 +8,7 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatDateTime } from '../../lib/format'
+import { MemberLeadership } from '../leadership/MemberLeadership'
 import { useMember, useMemberHistory, type Member } from './api'
 import { ENUM_FIELDS, useEnumLabel } from './labels'
 import { StatusBadge } from './StatusBadge'
@@ -139,6 +140,7 @@ function Profile({ member: m }: { member: Member }) {
         </section>
       </div>
 
+      <MemberLeadership memberId={m.id} />
       <ChangeHistory id={m.id} />
     </>
   )

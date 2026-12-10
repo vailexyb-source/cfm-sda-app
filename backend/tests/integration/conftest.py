@@ -7,8 +7,8 @@ from dataclasses import dataclass
 import pyotp
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import select
-from sqlalchemy.exc import OperationalError
+from sqlalchemy import select, text
+from sqlalchemy.exc import OperationalError, ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
 from app.core.config import get_settings
@@ -32,6 +32,29 @@ async def engine() -> AsyncIterator[AsyncEngine]:
         pytest.skip(f"no database: {exc.orig}")
     yield db_engine
     await db_engine.dispose()
+
+
+@pytest.fixture(scope="session", autouse=True)
+async def free_test_years(engine: AsyncEngine) -> None:
+    """Budget and leadership tests each take a year from 2030 to 2100 that is still free
+    (one approved budget and one term a year). On a database that is reused between runs
+    those years run out, and the tests would then skip, so the rows of those years (made
+    only by tests) are removed first. Needs the migration account: the app account
+    cannot delete them."""
+    admin = create_async_engine(get_settings().migrate_database_url)
+    try:
+        async with admin.begin() as db:
+            await db.execute(text("DELETE FROM budgets WHERE fiscal_year >= 2030"))
+            terms = "term_id IN (SELECT id FROM leadership_terms WHERE term_year >= 2030)"
+            await db.execute(
+                text("UPDATE leader_appointments SET replaces_id = NULL WHERE " + terms)
+            )
+            await db.execute(text("DELETE FROM leader_appointments WHERE " + terms))
+            await db.execute(text("DELETE FROM leadership_terms WHERE term_year >= 2030"))
+    except (OperationalError, ProgrammingError):
+        pass  # no migration account here: the tests skip when years run out
+    finally:
+        await admin.dispose()
 
 
 @pytest.fixture

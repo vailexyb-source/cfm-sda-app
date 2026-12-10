@@ -1,6 +1,6 @@
 """Departments (Idara), Database Design §3.3.
 
-Leadership terms, positions and appointments come in Phase 3.
+Positions, terms and appointments are in app.modules.leadership.
 """
 
 from sqlalchemy import Boolean, String, UniqueConstraint

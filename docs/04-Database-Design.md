@@ -418,6 +418,8 @@ CREATE TABLE leadership_terms (
 CREATE TABLE positions (
   id             BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   department_id  BIGINT UNSIGNED NULL,     -- NULL = church office (Head Elder, Treasurer, Clerk ...)
+  -- NULLs never collide in a unique key, so church offices are keyed as department 0
+  dept_key       BIGINT UNSIGNED GENERATED ALWAYS AS (IFNULL(department_id, 0)) STORED,
   code           VARCHAR(40) NOT NULL,
   title_sw       VARCHAR(100) NOT NULL,    -- "Kiongozi", "Msaidizi", "Katibu", "Mzee Kiongozi"
   title_en       VARCHAR(100) NOT NULL,
@@ -425,7 +427,9 @@ CREATE TABLE positions (
   max_holders    SMALLINT UNSIGNED NULL,           -- e.g. 1 for leader, NULL = unlimited (elders, deacons)
   display_order  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   is_active      BOOLEAN NOT NULL DEFAULT TRUE,
-  UNIQUE KEY uq_positions_dept_code (department_id, code),
+  UNIQUE KEY uq_positions_dept_code (dept_key, code),
+  CONSTRAINT ck_positions_head_single CHECK (NOT is_head OR max_holders = 1),
+  CONSTRAINT ck_positions_max_holders CHECK (max_holders IS NULL OR max_holders >= 1),
   FOREIGN KEY (department_id) REFERENCES departments(id)
 );
 
@@ -439,19 +443,25 @@ CREATE TABLE leader_appointments (
   status            ENUM('ACTIVE','RESIGNED','REPLACED','ENDED') NOT NULL DEFAULT 'ACTIVE',
   end_reason        VARCHAR(255) NULL,
   board_minute_ref  VARCHAR(60) NULL,
+  replaces_id       BIGINT UNSIGNED NULL,   -- the appointment a mid-term successor took over
   created_at        DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   created_by        BIGINT UNSIGNED NULL,
   KEY ix_appt_term_position (term_id, position_id, status),
   KEY ix_appt_member (member_id),
+  CONSTRAINT ck_leader_appointments_dates CHECK (end_date IS NULL OR end_date >= start_date),
+  CONSTRAINT ck_leader_appointments_end_date_when_ended CHECK ((status = 'ACTIVE') = (end_date IS NULL)),
+  FOREIGN KEY (replaces_id) REFERENCES leader_appointments(id),
+  FOREIGN KEY (created_by) REFERENCES users(id),
   FOREIGN KEY (term_id) REFERENCES leadership_terms(id),
   FOREIGN KEY (position_id) REFERENCES positions(id),
   FOREIGN KEY (member_id) REFERENCES members(id)
 );
 
 -- Current department leaders
-CREATE VIEW v_current_department_leaders AS
+CREATE SQL SECURITY INVOKER VIEW v_current_department_leaders AS
 SELECT d.id AS department_id, d.name_sw, d.name_en,
-       p.title_sw, p.title_en, p.is_head,
+       p.id AS position_id, p.title_sw, p.title_en, p.is_head, p.display_order,
+       a.id AS appointment_id, a.start_date,
        m.id AS member_id, m.member_no,
        CONCAT_WS(' ', m.first_name, m.middle_name, m.last_name) AS member_name, m.phone
 FROM leader_appointments a

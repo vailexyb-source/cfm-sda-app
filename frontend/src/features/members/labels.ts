@@ -36,6 +36,8 @@ export type EnumGroup =
   | 'stepDecision'
   | 'voucherStatus'
   | 'budgetStatus'
+  | 'termStatus'
+  | 'appointmentStatus'
 
 export const FUND_TYPES = ['CONFERENCE', 'LOCAL'] as const
 export const BANK_TYPES = ['BANK', 'MOBILE_MONEY', 'CASH'] as const
