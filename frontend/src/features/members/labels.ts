@@ -38,6 +38,8 @@ export type EnumGroup =
   | 'budgetStatus'
   | 'termStatus'
   | 'appointmentStatus'
+  | 'transferStatus'
+  | 'direction'
 
 export const FUND_TYPES = ['CONFERENCE', 'LOCAL'] as const
 export const BANK_TYPES = ['BANK', 'MOBILE_MONEY', 'CASH'] as const

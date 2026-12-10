@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { can, useAuth } from '../../auth/context'
 import { BANKING_READERS } from '../../features/banking/api'
 import { BUDGET_READERS } from '../../features/budgets/api'
+import { TRANSFER_READERS } from '../../features/transfers/api'
 import { RECEIPT_READERS } from '../../features/receipts/api'
 import { PERIOD_READERS } from '../../features/periods/api'
 import { REMITTANCE_READERS } from '../../features/remittances/api'
@@ -32,6 +33,12 @@ const NAV: NavItem[] = [
     to: '/members',
     label: 'nav.members',
     permission: 'members.read',
+    options: { wholeChurch: true },
+  },
+  {
+    to: '/transfers',
+    label: 'nav.transfers',
+    permission: TRANSFER_READERS,
     options: { wholeChurch: true },
   },
   {

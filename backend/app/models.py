@@ -13,6 +13,7 @@ from app.modules.leadership import models as leadership_models
 from app.modules.members import models as members_models
 from app.modules.periods import models as periods_models
 from app.modules.receipts import models as receipts_models
+from app.modules.transfers import models as transfers_models
 from app.modules.users import models as users_models
 
 __all__ = [
@@ -29,5 +30,6 @@ __all__ = [
     "members_models",
     "periods_models",
     "receipts_models",
+    "transfers_models",
     "users_models",
 ]

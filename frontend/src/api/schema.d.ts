@@ -1834,6 +1834,192 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Transfers
+         * @description Newest request first (at most 500). open_only: those still in progress.
+         */
+        get: operations["list_transfers_api_v1_transfers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Transfer In
+         * @description A new person is registered as a non-member until the board votes them in.
+         */
+        post: operations["create_transfer_in_api_v1_transfers_in_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Transfer Out */
+        post: operations["create_transfer_out_api_v1_transfers_out_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Transfer */
+        get: operations["get_transfer_api_v1_transfers__transfer_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Transfer
+         * @description OUT: the board approved it; the letter gets its number (BU-<year>-0001).
+         */
+        post: operations["approve_transfer_api_v1_transfers__transfer_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Transfer */
+        post: operations["cancel_transfer_api_v1_transfers__transfer_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Transfer
+         * @description OUT: the receiving church confirmed; the member becomes Transferred Out.
+         *     IN: the board voted them in; they become an active member joined by transfer.
+         */
+        post: operations["complete_transfer_api_v1_transfers__transfer_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/letter.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Transfer Letter
+         * @description BR-TRF-04: the transfer letter, from board approval on.
+         */
+        get: operations["transfer_letter_api_v1_transfers__transfer_id__letter_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Transfer */
+        post: operations["reject_transfer_api_v1_transfers__transfer_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{transfer_id}/send-letter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Letter */
+        post: operations["send_letter_api_v1_transfers__transfer_id__send_letter_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -2858,6 +3044,13 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** Closing */
+        Closing: {
+            /** Board Minute Ref */
+            board_minute_ref?: string | null;
+            /** Reason */
+            reason: string;
+        };
         /**
          * CollectedVsBanked
          * @description Verified and posted batches dated in the range, by batch, by week and in total.
@@ -2884,6 +3077,30 @@ export interface components {
         Comment: {
             /** Comment */
             comment?: string | null;
+        };
+        /**
+         * Completion
+         * @description OUT: the day the receiving church confirmed. IN: the day the board voted them in,
+         *     with the details of the letter received.
+         */
+        Completion: {
+            /** Board Minute Ref */
+            board_minute_ref?: string | null;
+            /**
+             * Completed Date
+             * Format: date
+             */
+            completed_date: string;
+            /**
+             * Letter Date
+             * @description IN: the date of that letter
+             */
+            letter_date?: string | null;
+            /**
+             * Letter No
+             * @description IN: the other church's letter number
+             */
+            letter_no?: string | null;
         };
         /** CopyResult */
         CopyResult: {
@@ -3103,6 +3320,11 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * Direction
+         * @enum {string}
+         */
+        Direction: "IN" | "OUT";
         /**
          * Disburse
          * @description Step 5: the treasurer pays an approved request, which makes its voucher.
@@ -3812,6 +4034,14 @@ export interface components {
          * @enum {string}
          */
         Language: "sw" | "en";
+        /** LetterSent */
+        LetterSent: {
+            /**
+             * Letter Date
+             * Format: date
+             */
+            letter_date: string;
+        };
         /**
          * LineType
          * @enum {string}
@@ -5065,6 +5295,113 @@ export interface components {
              */
             token_type: string;
         };
+        /** TransferApproval */
+        TransferApproval: {
+            /** Board Minute Ref */
+            board_minute_ref: string;
+            /**
+             * Board Vote Date
+             * Format: date
+             */
+            board_vote_date: string;
+        };
+        /**
+         * TransferInCreate
+         * @description BR-TRF-05: someone arriving from another church. Either a record that exists (a
+         *     non-member, an inactive or a former member) or a new person, who is registered as a
+         *     non-member until the board votes them in.
+         */
+        TransferInCreate: {
+            /** Member Id */
+            member_id?: number | null;
+            new_member?: components["schemas"]["MemberCreate"] | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Other Church Id
+             * @description The church they come from
+             */
+            other_church_id: number;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Request Date
+             * Format: date
+             */
+            request_date: string;
+        };
+        /** TransferOut */
+        TransferOut: {
+            /** Allowed */
+            allowed: ("approve" | "send_letter" | "complete" | "reject" | "cancel" | "letter")[];
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /** Board Vote Date */
+            board_vote_date: string | null;
+            /** Close Reason */
+            close_reason: string | null;
+            /** Completed Date */
+            completed_date: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
+            direction: components["schemas"]["Direction"];
+            /** Id */
+            id: number;
+            /** Letter Date */
+            letter_date: string | null;
+            /** Letter No */
+            letter_no: string | null;
+            /** Member Id */
+            member_id: number;
+            /** Member Name */
+            member_name: string;
+            /** Member No */
+            member_no: string;
+            member_status: components["schemas"]["MembershipStatus"];
+            /** Notes */
+            notes: string | null;
+            other_church: components["schemas"]["ChurchOut"];
+            /** Reason */
+            reason: string | null;
+            /**
+             * Request Date
+             * Format: date
+             */
+            request_date: string;
+            status: components["schemas"]["TransferStatus"];
+        };
+        /**
+         * TransferOutCreate
+         * @description BR-TRF-01: an active member asks to move to another church.
+         */
+        TransferOutCreate: {
+            /** Member Id */
+            member_id: number;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Other Church Id
+             * @description The receiving church (from /churches)
+             */
+            other_church_id: number;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Request Date
+             * Format: date
+             */
+            request_date: string;
+        };
+        /**
+         * TransferStatus
+         * @enum {string}
+         */
+        TransferStatus: "REQUESTED" | "BOARD_APPROVED" | "LETTER_SENT" | "COMPLETED" | "REJECTED" | "CANCELLED";
         /** UserCreate */
         UserCreate: {
             /** Email */
@@ -9231,6 +9568,343 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoleOut"][];
+                };
+            };
+        };
+    };
+    list_transfers_api_v1_transfers_get: {
+        parameters: {
+            query?: {
+                direction?: components["schemas"]["Direction"] | null;
+                status?: components["schemas"]["TransferStatus"][] | null;
+                open_only?: boolean;
+                member_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_transfer_in_api_v1_transfers_in_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferInCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_transfer_out_api_v1_transfers_out_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferOutCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_transfer_api_v1_transfers__transfer_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_transfer_api_v1_transfers__transfer_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_transfer_api_v1_transfers__transfer_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Closing"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_transfer_api_v1_transfers__transfer_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Completion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transfer_letter_api_v1_transfers__transfer_id__letter_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Barua ya Uhamisho */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_transfer_api_v1_transfers__transfer_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Closing"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_letter_api_v1_transfers__transfer_id__send_letter_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LetterSent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

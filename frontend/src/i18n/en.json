@@ -49,7 +49,8 @@
     "budgets": "Budgets",
     "incomeExpenditure": "Income & Expenditure",
     "leadership": "Leadership",
-    "positions": "Positions"
+    "positions": "Positions",
+    "transfers": "Transfers"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -294,7 +295,21 @@
     "END_DATE_IN_FUTURE": "The last day cannot be in the future.",
     "END_BEFORE_START": "The last day is before they took the post.",
     "REPLACEMENT_SAME_MEMBER": "Choose someone else as successor.",
-    "HISTORY_FILTER_REQUIRED": "Choose a member or a department."
+    "HISTORY_FILTER_REQUIRED": "Choose a member or a department.",
+    "TRANSFER_NOT_FOUND": "This transfer was not found.",
+    "TRANSFER_OPEN": "This member already has a transfer in progress.",
+    "TRANSFER_WRONG_STATUS": "This transfer is not at that step.",
+    "TRANSFER_NO_LETTER": "The letter exists once the board has approved.",
+    "MEMBER_ALREADY_ACTIVE": "This person is already an active member here.",
+    "MEMBER_CANNOT_TRANSFER_IN": "This record cannot be received by transfer.",
+    "REQUEST_DATE_IN_FUTURE": "The request date cannot be in the future.",
+    "BOARD_VOTE_DATE_IN_FUTURE": "The board decision date cannot be in the future.",
+    "BOARD_VOTE_DATE_TOO_EARLY": "The board decision date is before the request.",
+    "LETTER_DATE_IN_FUTURE": "The letter date cannot be in the future.",
+    "LETTER_DATE_TOO_EARLY": "The letter date is before the board decision.",
+    "COMPLETED_DATE_IN_FUTURE": "The completion date cannot be in the future.",
+    "COMPLETED_DATE_TOO_EARLY": "The completion date is before the step before it.",
+    "TRANSFER_MEMBER_NOT_ACTIVE": "This member is no longer active. Withdraw the transfer instead."
   },
   "validation": {
     "required": "Required",
@@ -523,6 +538,18 @@
       "RESIGNED": "Resigned",
       "REPLACED": "Replaced",
       "ENDED": "Term ended"
+    },
+    "transferStatus": {
+      "REQUESTED": "Requested",
+      "BOARD_APPROVED": "Board approved",
+      "LETTER_SENT": "Letter sent",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "direction": {
+      "OUT": "Moving out",
+      "IN": "Moving in"
     }
   },
   "households": {
@@ -1076,9 +1103,6 @@
     "appointTo": "Appoint {{position}}",
     "member": "Member",
     "searchHint": "Type at least two letters of a name, number or phone. Active members only.",
-    "matches": "Matching members",
-    "noMatches": "No active member matches.",
-    "changeMember": "Change",
     "startHintDraft": "Left empty: the first day of the leadership year.",
     "startHintCurrent": "Left empty: today.",
     "since": "since {{date}}",
@@ -1120,5 +1144,69 @@
     "codeInvalid": "Code: capital letters, digits and _ only, starting with a letter (e.g. PIANIST).",
     "retire": "Stop using",
     "reuse": "Use again"
+  },
+  "memberPicker": {
+    "change": "Change",
+    "matches": "Matching members",
+    "none": "Nobody matches."
+  },
+  "transfers": {
+    "title": "Transfers",
+    "explain": "Members moving to other churches and people moving to us. A member moving out stays active until the receiving church confirms.",
+    "newOut": "Transfer out",
+    "newIn": "Transfer in",
+    "titleOut": "{{name}} moves out",
+    "titleIn": "{{name}} moves in",
+    "direction": "Direction",
+    "openOnly": "In progress only",
+    "member": "Member",
+    "otherChurch": "Other church",
+    "toChurch": "Receiving church",
+    "fromChurch": "Church they come from",
+    "requestDate": "Request date",
+    "status": "Status",
+    "letterNo": "Letter number",
+    "letterDate": "Letter date",
+    "boardVoteDate": "Board decision date",
+    "completedDate": "Completed on",
+    "confirmedDate": "Date the other church confirmed",
+    "votedInDate": "Date the board received them",
+    "theirLetterNo": "Their letter number",
+    "theirLetterDate": "Their letter date",
+    "reason": "Reason for moving",
+    "closeReason": "Reason for closing",
+    "recordedBy": "Recorded by",
+    "none": "No transfers.",
+    "all": "All transfers",
+    "record": "Record",
+    "who": "Who is it?",
+    "newPerson": "Someone new",
+    "knownPerson": "Already in the register",
+    "knownHint": "Non-members, inactive or former members only.",
+    "newPersonHint": "They are registered as a non-member until the board receives them.",
+    "newChurch": "New church",
+    "churchName": "Church name",
+    "district": "District",
+    "conference": "Conference",
+    "addChurch": "Add church",
+    "churchNotListed": "Church not on the list?",
+    "approve": "Board approved",
+    "sendLetter": "Letter sent",
+    "completeOut": "Received there",
+    "completeIn": "Board received them",
+    "reject": "Reject",
+    "cancel": "Withdraw",
+    "letter": "Download letter (PDF)",
+    "stillActive": "The member stays active here until the receiving church confirms.",
+    "memberHistory": "Transfers",
+    "noneForMember": "Has not transferred.",
+    "explainStep": {
+      "approve": "Enter the date and minute of the board meeting that approved it. The letter gets its number.",
+      "send_letter": "On what date was {{name}}'s letter sent to the receiving church?",
+      "completeOUT": "The other church confirmed receiving {{name}}. They become \"Transferred out\" from this date.",
+      "completeIN": "The board received {{name}}. They become an active member who joined by transfer from this date.",
+      "reject": "The board turned this request down. Give the reason.",
+      "cancel": "The request is withdrawn (for example the member changed their mind). Give the reason."
+    }
   }
 }

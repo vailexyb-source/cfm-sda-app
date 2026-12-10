@@ -49,7 +49,8 @@
     "budgets": "Bajeti",
     "incomeExpenditure": "Mapato na Matumizi",
     "leadership": "Uongozi",
-    "positions": "Nafasi za uongozi"
+    "positions": "Nafasi za uongozi",
+    "transfers": "Uhamisho"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -294,7 +295,21 @@
     "END_DATE_IN_FUTURE": "Siku ya mwisho haiwezi kuwa ya baadaye.",
     "END_BEFORE_START": "Siku ya mwisho iko kabla hajaanza nafasi hii.",
     "REPLACEMENT_SAME_MEMBER": "Chagua mtu mwingine wa kumrithi.",
-    "HISTORY_FILTER_REQUIRED": "Chagua muumini au idara."
+    "HISTORY_FILTER_REQUIRED": "Chagua muumini au idara.",
+    "TRANSFER_NOT_FOUND": "Uhamisho huu haukupatikana.",
+    "TRANSFER_OPEN": "Muumini huyu tayari ana uhamisho unaoendelea.",
+    "TRANSFER_WRONG_STATUS": "Uhamisho huu hauko kwenye hatua hii.",
+    "TRANSFER_NO_LETTER": "Barua inapatikana baada ya bodi kuridhia.",
+    "MEMBER_ALREADY_ACTIVE": "Mtu huyu tayari ni muumini hai hapa.",
+    "MEMBER_CANNOT_TRANSFER_IN": "Rekodi hii haiwezi kupokelewa kwa uhamisho.",
+    "REQUEST_DATE_IN_FUTURE": "Tarehe ya ombi haiwezi kuwa ya baadaye.",
+    "BOARD_VOTE_DATE_IN_FUTURE": "Tarehe ya uamuzi wa bodi haiwezi kuwa ya baadaye.",
+    "BOARD_VOTE_DATE_TOO_EARLY": "Tarehe ya uamuzi wa bodi iko kabla ya ombi.",
+    "LETTER_DATE_IN_FUTURE": "Tarehe ya barua haiwezi kuwa ya baadaye.",
+    "LETTER_DATE_TOO_EARLY": "Tarehe ya barua iko kabla ya uamuzi wa bodi.",
+    "COMPLETED_DATE_IN_FUTURE": "Tarehe ya kukamilika haiwezi kuwa ya baadaye.",
+    "COMPLETED_DATE_TOO_EARLY": "Tarehe ya kukamilika iko kabla ya hatua iliyotangulia.",
+    "TRANSFER_MEMBER_NOT_ACTIVE": "Muumini huyu si hai tena. Sitisha uhamisho huu badala yake."
   },
   "validation": {
     "required": "Inahitajika",
@@ -523,6 +538,18 @@
       "RESIGNED": "Amejiuzulu",
       "REPLACED": "Amebadilishwa",
       "ENDED": "Muda umeisha"
+    },
+    "transferStatus": {
+      "REQUESTED": "Limeombwa",
+      "BOARD_APPROVED": "Bodi imeridhia",
+      "LETTER_SENT": "Barua imetumwa",
+      "COMPLETED": "Limekamilika",
+      "REJECTED": "Limekataliwa",
+      "CANCELLED": "Limesitishwa"
+    },
+    "direction": {
+      "OUT": "Anahama kwenda",
+      "IN": "Anahamia kwetu"
     }
   },
   "households": {
@@ -1076,9 +1103,6 @@
     "appointTo": "Weka {{position}}",
     "member": "Muumini",
     "searchHint": "Andika angalau herufi mbili za jina, namba au simu. Ni waumini hai tu.",
-    "matches": "Waumini wanaolingana",
-    "noMatches": "Hakuna muumini hai anayelingana.",
-    "changeMember": "Badilisha",
     "startHintDraft": "Ukiacha wazi: siku ya kuanza mwaka wa uongozi.",
     "startHintCurrent": "Ukiacha wazi: leo.",
     "since": "tangu {{date}}",
@@ -1120,5 +1144,69 @@
     "codeInvalid": "Msimbo: herufi kubwa, namba na _ tu, kuanzia na herufi (mfano MPIGA_KINANDA).",
     "retire": "Acha kutumia",
     "reuse": "Tumia tena"
+  },
+  "memberPicker": {
+    "change": "Badilisha",
+    "matches": "Waumini wanaolingana",
+    "none": "Hakuna anayelingana."
+  },
+  "transfers": {
+    "title": "Uhamisho",
+    "explain": "Waumini wanaohamia makanisa mengine na wanaohamia kwetu. Muumini anayehama anabaki hai hadi kanisa linalompokea lithibitishe.",
+    "newOut": "Uhamisho wa kwenda",
+    "newIn": "Uhamisho wa kuja",
+    "titleOut": "{{name}} anahama",
+    "titleIn": "{{name}} anahamia kwetu",
+    "direction": "Upande",
+    "openOnly": "Yanayoendelea tu",
+    "member": "Muumini",
+    "otherChurch": "Kanisa jingine",
+    "toChurch": "Kanisa analohamia",
+    "fromChurch": "Kanisa analotoka",
+    "requestDate": "Tarehe ya ombi",
+    "status": "Hali",
+    "letterNo": "Namba ya barua",
+    "letterDate": "Tarehe ya barua",
+    "boardVoteDate": "Tarehe ya uamuzi wa bodi",
+    "completedDate": "Tarehe ya kukamilika",
+    "confirmedDate": "Tarehe kanisa jingine lilipothibitisha",
+    "votedInDate": "Tarehe bodi ilipompokea",
+    "theirLetterNo": "Namba ya barua yao",
+    "theirLetterDate": "Tarehe ya barua yao",
+    "reason": "Sababu ya kuhama",
+    "closeReason": "Sababu ya kufunga",
+    "recordedBy": "Imerekodiwa na",
+    "none": "Hakuna uhamisho.",
+    "all": "Uhamisho wote",
+    "record": "Rekodi",
+    "who": "Ni nani?",
+    "newPerson": "Mtu mpya",
+    "knownPerson": "Yupo tayari kwenye rejista",
+    "knownHint": "Wasio washiriki, wasioshiriki tena au waliowahi kuhama tu.",
+    "newPersonHint": "Atasajiliwa kama si mshiriki hadi bodi itakapompokea.",
+    "newChurch": "Kanisa jipya",
+    "churchName": "Jina la kanisa",
+    "district": "Mtaa",
+    "conference": "Konferensi",
+    "addChurch": "Ongeza kanisa",
+    "churchNotListed": "Kanisa halipo kwenye orodha?",
+    "approve": "Bodi imeridhia",
+    "sendLetter": "Barua imetumwa",
+    "completeOut": "Amepokelewa huko",
+    "completeIn": "Bodi imempokea",
+    "reject": "Kataa",
+    "cancel": "Sitisha",
+    "letter": "Pakua barua (PDF)",
+    "stillActive": "Muumini anabaki hai hapa hadi kanisa linalompokea lithibitishe.",
+    "memberHistory": "Uhamisho",
+    "noneForMember": "Hajawahi kuhama.",
+    "explainStep": {
+      "approve": "Andika tarehe na kumbukumbu ya kikao cha bodi kilichoridhia. Barua itapata namba yake.",
+      "send_letter": "Barua ya {{name}} imetumwa kwa kanisa linalompokea tarehe gani?",
+      "completeOUT": "Kanisa jingine limethibitisha kumpokea {{name}}. Atakuwa \"Amehama\" kuanzia tarehe hii.",
+      "completeIN": "Bodi imempokea {{name}}. Atakuwa muumini hai aliyejiunga kwa uhamisho kuanzia tarehe hii.",
+      "reject": "Bodi imekataa ombi hili. Andika sababu.",
+      "cancel": "Ombi linasitishwa (kwa mfano muumini amebadili nia). Andika sababu."
+    }
   }
 }

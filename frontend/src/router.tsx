@@ -34,6 +34,8 @@ import {
   ExpenditurePage,
   BudgetsPage,
   TermsPage,
+  TransfersPage,
+  TransferPage,
   TermPage,
   PositionsPage,
   BudgetPage,
@@ -43,6 +45,7 @@ import {
 } from './lazyPages'
 import { BANKING_READERS } from './features/banking/api'
 import { BUDGET_READERS } from './features/budgets/api'
+import { TRANSFER_READERS } from './features/transfers/api'
 import { RECEIPT_READERS } from './features/receipts/api'
 import { FINANCIAL_REPORTS } from './features/reports/api'
 import { PERIOD_READERS } from './features/periods/api'
@@ -104,6 +107,22 @@ export const routes: RouteObject[] = [
               <MemberScreen write>
                 <MemberFormPage />
               </MemberScreen>
+            ),
+          },
+          {
+            path: 'transfers',
+            element: (
+              <RequirePermission code={TRANSFER_READERS} wholeChurch>
+                <TransfersPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'transfers/:id',
+            element: (
+              <RequirePermission code={TRANSFER_READERS} wholeChurch>
+                <TransferPage />
+              </RequirePermission>
             ),
           },
           {

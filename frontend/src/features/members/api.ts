@@ -186,3 +186,15 @@ export function useChurches() {
     queryFn: () => unwrap(api.GET('/api/v1/churches')),
   })
 }
+
+/** Members whose name, number or phone match, with one of these statuses (a picker). */
+export function useMemberSearch(q: string, statuses: MembershipStatus[]) {
+  return useQuery({
+    queryKey: ['members', 'search', q, statuses],
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/v1/members', { params: { query: { q, status: statuses, page_size: 8 } } }),
+      ),
+    enabled: q.trim().length >= 2,
+  })
+}

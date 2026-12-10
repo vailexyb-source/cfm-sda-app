@@ -743,3 +743,22 @@ async def current_leaders(
         )
         for r in rows
     ]
+
+
+async def current_office_holders(session: AsyncSession, code: str) -> list[str]:
+    """Names of who holds a church office (no department) now, e.g. "CLERK": for the
+    signature lines of letters and reports."""
+    rows = await session.execute(
+        select(Member)
+        .join(LeaderAppointment, LeaderAppointment.member_id == Member.id)
+        .join(LeadershipTerm, LeadershipTerm.id == LeaderAppointment.term_id)
+        .join(Position, Position.id == LeaderAppointment.position_id)
+        .where(
+            LeadershipTerm.status == TermStatus.CURRENT,
+            LeaderAppointment.status == AppointmentStatus.ACTIVE,
+            Position.department_id.is_(None),
+            Position.code == code,
+        )
+        .order_by(LeaderAppointment.start_date, LeaderAppointment.id)
+    )
+    return [full_name(m) for m in rows.scalars()]

@@ -103,3 +103,9 @@ export const TermPage = lazy(() =>
 export const PositionsPage = lazy(() =>
   import('./features/leadership/PositionsPage').then((m) => ({ default: m.PositionsPage })),
 )
+export const TransfersPage = lazy(() =>
+  import('./features/transfers/TransfersPage').then((m) => ({ default: m.TransfersPage })),
+)
+export const TransferPage = lazy(() =>
+  import('./features/transfers/TransferPage').then((m) => ({ default: m.TransferPage })),
+)

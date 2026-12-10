@@ -12,6 +12,7 @@ from pydantic import AfterValidator, Field
 from app.core.text import clean, clean_required, normalize_phone
 
 OptText30 = Annotated[Annotated[str, Field(max_length=30)] | None, AfterValidator(clean)]
+OptText40 = Annotated[Annotated[str, Field(max_length=40)] | None, AfterValidator(clean)]
 OptText60 = Annotated[Annotated[str, Field(max_length=60)] | None, AfterValidator(clean)]
 OptText100 = Annotated[Annotated[str, Field(max_length=100)] | None, AfterValidator(clean)]
 OptText150 = Annotated[Annotated[str, Field(max_length=150)] | None, AfterValidator(clean)]

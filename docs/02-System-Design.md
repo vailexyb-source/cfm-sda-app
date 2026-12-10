@@ -144,7 +144,8 @@ backend/
 | GET | `/members/{id}/history` · `/members/{id}/giving` | `members.read` · `giving.read` |
 | GET | `/members/duplicates?first_name=&last_name=&date_of_birth=&phone=&exclude_id=` | `members.write` |
 | GET | `/members/export?format=xlsx` (same filters as the list; audited) · `/members/stats` | `members.read` (whole church) |
-| GET/POST | `/transfers` | `transfers.manage` |
+| GET | `/transfers` (`?direction=&status=&open_only=&member_id=`) · `/transfers/{id}` | `transfers.manage`, or `members.read` for the whole church |
+| POST | `/transfers/out` · `/transfers/in` (an existing record, or a new person registered on the way) | `transfers.manage` |
 | POST | `/transfers/{id}/approve` · `/send-letter` · `/complete` · `/reject` · `/cancel` | `transfers.manage` |
 | GET | `/transfers/{id}/letter.pdf` | `transfers.manage` |
 | GET/POST | `/baptism-events`, `/baptism-events/{id}` | `baptisms.manage` |

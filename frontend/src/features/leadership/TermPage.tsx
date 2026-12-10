@@ -25,7 +25,8 @@ import {
   type Skipped,
   type TermDetail,
 } from './api'
-import { AppointmentDates, MemberPicker, TermStatusPill, type ChosenMember } from './parts'
+import { MemberPicker, type ChosenMember } from '../members/MemberPicker'
+import { AppointmentDates, TermStatusPill } from './parts'
 
 type Dialogs =
   | { kind: 'edit' }

@@ -26,6 +26,7 @@ from app.modules.members.router import router as members_router
 from app.modules.periods.router import router as periods_router
 from app.modules.receipts.router import router as receipts_router
 from app.modules.reports.router import router as reports_router
+from app.modules.transfers.router import router as transfers_router
 from app.modules.users.router import router as users_router
 
 API_PREFIX = "/api/v1"
@@ -74,6 +75,7 @@ def create_app() -> FastAPI:
     api.include_router(departments_router)
     api.include_router(leadership_router)
     api.include_router(members_router)
+    api.include_router(transfers_router)
     api.include_router(finance_config_router)
     api.include_router(receipts_router)
     api.include_router(banking_router)

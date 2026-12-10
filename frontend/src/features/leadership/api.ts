@@ -171,17 +171,3 @@ export function useUpdatePosition() {
     onSuccess: () => client.invalidateQueries({ queryKey: ['positions'] }),
   })
 }
-
-/** Active members whose name, number or phone match: for choosing a leader. */
-export function useActiveMemberSearch(q: string) {
-  return useQuery({
-    queryKey: ['members', 'active-search', q],
-    queryFn: () =>
-      unwrap(
-        api.GET('/api/v1/members', {
-          params: { query: { q, status: ['ACTIVE'], page_size: 8 } },
-        }),
-      ),
-    enabled: q.trim().length >= 2,
-  })
-}

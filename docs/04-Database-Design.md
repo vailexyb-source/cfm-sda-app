@@ -347,13 +347,20 @@ CREATE TABLE membership_transfers (
   status           ENUM('REQUESTED','BOARD_APPROVED','LETTER_SENT','COMPLETED','REJECTED','CANCELLED')
                      NOT NULL DEFAULT 'REQUESTED',
   completed_date   DATE NULL,
+  close_reason     VARCHAR(500) NULL,        -- why it was rejected or withdrawn
   notes            TEXT NULL,
+  -- 1 while the transfer is open, NULL once closed: one open transfer per member
+  open_flag        TINYINT GENERATED ALWAYS AS
+                     (IF(status IN ('REQUESTED','BOARD_APPROVED','LETTER_SENT'), 1, NULL)) STORED,
   created_at       DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   updated_at       DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
   created_by       BIGINT UNSIGNED NULL,
   updated_by       BIGINT UNSIGNED NULL,
+  UNIQUE KEY uq_transfers_one_open (member_id, open_flag),
   KEY ix_transfers_member (member_id),
   KEY ix_transfers_status (status),
+  -- a transfer in has no board or letter steps
+  CONSTRAINT in_steps CHECK (direction = 'OUT' OR status IN ('REQUESTED','COMPLETED','REJECTED','CANCELLED')),
   FOREIGN KEY (member_id) REFERENCES members(id),
   FOREIGN KEY (other_church_id) REFERENCES churches(id)
 );

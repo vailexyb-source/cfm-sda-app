@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>Barua ya Uhamisho {{ transfer.letter_no }}</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 18mm 18mm 18mm 18mm;
+    @bottom-right { content: "{{ transfer.letter_no }}"; font-size: 7pt; color: #64748b; }
+  }
+  body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 10pt; color: #0f172a; line-height: 1.45; }
+  header { text-align: center; border-bottom: 1.2pt solid #0f172a; padding-bottom: 3mm; margin-bottom: 6mm; }
+  header p { margin: 0.5mm 0; }
+  .sda { font-size: 12pt; font-weight: bold; }
+  .church { font-size: 11pt; font-weight: bold; }
+  .contact { font-size: 8.5pt; color: #334155; }
+  .refs { display: flex; justify-content: space-between; margin-bottom: 6mm; }
+  .to p { margin: 0; }
+  h1 { font-size: 11pt; text-align: center; text-decoration: underline; margin: 6mm 0 4mm; }
+  table.details { border-collapse: collapse; margin: 3mm 0 4mm; }
+  table.details td { padding: 0.8mm 4mm 0.8mm 0; vertical-align: top; }
+  table.details td.label { color: #334155; white-space: nowrap; }
+  .signatures { width: 100%; margin-top: 16mm; border-collapse: collapse; }
+  .signatures td { width: 50%; padding-right: 10mm; vertical-align: bottom; }
+  .line { border-bottom: 0.6pt solid #0f172a; height: 10mm; }
+  .caption { font-size: 8.5pt; color: #334155; }
+  .slip { margin-top: 12mm; border-top: 0.8pt dashed #64748b; padding-top: 4mm; font-size: 9pt; }
+  .slip h2 { font-size: 10pt; margin: 0 0 2mm; }
+</style>
+</head>
+<body>
+<header>
+  <p class="sda">KANISA LA WAADVENTISTA WA SABATO</p>
+  <p class="church">{{ profile.name }}</p>
+  <p class="contact">
+    {% if profile.district_name %}Mtaa wa {{ profile.district_name }}{% endif %}
+    {% if profile.conference_name %} · {{ profile.conference_name }}{% endif %}
+  </p>
+  <p class="contact">
+    {{ profile.address or "" }}{% if profile.phone %} · Simu: {{ profile.phone }}{% endif %}{% if profile.email %} · {{ profile.email }}{% endif %}
+  </p>
+</header>
+
+<div class="refs">
+  <div>Kumb. Na.: <strong>{{ transfer.letter_no }}</strong></div>
+  <div>Tarehe: {{ letter_date | dmy }}</div>
+</div>
+
+<div class="to">
+  <p>Kwa Karani wa Kanisa,</p>
+  <p><strong>{{ church.name }}</strong></p>
+  {% if church.district_name %}<p>Mtaa wa {{ church.district_name }}</p>{% endif %}
+  {% if church.conference_name %}<p>{{ church.conference_name }}</p>{% endif %}
+  {% if church.address %}<p>{{ church.address }}</p>{% endif %}
+</div>
+
+<h1>YAH: BARUA YA UHAMISHO WA USHIRIKA</h1>
+
+<p>Ndugu wapendwa katika Kristo,</p>
+
+<p>Kwa barua hii tunawajulisha kwamba muumini aliyetajwa hapa chini, ambaye ni mshiriki
+halali wa kanisa letu, ameomba kuhamishia ushirika wake kwenu. Bodi ya kanisa iliridhia
+ombi hili tarehe {{ transfer.board_vote_date | dmy }}{% if transfer.board_minute_ref %}
+(kumbukumbu ya kikao: {{ transfer.board_minute_ref }}){% endif %}.</p>
+
+<table class="details">
+  <tr><td class="label">Jina kamili</td><td><strong>{{ member_name }}</strong></td></tr>
+  <tr><td class="label">Namba ya muumini</td><td>{{ member.member_no }}</td></tr>
+  <tr><td class="label">Jinsia</td><td>{{ gender }}</td></tr>
+  {% if member.date_of_birth %}<tr><td class="label">Tarehe ya kuzaliwa</td><td>{{ member.date_of_birth | dmy }}</td></tr>{% endif %}
+  {% if marital %}<tr><td class="label">Hali ya ndoa</td><td>{{ marital }}</td></tr>{% endif %}
+  {% if member.baptism_date %}<tr><td class="label">Tarehe ya ubatizo</td><td>{{ member.baptism_date | dmy }}{% if member.baptism_place %}, {{ member.baptism_place }}{% endif %}</td></tr>{% endif %}
+  {% if member.baptized_by %}<tr><td class="label">Alibatizwa na</td><td>{{ member.baptized_by }}</td></tr>{% endif %}
+  {% if member.join_date %}<tr><td class="label">Alijiunga nasi</td><td>{{ member.join_date | dmy }}</td></tr>{% endif %}
+</table>
+
+<p>Tunaomba mumpokee kama mshiriki wa kanisa lenu na mtuthibitishie kupokelewa kwake kwa
+kujaza na kuturudishia sehemu ya chini ya barua hii. Hadi tutakapopokea uthibitisho huo,
+ataendelea kuhesabiwa kama mshiriki wa kanisa letu.</p>
+
+<p>Wenu katika huduma ya Bwana,</p>
+
+<table class="signatures">
+  <tr>
+    <td><div class="line"></div><div class="caption">Karani wa Kanisa{% if clerk %}: {{ clerk }}{% endif %}</div></td>
+    <td><div class="line"></div><div class="caption">Mchungaji wa Kanisa</div></td>
+  </tr>
+</table>
+
+<div class="slip">
+  <h2>UTHIBITISHO WA KUPOKELEWA (urudishwe kwa {{ profile.name }}, Kumb. {{ transfer.letter_no }})</h2>
+  <p>Tunathibitisha kwamba <strong>{{ member_name }}</strong> amepokelewa kama mshiriki wa
+  kanisa la ______________________________ tarehe ____________________.</p>
+  <table class="signatures">
+    <tr>
+      <td><div class="line"></div><div class="caption">Karani wa kanisa linalompokea</div></td>
+      <td><div class="line"></div><div class="caption">Muhuri na tarehe</div></td>
+    </tr>
+  </table>
+</div>
+</body>
+</html>

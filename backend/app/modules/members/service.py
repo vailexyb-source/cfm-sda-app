@@ -90,6 +90,16 @@ def _values(data: MemberCreate | MemberUpdate, *, exclude_unset: bool) -> dict[s
 async def create_member(
     session: AsyncSession, ctx: RequestContext, actor: Principal, data: MemberCreate, today: date
 ) -> Member:
+    member = await register(session, ctx, actor, data, today)
+    await session.commit()
+    await session.refresh(member)
+    return member
+
+
+async def register(
+    session: AsyncSession, ctx: RequestContext, actor: Principal, data: MemberCreate, today: date
+) -> Member:
+    """A new member record with its first status row and audit entry; not committed."""
     member = Member(**_values(data, exclude_unset=False), created_by=actor.user_id)
     await _check(session, member, today)
     # Last, so the number sequence is locked only for the rest of this transaction.
@@ -115,8 +125,6 @@ async def create_member(
         user_id=actor.user_id,
         after=snapshot(member),
     )
-    await session.commit()
-    await session.refresh(member)
     return member
 
 
@@ -153,6 +161,38 @@ async def update_member(
     return member
 
 
+async def apply_status(
+    session: AsyncSession,
+    member: Member,
+    status: MembershipStatus,
+    effective_date: date,
+    reason: str,
+    board_minute_ref: str | None,
+    actor_id: int,
+) -> int:
+    """Changes the status and records it in the status history (BR-MEM-05); someone no
+    longer active stops leading in the current term (BRL-09). Does not commit or audit.
+    Returns how many leadership posts ended."""
+    old = member.membership_status
+    member.membership_status = status
+    member.updated_by = actor_id
+    ended_posts = 0
+    if old == MembershipStatus.ACTIVE and status != MembershipStatus.ACTIVE:
+        ended_posts = await leadership.end_for_member(session, member.id, effective_date, status)
+    session.add(
+        MemberStatusHistory(
+            member_id=member.id,
+            from_status=old.value,
+            to_status=status.value,
+            effective_date=effective_date,
+            reason=reason,
+            board_minute_ref=board_minute_ref,
+            changed_by=actor_id,
+        )
+    )
+    return ended_posts
+
+
 async def change_status(
     session: AsyncSession,
     ctx: RequestContext,
@@ -168,24 +208,14 @@ async def change_status(
     if data.effective_date > today:
         raise business_rule("EFFECTIVE_DATE_IN_FUTURE", "The effective date is in the future")
     old = member.membership_status
-    member.membership_status = data.status
-    member.updated_by = actor.user_id
-    ended_posts = 0
-    if old == MembershipStatus.ACTIVE:
-        # BRL-09: someone no longer active stops leading in the current term.
-        ended_posts = await leadership.end_for_member(
-            session, member.id, data.effective_date, data.status
-        )
-    session.add(
-        MemberStatusHistory(
-            member_id=member.id,
-            from_status=old.value,
-            to_status=data.status.value,
-            effective_date=data.effective_date,
-            reason=data.reason,
-            board_minute_ref=data.board_minute_ref,
-            changed_by=actor.user_id,
-        )
+    ended_posts = await apply_status(
+        session,
+        member,
+        data.status,
+        data.effective_date,
+        data.reason,
+        data.board_minute_ref,
+        actor.user_id,
     )
     audit.record(
         session,
