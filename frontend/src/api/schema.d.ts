@@ -133,6 +133,211 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/asset-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Categories */
+        get: operations["list_categories_api_v1_asset_categories_get"];
+        put?: never;
+        /** Create Category */
+        post: operations["create_category_api_v1_asset_categories_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/asset-categories/{category_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Category */
+        patch: operations["update_category_api_v1_asset_categories__category_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/asset-disposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Disposals
+         * @description Newest first. date_from/date_to: by disposal date, i.e. completed disposals of a
+         *     period (BR-AST-07).
+         */
+        get: operations["list_disposals_api_v1_asset_disposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/asset-disposals/{disposal_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Disposal
+         * @description By the Pastor or Head Elder, with the board minute.
+         */
+        post: operations["approve_disposal_api_v1_asset_disposals__disposal_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/asset-disposals/{disposal_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Disposal
+         * @description Withdrawn before completion; the asset returns to its status before.
+         */
+        post: operations["cancel_disposal_api_v1_asset_disposals__disposal_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/asset-disposals/{disposal_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Disposal
+         * @description The asset becomes Disposed and is not changed any more (BRL-10).
+         */
+        post: operations["complete_disposal_api_v1_asset_disposals__disposal_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/asset-disposals/{disposal_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Disposal
+         * @description With a comment; the asset returns to its status before.
+         */
+        post: operations["reject_disposal_api_v1_asset_disposals__disposal_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Assets
+         * @description The register in the reader's scope, by tag, with the listed assets' total cost
+         *     (BR-AST-07). expiring_within_days: assets with an expiry date up to that many days
+         *     ahead, expired ones included (BR-AST-03; never those without an expiry, BRL-11).
+         *     expiring=true: the same within the church's alert days (settings).
+         */
+        get: operations["list_assets_api_v1_assets_get"];
+        put?: never;
+        /** Create Asset */
+        post: operations["create_asset_api_v1_assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Asset
+         * @description With its history (BR-AST-04) and disposals.
+         */
+        get: operations["get_asset_api_v1_assets__asset_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Asset
+         * @description The treasurer or administrator changes any field; the person keeping the asset
+         *     changes its condition and location only. Disposed assets do not change (BRL-10).
+         */
+        patch: operations["update_asset_api_v1_assets__asset_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assets/{asset_id}/disposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Disposal
+         * @description BR-AST-05: the asset is pending disposal until it is decided.
+         */
+        post: operations["request_disposal_api_v1_assets__asset_id__disposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-logs": {
         parameters: {
             query?: never;
@@ -2375,6 +2580,11 @@ export interface components {
              */
             recipient_name?: string | null;
         };
+        /**
+         * AcquisitionMethod
+         * @enum {string}
+         */
+        AcquisitionMethod: "PURCHASE" | "DONATION" | "CONSTRUCTION" | "OTHER";
         /** ActionOut */
         ActionOut: {
             /**
@@ -2492,6 +2702,197 @@ export interface components {
              * @description The board minute that approved it
              */
             board_minute_ref: string;
+        };
+        /**
+         * AssetCreate
+         * @description BR-AST-01: the tag is given from the category.
+         */
+        AssetCreate: {
+            /** Acquisition Date */
+            acquisition_date?: string | null;
+            acquisition_method: components["schemas"]["AcquisitionMethod"];
+            /** Category Id */
+            category_id: number;
+            /** @default GOOD */
+            condition: components["schemas"]["Condition"];
+            /** Cost */
+            cost?: number | string | null;
+            /** Custodian Member Id */
+            custodian_member_id?: number | null;
+            /** Department Id */
+            department_id?: number | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Expiry Date
+             * @description Optional (BR-AST-02)
+             */
+            expiry_date?: string | null;
+            expiry_type?: components["schemas"]["ExpiryType"] | null;
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Quantity
+             * @default 1
+             */
+            quantity: number;
+            /** Serial No */
+            serial_no?: string | null;
+            /** Supplier Or Donor */
+            supplier_or_donor?: string | null;
+        };
+        /** AssetEventOut */
+        AssetEventOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            event_type: components["schemas"]["EventType"];
+            /** Id */
+            id: number;
+            /** New Value */
+            new_value: string | null;
+            /** Note */
+            note: string | null;
+            /** Old Value */
+            old_value: string | null;
+        };
+        /** AssetList */
+        AssetList: {
+            /** Expiry Alert Days */
+            expiry_alert_days: number;
+            /** Items */
+            items: components["schemas"]["AssetListItem"][];
+            /**
+             * Total Cost
+             * @description Sum of the listed assets' cost (BR-AST-07)
+             */
+            total_cost: string;
+        };
+        /** AssetListItem */
+        AssetListItem: {
+            /** Asset Tag */
+            asset_tag: string;
+            category: components["schemas"]["Ref"];
+            condition: components["schemas"]["Condition"];
+            /** Cost */
+            cost: string | null;
+            custodian: components["schemas"]["Ref"] | null;
+            department: components["schemas"]["DepartmentRef"] | null;
+            /** Expires In Days */
+            expires_in_days: number | null;
+            /** Expiry Date */
+            expiry_date: string | null;
+            expiry_type: components["schemas"]["ExpiryType"] | null;
+            /** Id */
+            id: number;
+            /** Location */
+            location: string | null;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            status: components["schemas"]["AssetStatus"];
+        };
+        /** AssetOut */
+        AssetOut: {
+            /** Acquisition Date */
+            acquisition_date: string | null;
+            acquisition_method: components["schemas"]["AcquisitionMethod"];
+            /** Allowed */
+            allowed: ("edit" | "edit_custody" | "dispose")[];
+            /** Asset Tag */
+            asset_tag: string;
+            category: components["schemas"]["Ref"];
+            condition: components["schemas"]["Condition"];
+            /** Cost */
+            cost: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string | null;
+            custodian: components["schemas"]["Ref"] | null;
+            department: components["schemas"]["DepartmentRef"] | null;
+            /** Description */
+            description: string | null;
+            /** Disposals */
+            disposals: components["schemas"]["DisposalOut"][];
+            /** Events */
+            events: components["schemas"]["AssetEventOut"][];
+            /** Expires In Days */
+            expires_in_days: number | null;
+            /** Expiry Alert Days */
+            expiry_alert_days: number;
+            /** Expiry Date */
+            expiry_date: string | null;
+            expiry_type: components["schemas"]["ExpiryType"] | null;
+            /** Id */
+            id: number;
+            /** Location */
+            location: string | null;
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Serial No */
+            serial_no: string | null;
+            status: components["schemas"]["AssetStatus"];
+            /** Supplier Or Donor */
+            supplier_or_donor: string | null;
+        };
+        /**
+         * AssetStatus
+         * @enum {string}
+         */
+        AssetStatus: "ACTIVE" | "UNDER_REPAIR" | "LOST" | "PENDING_DISPOSAL" | "DISPOSED";
+        /**
+         * AssetUpdate
+         * @description PATCH: only the fields sent change. Someone looking after the asset (custodian)
+         *     changes only its condition and location. `note` goes with the history entries.
+         */
+        AssetUpdate: {
+            /** Acquisition Date */
+            acquisition_date?: string | null;
+            acquisition_method?: components["schemas"]["AcquisitionMethod"] | null;
+            condition?: components["schemas"]["Condition"] | null;
+            /** Cost */
+            cost?: number | string | null;
+            /** Custodian Member Id */
+            custodian_member_id?: number | null;
+            /** Department Id */
+            department_id?: number | null;
+            /** Description */
+            description?: string | null;
+            /** Expiry Date */
+            expiry_date?: string | null;
+            expiry_type?: components["schemas"]["ExpiryType"] | null;
+            /** Location */
+            location?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Quantity */
+            quantity?: number | null;
+            /** Serial No */
+            serial_no?: string | null;
+            /** Status */
+            status?: ("ACTIVE" | "UNDER_REPAIR" | "LOST") | null;
+            /** Supplier Or Donor */
+            supplier_or_donor?: string | null;
         };
         /** AuditLogOut */
         AuditLogOut: {
@@ -3068,6 +3469,27 @@ export interface components {
                 [key: string]: number;
             } | null;
         };
+        /** CategoryCreate */
+        CategoryCreate: {
+            /**
+             * Code
+             * @description 2-6 capital letters, used in asset tags
+             */
+            code: string;
+            /** Name */
+            name: string;
+        };
+        /** CategoryOut */
+        CategoryOut: {
+            /** Code */
+            code: string;
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Name */
+            name: string;
+        };
         /**
          * CategoryRules
          * @description A category's whole split history, newest first, and its open proposal.
@@ -3078,6 +3500,16 @@ export interface components {
             proposals: components["schemas"]["ProposalOut"][];
             /** Rules */
             rules: components["schemas"]["RuleOut"][];
+        };
+        /**
+         * CategoryUpdate
+         * @description The code stays: it is part of the tags already given.
+         */
+        CategoryUpdate: {
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Name */
+            name?: string | null;
         };
         /** ChurchCreate */
         ChurchCreate: {
@@ -3246,6 +3678,11 @@ export interface components {
              */
             letter_no?: string | null;
         };
+        /**
+         * Condition
+         * @enum {string}
+         */
+        Condition: "NEW" | "GOOD" | "FAIR" | "POOR" | "DAMAGED";
         /** CopyResult */
         CopyResult: {
             /** Skipped */
@@ -3329,6 +3766,15 @@ export interface components {
             id: number;
             /** Is Active */
             is_active: boolean;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
+        /** DepartmentRef */
+        DepartmentRef: {
+            /** Id */
+            id: number;
             /** Name En */
             name_en: string;
             /** Name Sw */
@@ -3508,6 +3954,95 @@ export interface components {
              */
             pv_date: string;
         };
+        /** DisposalClosing */
+        DisposalClosing: {
+            /** Reason */
+            reason: string;
+        };
+        /** DisposalCompletion */
+        DisposalCompletion: {
+            /** Actual Proceeds */
+            actual_proceeds?: number | string | null;
+            /** Buyer Recipient */
+            buyer_recipient?: string | null;
+            /**
+             * Disposal Date
+             * Format: date
+             */
+            disposal_date: string;
+        };
+        /** DisposalCreate */
+        DisposalCreate: {
+            /** Expected Proceeds */
+            expected_proceeds?: number | string | null;
+            method: components["schemas"]["DisposalMethod"];
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * DisposalDecision
+         * @description Approval needs the board minute (BR-AST-05); a rejection needs a comment.
+         */
+        DisposalDecision: {
+            /** Board Minute Ref */
+            board_minute_ref?: string | null;
+            /** Comment */
+            comment?: string | null;
+        };
+        /**
+         * DisposalMethod
+         * @enum {string}
+         */
+        DisposalMethod: "SALE" | "DONATION" | "SCRAP" | "WRITE_OFF" | "THEFT_LOSS" | "TRADE_IN";
+        /** DisposalOut */
+        DisposalOut: {
+            /** Actual Proceeds */
+            actual_proceeds: string | null;
+            /** Allowed */
+            allowed: ("approve" | "reject" | "complete" | "cancel")[];
+            /** Asset Id */
+            asset_id: number;
+            /** Asset Name */
+            asset_name: string;
+            /** Asset Tag */
+            asset_tag: string;
+            /** Board Minute Ref */
+            board_minute_ref: string | null;
+            /** Buyer Recipient */
+            buyer_recipient: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Closed At */
+            closed_at: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By Name */
+            decided_by_name: string | null;
+            /** Decision Comment */
+            decision_comment: string | null;
+            /** Disposal Date */
+            disposal_date: string | null;
+            /** Expected Proceeds */
+            expected_proceeds: string | null;
+            /** Id */
+            id: number;
+            method: components["schemas"]["DisposalMethod"];
+            /** Reason */
+            reason: string;
+            /**
+             * Requested At
+             * Format: date-time
+             */
+            requested_at: string;
+            /** Requested By Name */
+            requested_by_name: string | null;
+            status: components["schemas"]["DisposalStatus"];
+        };
+        /**
+         * DisposalStatus
+         * @enum {string}
+         */
+        DisposalStatus: "REQUESTED" | "APPROVED" | "REJECTED" | "COMPLETED" | "CANCELLED";
         /** DuplicateOut */
         DuplicateOut: {
             member: components["schemas"]["MemberListItem"];
@@ -3579,6 +4114,11 @@ export interface components {
             officiating_pastor: string;
         };
         /**
+         * EventType
+         * @enum {string}
+         */
+        EventType: "CREATED" | "CONDITION" | "LOCATION" | "CUSTODIAN" | "STATUS" | "REPAIR" | "EXPIRY_RENEWED" | "NOTE";
+        /**
          * EventUpdate
          * @description PATCH: once people are recorded, only the notes change (their records carry the
          *     event's date, place and pastor).
@@ -3615,6 +4155,11 @@ export interface components {
             /** Vouchers */
             vouchers: components["schemas"]["VoucherOut"][];
         };
+        /**
+         * ExpiryType
+         * @enum {string}
+         */
+        ExpiryType: "WARRANTY" | "INSURANCE" | "LICENSE" | "REGISTRATION" | "CERTIFICATE" | "OTHER";
         /** FieldChange */
         FieldChange: {
             /** After */
@@ -6111,6 +6656,437 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppointmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_categories_api_v1_asset_categories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"][];
+                };
+            };
+        };
+    };
+    create_category_api_v1_asset_categories_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_category_api_v1_asset_categories__category_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                category_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_disposals_api_v1_asset_disposals_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["DisposalStatus"][] | null;
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisposalOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_disposal_api_v1_asset_disposals__disposal_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                disposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposalDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_disposal_api_v1_asset_disposals__disposal_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                disposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposalClosing"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_disposal_api_v1_asset_disposals__disposal_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                disposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposalCompletion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_disposal_api_v1_asset_disposals__disposal_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                disposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposalDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_assets_api_v1_assets_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                category_id?: number | null;
+                department_id?: number | null;
+                status?: components["schemas"]["AssetStatus"][] | null;
+                expiring_within_days?: number | null;
+                expiring?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_asset_api_v1_assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_asset_api_v1_assets__asset_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_asset_api_v1_assets__asset_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_disposal_api_v1_assets__asset_id__disposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisposalCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisposalOut"];
                 };
             };
             /** @description Validation Error */

@@ -109,6 +109,18 @@ export const TransfersPage = lazy(() =>
 export const TransferPage = lazy(() =>
   import('./features/transfers/TransferPage').then((m) => ({ default: m.TransferPage })),
 )
+export const AssetsPage = lazy(() =>
+  import('./features/assets/AssetsPage').then((m) => ({ default: m.AssetsPage })),
+)
+export const AssetPage = lazy(() =>
+  import('./features/assets/AssetPage').then((m) => ({ default: m.AssetPage })),
+)
+export const DisposalsPage = lazy(() =>
+  import('./features/assets/DisposalsPage').then((m) => ({ default: m.DisposalsPage })),
+)
+export const AssetCategoriesPage = lazy(() =>
+  import('./features/assets/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
+)
 export const BaptismsPage = lazy(() =>
   import('./features/baptisms/BaptismsPage').then((m) => ({ default: m.BaptismsPage })),
 )

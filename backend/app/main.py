@@ -10,6 +10,7 @@ from app.core.audit import new_request_id
 from app.core.config import get_settings
 from app.core.database import get_engine
 from app.core.errors import install_error_handlers
+from app.modules.assets.router import assets_router, categories_router, disposals_router
 from app.modules.audit_log.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.banking.remittance_router import router as remittance_router
@@ -80,6 +81,9 @@ def create_app() -> FastAPI:
     api.include_router(transfers_router)
     api.include_router(baptism_events_router)
     api.include_router(baptism_records_router)
+    api.include_router(categories_router)
+    api.include_router(assets_router)
+    api.include_router(disposals_router)
     api.include_router(finance_config_router)
     api.include_router(receipts_router)
     api.include_router(banking_router)

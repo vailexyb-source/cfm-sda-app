@@ -51,7 +51,9 @@
     "leadership": "Leadership",
     "positions": "Positions",
     "transfers": "Transfers",
-    "baptisms": "Baptisms"
+    "baptisms": "Baptisms",
+    "assets": "Assets",
+    "assetCategories": "Asset categories"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -315,7 +317,24 @@
     "BAPTISM_RECORD_NOT_FOUND": "This baptism record was not found.",
     "BAPTISM_EVENT_HAS_CANDIDATES": "People are recorded at this baptism: only the notes can change.",
     "BAPTISM_ALREADY_RECORDED": "This person's baptism is already recorded.",
-    "MEMBER_CANNOT_BE_BAPTIZED": "This record cannot be linked to a baptism."
+    "MEMBER_CANNOT_BE_BAPTIZED": "This record cannot be linked to a baptism.",
+    "ASSET_NOT_FOUND": "This asset was not found.",
+    "ASSET_DISPOSED": "This asset was disposed of and no longer changes.",
+    "ASSET_DISPOSAL_OPEN": "A disposal of this asset is already in progress.",
+    "ASSET_PENDING_DISPOSAL": "Decide or withdraw the disposal first.",
+    "ACQUISITION_DATE_IN_FUTURE": "The date acquired cannot be in the future.",
+    "EXPIRY_TYPE_REQUIRED": "Give the expiry date and what expires together.",
+    "ASSET_CATEGORY_NOT_FOUND": "Choose an asset category in use.",
+    "ASSET_CATEGORY_CODE_TAKEN": "Another asset category has this code.",
+    "CUSTODIAN_NOT_IN_CHURCH": "This person is no longer in the church and cannot keep assets.",
+    "DISPOSAL_NOT_FOUND": "This disposal was not found.",
+    "DISPOSAL_WRONG_STATUS": "This disposal is not at that step.",
+    "DISPOSAL_SELF_APPROVAL": "Someone else must decide your own request.",
+    "DISPOSAL_MINUTE_REQUIRED": "Give the board minute.",
+    "DISPOSAL_COMMENT_REQUIRED": "Say why it is rejected.",
+    "DISPOSAL_DATE_IN_FUTURE": "The disposal date cannot be in the future.",
+    "DISPOSAL_DATE_TOO_EARLY": "The disposal date is before its approval.",
+    "DISPOSAL_PROCEEDS_REQUIRED": "Give what the sale brought."
   },
   "validation": {
     "required": "Required",
@@ -556,6 +575,59 @@
     "direction": {
       "OUT": "Moving out",
       "IN": "Moving in"
+    },
+    "assetStatus": {
+      "ACTIVE": "In use",
+      "UNDER_REPAIR": "Under repair",
+      "LOST": "Lost",
+      "PENDING_DISPOSAL": "Pending disposal",
+      "DISPOSED": "Disposed"
+    },
+    "condition": {
+      "NEW": "New",
+      "GOOD": "Good",
+      "FAIR": "Fair",
+      "POOR": "Poor",
+      "DAMAGED": "Damaged"
+    },
+    "acquisitionMethod": {
+      "PURCHASE": "Purchase",
+      "DONATION": "Donation",
+      "CONSTRUCTION": "Construction",
+      "OTHER": "Other"
+    },
+    "expiryType": {
+      "WARRANTY": "Warranty",
+      "INSURANCE": "Insurance",
+      "LICENSE": "Licence",
+      "REGISTRATION": "Registration",
+      "CERTIFICATE": "Certificate",
+      "OTHER": "Other"
+    },
+    "disposalMethod": {
+      "SALE": "Sale",
+      "DONATION": "Donation",
+      "SCRAP": "Scrap",
+      "WRITE_OFF": "Write-off",
+      "THEFT_LOSS": "Theft or loss",
+      "TRADE_IN": "Trade-in"
+    },
+    "disposalStatus": {
+      "REQUESTED": "Requested",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Withdrawn"
+    },
+    "assetEvent": {
+      "CREATED": "Registered",
+      "CONDITION": "Condition",
+      "LOCATION": "Location",
+      "CUSTODIAN": "Kept by",
+      "STATUS": "Status",
+      "REPAIR": "Repair",
+      "EXPIRY_RENEWED": "Expiry",
+      "NOTE": "Note"
     }
   },
   "households": {
@@ -1246,5 +1318,86 @@
     "certificate": "Certificate (PDF)",
     "certificateFor": "Certificate for {{name}}",
     "memberSection": "Baptism"
+  },
+  "assets": {
+    "title": "Assets",
+    "explain": "The church's property: who keeps it, where it is, its condition and any expiry. Changes are kept in its history.",
+    "new": "Register an asset",
+    "register": "Register",
+    "edit": "Change details",
+    "all": "All assets",
+    "search": "Search (name, tag, serial no.)",
+    "inUse": "In use (not disposed)",
+    "expiringOnly": "Expiring within {{count}} days or expired",
+    "tag": "Tag",
+    "name": "Name",
+    "category": "Category",
+    "department": "Department",
+    "noDepartment": "Whole church",
+    "location": "Location",
+    "custodian": "Kept by",
+    "condition": "Condition",
+    "status": "Status",
+    "expiry": "Expiry",
+    "cost": "Cost or value (TZS)",
+    "quantity": "Quantity",
+    "serialNo": "Serial no.",
+    "acquisitionMethod": "How acquired",
+    "acquisitionDate": "Date acquired",
+    "supplierOrDonor": "Supplier or donor",
+    "description": "Description",
+    "expiryDate": "Expiry date",
+    "expiryHint": "Only if something expires (warranty, insurance, licence…)",
+    "expiryType": "What expires",
+    "noExpiry": "Nothing expires",
+    "note": "Note for the history",
+    "noteHint": "Optional: why it changed",
+    "none": "No assets match.",
+    "totalValue_one": "{{count}} asset, total value",
+    "totalValue_other": "{{count}} assets, total value",
+    "expired": "{{what}} expired {{date}}",
+    "expiresIn_one": "{{what}} expires in {{count}} day",
+    "expiresIn_other": "{{what}} expires in {{count}} days",
+    "history": "History",
+    "disposals": "Disposals",
+    "custodyUpdate": "Update condition or location",
+    "disposedNote": "This asset was disposed of; it is kept for the record and no longer changes.",
+    "categories": "Asset categories",
+    "categoriesExplain": "The code is part of each asset tag (MKG-ELE-0007) and cannot change once used.",
+    "newCategory": "New category",
+    "categoryName": "Category name",
+    "codeHint": "2–6 capital letters",
+    "codeInvalid": "The code is 2–6 capital letters.",
+    "custodianHint": "Type at least two letters of a name, number or phone. Members and non-members."
+  },
+  "disposals": {
+    "title": "Asset disposals",
+    "explain": "Disposals waiting for a decision or completion, and those completed in a period.",
+    "show": "Show",
+    "inProgress": "In progress",
+    "completedInPeriod": "Completed in a period",
+    "request": "Request disposal",
+    "requestHint": "The Pastor or Head Elder decides, with the board minute. Until then the asset is pending disposal.",
+    "method": "Method",
+    "reason": "Reason",
+    "expectedProceeds": "Expected proceeds (TZS)",
+    "actualProceeds": "Proceeds (TZS)",
+    "date": "Disposal date",
+    "buyer": "Buyer or recipient",
+    "comment": "Comment",
+    "decidedBy": "Decided by",
+    "approve": "Approve",
+    "reject": "Reject",
+    "complete": "Complete",
+    "cancel": "Withdraw",
+    "none": "No disposals.",
+    "total_one": "{{count}} disposal, proceeds",
+    "total_other": "{{count}} disposals, proceeds",
+    "explainStep": {
+      "approve": "Approve the disposal of {{name}}. Give the board minute.",
+      "reject": "Reject the disposal of {{name}}. It goes back to the status it had.",
+      "complete": "Record that {{name}} has gone. It is then disposed of and no longer changes.",
+      "cancel": "Withdraw the disposal of {{name}}. It goes back to the status it had."
+    }
   }
 }

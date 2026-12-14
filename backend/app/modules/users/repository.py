@@ -29,6 +29,9 @@ class Principal:
     user: User
     roles: list[RoleGrant]
     permissions: dict[str, set[int | None]] = field(default_factory=dict)
+    # Which role grants give each permission: for rules that depend on the role, such as
+    # an asset custodian reading only the assets in their care.
+    granted_by: dict[str, set[RoleGrant]] = field(default_factory=dict)
 
     @property
     def user_id(self) -> int:
@@ -78,11 +81,13 @@ async def load_principal(session: AsyncSession, user: User) -> Principal:
     )
     roles: dict[RoleGrant, None] = {}
     permissions: dict[str, set[int | None]] = {}
+    granted_by: dict[str, set[RoleGrant]] = {}
     for role_code, department_id, permission_code in grants_result:
         roles[RoleGrant(role_code, department_id)] = None
         if permission_code is not None:
             permissions.setdefault(permission_code, set()).add(department_id)
-    return Principal(user=user, roles=list(roles), permissions=permissions)
+            granted_by.setdefault(permission_code, set()).add(RoleGrant(role_code, department_id))
+    return Principal(user=user, roles=list(roles), permissions=permissions, granted_by=granted_by)
 
 
 async def list_users(

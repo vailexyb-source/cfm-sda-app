@@ -51,7 +51,9 @@
     "leadership": "Uongozi",
     "positions": "Nafasi za uongozi",
     "transfers": "Uhamisho",
-    "baptisms": "Ubatizo"
+    "baptisms": "Ubatizo",
+    "assets": "Mali",
+    "assetCategories": "Makundi ya mali"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -315,7 +317,24 @@
     "BAPTISM_RECORD_NOT_FOUND": "Kumbukumbu hii ya ubatizo haikupatikana.",
     "BAPTISM_EVENT_HAS_CANDIDATES": "Watu wamesharekodiwa kwenye ubatizo huu: maelezo tu yanaweza kubadilishwa.",
     "BAPTISM_ALREADY_RECORDED": "Ubatizo wa mtu huyu umesharekodiwa.",
-    "MEMBER_CANNOT_BE_BAPTIZED": "Kumbukumbu hii haiwezi kuunganishwa na ubatizo."
+    "MEMBER_CANNOT_BE_BAPTIZED": "Kumbukumbu hii haiwezi kuunganishwa na ubatizo.",
+    "ASSET_NOT_FOUND": "Mali hii haikupatikana.",
+    "ASSET_DISPOSED": "Mali hii imeondolewa na haibadiliki tena.",
+    "ASSET_DISPOSAL_OPEN": "Ombi la kuondoa mali hii tayari linaendelea.",
+    "ASSET_PENDING_DISPOSAL": "Amua au ondoa ombi la kuondoa kwanza.",
+    "ACQUISITION_DATE_IN_FUTURE": "Tarehe ilipopatikana haiwezi kuwa ya baadaye.",
+    "EXPIRY_TYPE_REQUIRED": "Weka tarehe ya kuisha pamoja na kinachoisha.",
+    "ASSET_CATEGORY_NOT_FOUND": "Chagua kundi la mali linalotumika.",
+    "ASSET_CATEGORY_CODE_TAKEN": "Kundi jingine la mali lina msimbo huu.",
+    "CUSTODIAN_NOT_IN_CHURCH": "Mtu huyu hayupo tena kanisani na hawezi kutunza mali.",
+    "DISPOSAL_NOT_FOUND": "Uondoaji huu haukupatikana.",
+    "DISPOSAL_WRONG_STATUS": "Uondoaji huu haupo kwenye hatua hiyo.",
+    "DISPOSAL_SELF_APPROVAL": "Mtu mwingine lazima aamue ombi lako mwenyewe.",
+    "DISPOSAL_MINUTE_REQUIRED": "Weka kumbukumbu ya bodi.",
+    "DISPOSAL_COMMENT_REQUIRED": "Eleza kwa nini linakataliwa.",
+    "DISPOSAL_DATE_IN_FUTURE": "Tarehe ya kuondoa haiwezi kuwa ya baadaye.",
+    "DISPOSAL_DATE_TOO_EARLY": "Tarehe ya kuondoa iko kabla ya kuidhinishwa.",
+    "DISPOSAL_PROCEEDS_REQUIRED": "Weka mauzo yalileta kiasi gani."
   },
   "validation": {
     "required": "Inahitajika",
@@ -556,6 +575,59 @@
     "direction": {
       "OUT": "Anahama kwenda",
       "IN": "Anahamia kwetu"
+    },
+    "assetStatus": {
+      "ACTIVE": "Inatumika",
+      "UNDER_REPAIR": "Matengenezoni",
+      "LOST": "Imepotea",
+      "PENDING_DISPOSAL": "Inasubiri kuondolewa",
+      "DISPOSED": "Imeondolewa"
+    },
+    "condition": {
+      "NEW": "Mpya",
+      "GOOD": "Nzuri",
+      "FAIR": "Wastani",
+      "POOR": "Mbaya",
+      "DAMAGED": "Imeharibika"
+    },
+    "acquisitionMethod": {
+      "PURCHASE": "Kununuliwa",
+      "DONATION": "Msaada",
+      "CONSTRUCTION": "Ujenzi",
+      "OTHER": "Nyingine"
+    },
+    "expiryType": {
+      "WARRANTY": "Dhamana",
+      "INSURANCE": "Bima",
+      "LICENSE": "Leseni",
+      "REGISTRATION": "Usajili",
+      "CERTIFICATE": "Cheti",
+      "OTHER": "Nyingine"
+    },
+    "disposalMethod": {
+      "SALE": "Kuuza",
+      "DONATION": "Kutoa msaada",
+      "SCRAP": "Chakavu",
+      "WRITE_OFF": "Kufuta kwenye vitabu",
+      "THEFT_LOSS": "Wizi au kupotea",
+      "TRADE_IN": "Kubadilishana"
+    },
+    "disposalStatus": {
+      "REQUESTED": "Imeombwa",
+      "APPROVED": "Imeidhinishwa",
+      "REJECTED": "Imekataliwa",
+      "COMPLETED": "Imekamilika",
+      "CANCELLED": "Ombi limeondolewa"
+    },
+    "assetEvent": {
+      "CREATED": "Imesajiliwa",
+      "CONDITION": "Hali",
+      "LOCATION": "Mahali",
+      "CUSTODIAN": "Mtunzaji",
+      "STATUS": "Hadhi",
+      "REPAIR": "Matengenezo",
+      "EXPIRY_RENEWED": "Muda wa kuisha",
+      "NOTE": "Maelezo"
     }
   },
   "households": {
@@ -1246,5 +1318,86 @@
     "certificate": "Cheti (PDF)",
     "certificateFor": "Cheti cha {{name}}",
     "memberSection": "Ubatizo"
+  },
+  "assets": {
+    "title": "Mali",
+    "explain": "Mali ya kanisa: nani anaitunza, iko wapi, hali yake na muda wa kuisha. Mabadiliko yanahifadhiwa kwenye historia yake.",
+    "new": "Sajili mali",
+    "register": "Sajili",
+    "edit": "Badilisha taarifa",
+    "all": "Mali zote",
+    "search": "Tafuta (jina, namba, namba ya utambulisho)",
+    "inUse": "Zinazotumika (hazijaondolewa)",
+    "expiringOnly": "Zinazoisha ndani ya siku {{count}} au zilizokwisha",
+    "tag": "Namba",
+    "name": "Jina",
+    "category": "Kundi",
+    "department": "Idara",
+    "noDepartment": "Kanisa zima",
+    "location": "Mahali",
+    "custodian": "Mtunzaji",
+    "condition": "Hali",
+    "status": "Hadhi",
+    "expiry": "Muda wa kuisha",
+    "cost": "Gharama au thamani (TZS)",
+    "quantity": "Idadi",
+    "serialNo": "Namba ya utambulisho",
+    "acquisitionMethod": "Ilivyopatikana",
+    "acquisitionDate": "Tarehe ilipopatikana",
+    "supplierOrDonor": "Muuzaji au mtoaji",
+    "description": "Maelezo",
+    "expiryDate": "Tarehe ya kuisha",
+    "expiryHint": "Ikiwa tu kuna kinachoisha (dhamana, bima, leseni…)",
+    "expiryType": "Kinachoisha",
+    "noExpiry": "Hakuna kinachoisha",
+    "note": "Maelezo kwa historia",
+    "noteHint": "Si lazima: kwa nini imebadilika",
+    "none": "Hakuna mali inayolingana.",
+    "totalValue_one": "Mali {{count}}, thamani yote",
+    "totalValue_other": "Mali {{count}}, thamani yote",
+    "expired": "{{what}} iliisha {{date}}",
+    "expiresIn_one": "{{what}} inaisha baada ya siku {{count}}",
+    "expiresIn_other": "{{what}} inaisha baada ya siku {{count}}",
+    "history": "Historia",
+    "disposals": "Uondoaji wa mali",
+    "custodyUpdate": "Badilisha hali au mahali",
+    "disposedNote": "Mali hii imeondolewa; inabaki kwa kumbukumbu na haibadiliki tena.",
+    "categories": "Makundi ya mali",
+    "categoriesExplain": "Msimbo ni sehemu ya namba ya kila mali (MKG-ELE-0007) na haubadiliki ukishatumika.",
+    "newCategory": "Kundi jipya",
+    "categoryName": "Jina la kundi",
+    "codeHint": "Herufi kubwa 2–6",
+    "codeInvalid": "Msimbo ni herufi kubwa 2–6.",
+    "custodianHint": "Andika angalau herufi mbili za jina, namba au simu. Washiriki na wasio washiriki."
+  },
+  "disposals": {
+    "title": "Uondoaji wa mali",
+    "explain": "Maombi ya kuondoa mali yanayosubiri uamuzi au kukamilishwa, na yaliyokamilika katika kipindi.",
+    "show": "Onyesha",
+    "inProgress": "Yanayoendelea",
+    "completedInPeriod": "Yaliyokamilika katika kipindi",
+    "request": "Omba kuondoa",
+    "requestHint": "Mchungaji au Mzee Kiongozi ataamua, pamoja na kumbukumbu ya bodi. Hadi hapo mali inasubiri kuondolewa.",
+    "method": "Njia",
+    "reason": "Sababu",
+    "expectedProceeds": "Mapato yanayotarajiwa (TZS)",
+    "actualProceeds": "Mapato (TZS)",
+    "date": "Tarehe ya kuondoa",
+    "buyer": "Mnunuzi au mpokeaji",
+    "comment": "Maoni",
+    "decidedBy": "Imeamuliwa na",
+    "approve": "Idhinisha",
+    "reject": "Kataa",
+    "complete": "Kamilisha",
+    "cancel": "Ondoa ombi",
+    "none": "Hakuna uondoaji.",
+    "total_one": "Uondoaji {{count}}, mapato",
+    "total_other": "Uondoaji {{count}}, mapato",
+    "explainStep": {
+      "approve": "Idhinisha kuondolewa kwa {{name}}. Weka kumbukumbu ya bodi.",
+      "reject": "Kataa kuondolewa kwa {{name}}. Inarudi kwenye hadhi iliyokuwa nayo.",
+      "complete": "Rekodi kwamba {{name}} imeondoka. Itahesabiwa imeondolewa na haitabadilika tena.",
+      "cancel": "Ondoa ombi la kuondoa {{name}}. Inarudi kwenye hadhi iliyokuwa nayo."
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
-/** Modal dialog: focus moves inside on open, Escape closes, focus returns on close. */
+/** Modal dialog: focus moves inside on open, Escape closes, focus returns on close. A
+ * dialog taller than the window scrolls. */
 export function Dialog({
   title,
   onClose,
@@ -33,7 +34,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl"
+        className="max-h-full w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 shadow-xl"
       >
         <h2 id={titleId} className="mb-4 text-lg font-semibold">
           {title}

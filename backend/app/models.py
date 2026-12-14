@@ -1,6 +1,7 @@
 """Imports every model module so Base.metadata is complete (used by Alembic and tests)."""
 
 from app.core import models as core_models
+from app.modules.assets import models as assets_models
 from app.modules.attachments import models as attachments_models
 from app.modules.auth import models as auth_models
 from app.modules.banking import models as banking_models
@@ -18,6 +19,7 @@ from app.modules.transfers import models as transfers_models
 from app.modules.users import models as users_models
 
 __all__ = [
+    "assets_models",
     "attachments_models",
     "auth_models",
     "banking_models",

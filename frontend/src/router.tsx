@@ -38,6 +38,10 @@ import {
   TransferPage,
   BaptismsPage,
   BaptismPage,
+  AssetsPage,
+  AssetPage,
+  DisposalsPage,
+  AssetCategoriesPage,
   TermPage,
   PositionsPage,
   BudgetPage,
@@ -290,6 +294,38 @@ export const routes: RouteObject[] = [
           },
           { path: 'leadership', element: <TermsPage /> },
           { path: 'leadership/:id', element: <TermPage /> },
+          {
+            path: 'assets',
+            element: (
+              <RequirePermission code="assets.read">
+                <AssetsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'assets/:id',
+            element: (
+              <RequirePermission code="assets.read">
+                <AssetPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'asset-disposals',
+            element: (
+              <RequirePermission code="assets.read">
+                <DisposalsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'settings/asset-categories',
+            element: (
+              <RequirePermission code="assets.manage">
+                <AssetCategoriesPage />
+              </RequirePermission>
+            ),
+          },
           {
             path: 'settings/positions',
             element: (

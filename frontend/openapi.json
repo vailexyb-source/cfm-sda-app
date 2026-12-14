@@ -97,6 +97,16 @@
         "title": "Acknowledge",
         "type": "object"
       },
+      "AcquisitionMethod": {
+        "enum": [
+          "PURCHASE",
+          "DONATION",
+          "CONSTRUCTION",
+          "OTHER"
+        ],
+        "title": "AcquisitionMethod",
+        "type": "string"
+      },
       "ActionOut": {
         "properties": {
           "acted_at": {
@@ -460,6 +470,826 @@
           "board_minute_ref"
         ],
         "title": "Approval",
+        "type": "object"
+      },
+      "AssetCreate": {
+        "description": "BR-AST-01: the tag is given from the category.",
+        "properties": {
+          "acquisition_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquisition Date"
+          },
+          "acquisition_method": {
+            "$ref": "#/components/schemas/AcquisitionMethod"
+          },
+          "category_id": {
+            "title": "Category Id",
+            "type": "integer"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/Condition",
+            "default": "GOOD"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
+          "custodian_member_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custodian Member Id"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional (BR-AST-02)",
+            "title": "Expiry Date"
+          },
+          "expiry_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpiryType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "name": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "default": 1,
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "serial_no": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial No"
+          },
+          "supplier_or_donor": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Or Donor"
+          }
+        },
+        "required": [
+          "name",
+          "category_id",
+          "acquisition_method"
+        ],
+        "title": "AssetCreate",
+        "type": "object"
+      },
+      "AssetEventOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "event_date": {
+            "format": "date",
+            "title": "Event Date",
+            "type": "string"
+          },
+          "event_type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "new_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Value"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "old_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Value"
+          }
+        },
+        "required": [
+          "id",
+          "event_type",
+          "old_value",
+          "new_value",
+          "note",
+          "event_date",
+          "created_by_name",
+          "created_at"
+        ],
+        "title": "AssetEventOut",
+        "type": "object"
+      },
+      "AssetList": {
+        "properties": {
+          "expiry_alert_days": {
+            "title": "Expiry Alert Days",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssetListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total_cost": {
+            "description": "Sum of the listed assets' cost (BR-AST-07)",
+            "title": "Total Cost",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "total_cost",
+          "expiry_alert_days"
+        ],
+        "title": "AssetList",
+        "type": "object"
+      },
+      "AssetListItem": {
+        "properties": {
+          "asset_tag": {
+            "title": "Asset Tag",
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/Condition"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
+          "custodian": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "department": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expires_in_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In Days"
+          },
+          "expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Date"
+          },
+          "expiry_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpiryType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssetStatus"
+          }
+        },
+        "required": [
+          "id",
+          "asset_tag",
+          "name",
+          "category",
+          "department",
+          "location",
+          "quantity",
+          "cost",
+          "custodian",
+          "condition",
+          "status",
+          "expiry_date",
+          "expiry_type",
+          "expires_in_days"
+        ],
+        "title": "AssetListItem",
+        "type": "object"
+      },
+      "AssetOut": {
+        "properties": {
+          "acquisition_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquisition Date"
+          },
+          "acquisition_method": {
+            "$ref": "#/components/schemas/AcquisitionMethod"
+          },
+          "allowed": {
+            "items": {
+              "enum": [
+                "edit",
+                "edit_custody",
+                "dispose"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "asset_tag": {
+            "title": "Asset Tag",
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/Condition"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "custodian": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "department": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DepartmentRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "disposals": {
+            "items": {
+              "$ref": "#/components/schemas/DisposalOut"
+            },
+            "title": "Disposals",
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AssetEventOut"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "expires_in_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In Days"
+          },
+          "expiry_alert_days": {
+            "title": "Expiry Alert Days",
+            "type": "integer"
+          },
+          "expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Date"
+          },
+          "expiry_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpiryType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "serial_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial No"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssetStatus"
+          },
+          "supplier_or_donor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Or Donor"
+          }
+        },
+        "required": [
+          "id",
+          "asset_tag",
+          "name",
+          "category",
+          "department",
+          "location",
+          "quantity",
+          "cost",
+          "custodian",
+          "condition",
+          "status",
+          "expiry_date",
+          "expiry_type",
+          "expires_in_days",
+          "description",
+          "serial_no",
+          "acquisition_date",
+          "acquisition_method",
+          "supplier_or_donor",
+          "created_at",
+          "created_by_name",
+          "events",
+          "disposals",
+          "allowed",
+          "expiry_alert_days"
+        ],
+        "title": "AssetOut",
+        "type": "object"
+      },
+      "AssetStatus": {
+        "enum": [
+          "ACTIVE",
+          "UNDER_REPAIR",
+          "LOST",
+          "PENDING_DISPOSAL",
+          "DISPOSED"
+        ],
+        "title": "AssetStatus",
+        "type": "string"
+      },
+      "AssetUpdate": {
+        "description": "PATCH: only the fields sent change. Someone looking after the asset (custodian)\nchanges only its condition and location. `note` goes with the history entries.",
+        "properties": {
+          "acquisition_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquisition Date"
+          },
+          "acquisition_method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcquisitionMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost"
+          },
+          "custodian_member_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custodian Member Id"
+          },
+          "department_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department Id"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "expiry_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry Date"
+          },
+          "expiry_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpiryType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "serial_no": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial No"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ACTIVE",
+                  "UNDER_REPAIR",
+                  "LOST"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "supplier_or_donor": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Or Donor"
+          }
+        },
+        "title": "AssetUpdate",
         "type": "object"
       },
       "AuditLogOut": {
@@ -2266,6 +3096,56 @@
         "title": "CashCount",
         "type": "object"
       },
+      "CategoryCreate": {
+        "properties": {
+          "code": {
+            "description": "2-6 capital letters, used in asset tags",
+            "pattern": "^[A-Z]{2,6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "CategoryCreate",
+        "type": "object"
+      },
+      "CategoryOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "is_active"
+        ],
+        "title": "CategoryOut",
+        "type": "object"
+      },
       "CategoryRules": {
         "description": "A category's whole split history, newest first, and its open proposal.",
         "properties": {
@@ -2293,6 +3173,37 @@
           "proposals"
         ],
         "title": "CategoryRules",
+        "type": "object"
+      },
+      "CategoryUpdate": {
+        "description": "The code stays: it is part of the tags already given.",
+        "properties": {
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "CategoryUpdate",
         "type": "object"
       },
       "ChurchCreate": {
@@ -2891,6 +3802,17 @@
         "title": "Completion",
         "type": "object"
       },
+      "Condition": {
+        "enum": [
+          "NEW",
+          "GOOD",
+          "FAIR",
+          "POOR",
+          "DAMAGED"
+        ],
+        "title": "Condition",
+        "type": "string"
+      },
       "CopyResult": {
         "properties": {
           "skipped": {
@@ -3121,6 +4043,29 @@
           "is_active"
         ],
         "title": "DepartmentOut",
+        "type": "object"
+      },
+      "DepartmentRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name_sw",
+          "name_en"
+        ],
+        "title": "DepartmentRef",
         "type": "object"
       },
       "DepartmentTotal": {
@@ -3636,6 +4581,346 @@
         "title": "Disburse",
         "type": "object"
       },
+      "DisposalClosing": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DisposalClosing",
+        "type": "object"
+      },
+      "DisposalCompletion": {
+        "properties": {
+          "actual_proceeds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Proceeds"
+          },
+          "buyer_recipient": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer Recipient"
+          },
+          "disposal_date": {
+            "format": "date",
+            "title": "Disposal Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disposal_date"
+        ],
+        "title": "DisposalCompletion",
+        "type": "object"
+      },
+      "DisposalCreate": {
+        "properties": {
+          "expected_proceeds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Proceeds"
+          },
+          "method": {
+            "$ref": "#/components/schemas/DisposalMethod"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "reason"
+        ],
+        "title": "DisposalCreate",
+        "type": "object"
+      },
+      "DisposalDecision": {
+        "description": "Approval needs the board minute (BR-AST-05); a rejection needs a comment.",
+        "properties": {
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "title": "DisposalDecision",
+        "type": "object"
+      },
+      "DisposalMethod": {
+        "enum": [
+          "SALE",
+          "DONATION",
+          "SCRAP",
+          "WRITE_OFF",
+          "THEFT_LOSS",
+          "TRADE_IN"
+        ],
+        "title": "DisposalMethod",
+        "type": "string"
+      },
+      "DisposalOut": {
+        "properties": {
+          "actual_proceeds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Proceeds"
+          },
+          "allowed": {
+            "items": {
+              "enum": [
+                "approve",
+                "reject",
+                "complete",
+                "cancel"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "asset_id": {
+            "title": "Asset Id",
+            "type": "integer"
+          },
+          "asset_name": {
+            "title": "Asset Name",
+            "type": "string"
+          },
+          "asset_tag": {
+            "title": "Asset Tag",
+            "type": "string"
+          },
+          "board_minute_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Minute Ref"
+          },
+          "buyer_recipient": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer Recipient"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By Name"
+          },
+          "decision_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Comment"
+          },
+          "disposal_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disposal Date"
+          },
+          "expected_proceeds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Proceeds"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "method": {
+            "$ref": "#/components/schemas/DisposalMethod"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_at": {
+            "format": "date-time",
+            "title": "Requested At",
+            "type": "string"
+          },
+          "requested_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DisposalStatus"
+          }
+        },
+        "required": [
+          "id",
+          "asset_id",
+          "asset_tag",
+          "asset_name",
+          "method",
+          "reason",
+          "expected_proceeds",
+          "status",
+          "requested_by_name",
+          "requested_at",
+          "decided_by_name",
+          "decided_at",
+          "decision_comment",
+          "board_minute_ref",
+          "disposal_date",
+          "actual_proceeds",
+          "buyer_recipient",
+          "cancel_reason",
+          "closed_at",
+          "allowed"
+        ],
+        "title": "DisposalOut",
+        "type": "object"
+      },
+      "DisposalStatus": {
+        "enum": [
+          "REQUESTED",
+          "APPROVED",
+          "REJECTED",
+          "COMPLETED",
+          "CANCELLED"
+        ],
+        "title": "DisposalStatus",
+        "type": "string"
+      },
       "DuplicateOut": {
         "properties": {
           "member": {
@@ -3835,6 +5120,20 @@
         "title": "EventSummary",
         "type": "object"
       },
+      "EventType": {
+        "enum": [
+          "CREATED",
+          "CONDITION",
+          "LOCATION",
+          "CUSTODIAN",
+          "STATUS",
+          "REPAIR",
+          "EXPIRY_RENEWED",
+          "NOTE"
+        ],
+        "title": "EventType",
+        "type": "string"
+      },
       "EventUpdate": {
         "description": "PATCH: once people are recorded, only the notes change (their records carry the\nevent's date, place and pastor).",
         "properties": {
@@ -3931,6 +5230,18 @@
         ],
         "title": "ExpenditureRegister",
         "type": "object"
+      },
+      "ExpiryType": {
+        "enum": [
+          "WARRANTY",
+          "INSURANCE",
+          "LICENSE",
+          "REGISTRATION",
+          "CERTIFICATE",
+          "OTHER"
+        ],
+        "title": "ExpiryType",
+        "type": "string"
       },
       "FieldChange": {
         "properties": {
@@ -11098,6 +12409,805 @@
         "summary": "End Appointment",
         "tags": [
           "leadership"
+        ]
+      }
+    },
+    "/api/v1/asset-categories": {
+      "get": {
+        "operationId": "list_categories_api_v1_asset_categories_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryOut"
+                  },
+                  "title": "Response List Categories Api V1 Asset Categories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Categories",
+        "tags": [
+          "assets"
+        ]
+      },
+      "post": {
+        "operationId": "create_category_api_v1_asset_categories_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Category",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/asset-categories/{category_id}": {
+      "patch": {
+        "operationId": "update_category_api_v1_asset_categories__category_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category_id",
+            "required": true,
+            "schema": {
+              "title": "Category Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Category",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/asset-disposals": {
+      "get": {
+        "description": "Newest first. date_from/date_to: by disposal date, i.e. completed disposals of a\nperiod (BR-AST-07).",
+        "operationId": "list_disposals_api_v1_asset_disposals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/DisposalStatus"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DisposalOut"
+                  },
+                  "title": "Response List Disposals Api V1 Asset Disposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Disposals",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/asset-disposals/{disposal_id}/approve": {
+      "post": {
+        "description": "By the Pastor or Head Elder, with the board minute.",
+        "operationId": "approve_disposal_api_v1_asset_disposals__disposal_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "disposal_id",
+            "required": true,
+            "schema": {
+              "title": "Disposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisposalDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Disposal",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/asset-disposals/{disposal_id}/cancel": {
+      "post": {
+        "description": "Withdrawn before completion; the asset returns to its status before.",
+        "operationId": "cancel_disposal_api_v1_asset_disposals__disposal_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "disposal_id",
+            "required": true,
+            "schema": {
+              "title": "Disposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisposalClosing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Disposal",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/asset-disposals/{disposal_id}/complete": {
+      "post": {
+        "description": "The asset becomes Disposed and is not changed any more (BRL-10).",
+        "operationId": "complete_disposal_api_v1_asset_disposals__disposal_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "disposal_id",
+            "required": true,
+            "schema": {
+              "title": "Disposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisposalCompletion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complete Disposal",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/asset-disposals/{disposal_id}/reject": {
+      "post": {
+        "description": "With a comment; the asset returns to its status before.",
+        "operationId": "reject_disposal_api_v1_asset_disposals__disposal_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "disposal_id",
+            "required": true,
+            "schema": {
+              "title": "Disposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisposalDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Disposal",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets": {
+      "get": {
+        "description": "The register in the reader's scope, by tag, with the listed assets' total cost\n(BR-AST-07). expiring_within_days: assets with an expiry date up to that many days\nahead, expired ones included (BR-AST-03; never those without an expiry, BRL-11).\nexpiring=true: the same within the church's alert days (settings).",
+        "operationId": "list_assets_api_v1_assets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/AssetStatus"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expiring_within_days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3650,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expiring Within Days"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expiring",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Expiring",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Assets",
+        "tags": [
+          "assets"
+        ]
+      },
+      "post": {
+        "operationId": "create_asset_api_v1_assets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}": {
+      "get": {
+        "description": "With its history (BR-AST-04) and disposals.",
+        "operationId": "get_asset_api_v1_assets__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Asset",
+        "tags": [
+          "assets"
+        ]
+      },
+      "patch": {
+        "description": "The treasurer or administrator changes any field; the person keeping the asset\nchanges its condition and location only. Disposed assets do not change (BRL-10).",
+        "operationId": "update_asset_api_v1_assets__asset_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Asset",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/assets/{asset_id}/disposals": {
+      "post": {
+        "description": "BR-AST-05: the asset is pending disposal until it is decided.",
+        "operationId": "request_disposal_api_v1_assets__asset_id__disposals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisposalCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Disposal",
+        "tags": [
+          "assets"
         ]
       }
     },

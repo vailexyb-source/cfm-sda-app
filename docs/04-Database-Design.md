@@ -208,7 +208,7 @@ CREATE TABLE audit_logs (
 -- The application DB user has INSERT + SELECT only on audit_logs (no UPDATE/DELETE). See Security doc §7.
 
 CREATE TABLE number_sequences (
-  code        VARCHAR(30) NOT NULL,       -- MEMBER, ASSET, PV, FUND_REQUEST, BAPTISM_CERT, RECEIPT (year 0, 'A-000001': rows typed without a book number)
+  code        VARCHAR(30) NOT NULL,       -- MEMBER, ASSET_<category code> (year 0), PV, FUND_REQUEST, BAPTISM_CERT, RECEIPT (year 0, 'A-000001': rows typed without a book number)
   year        SMALLINT UNSIGNED NOT NULL DEFAULT 0,   -- 0 = not reset yearly
   prefix      VARCHAR(20) NOT NULL,
   next_value  INT UNSIGNED NOT NULL DEFAULT 1,
@@ -491,7 +491,8 @@ WHERE a.status = 'ACTIVE';
 CREATE TABLE asset_categories (
   id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name         VARCHAR(100) NOT NULL,     -- Land & Buildings, Furniture, Musical Instruments, Electronics, Vehicles ...
-  code         VARCHAR(20) NOT NULL,      -- used in asset tag: MKG-ELE-0007
+  code         VARCHAR(20) NOT NULL,      -- used in asset tag: MKG-ELE-0007; 2-6 capital letters, never changed
+  is_active    BOOLEAN NOT NULL DEFAULT TRUE,
   UNIQUE KEY uq_asset_categories_code (code)
 );
 
@@ -522,7 +523,9 @@ CREATE TABLE assets (
   KEY ix_assets_status (status),
   KEY ix_assets_expiry (expiry_date),
   KEY ix_assets_department (department_id),
+  KEY ix_assets_custodian (custodian_member_id),
   CONSTRAINT ck_assets_expiry_type CHECK ((expiry_date IS NULL) = (expiry_type IS NULL)),
+  CONSTRAINT ck_assets_quantity_positive CHECK (quantity >= 1),
   FOREIGN KEY (category_id) REFERENCES asset_categories(id),
   FOREIGN KEY (department_id) REFERENCES departments(id),
   FOREIGN KEY (custodian_member_id) REFERENCES members(id)
@@ -550,6 +553,8 @@ CREATE TABLE asset_disposals (
   reason             VARCHAR(500) NOT NULL,
   expected_proceeds  DECIMAL(14,2) NULL,
   status             ENUM('REQUESTED','APPROVED','REJECTED','COMPLETED','CANCELLED') NOT NULL DEFAULT 'REQUESTED',
+  asset_status_before ENUM('ACTIVE','UNDER_REPAIR','LOST','PENDING_DISPOSAL','DISPOSED') NOT NULL,
+                                            -- restored if the disposal is rejected or withdrawn
   requested_by       BIGINT UNSIGNED NOT NULL,
   requested_at       DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   decided_by         BIGINT UNSIGNED NULL,
@@ -559,11 +564,16 @@ CREATE TABLE asset_disposals (
   disposal_date      DATE NULL,
   actual_proceeds    DECIMAL(14,2) NULL CHECK (actual_proceeds IS NULL OR actual_proceeds >= 0),
   buyer_recipient    VARCHAR(150) NULL,
-  receipt_id         BIGINT UNSIGNED NULL,   -- proceeds receipted as local income (BR-AST-06)
+  receipt_id         BIGINT UNSIGNED NULL,   -- proceeds receipted as local income (BR-AST-06; not used yet)
+  closed_by          BIGINT UNSIGNED NULL,   -- who completed or withdrew it
+  closed_at          DATETIME(6) NULL,
+  cancel_reason      VARCHAR(500) NULL,
   -- only one open/complete disposal per asset
   active_flag        TINYINT GENERATED ALWAYS AS
                        (IF(status IN ('REQUESTED','APPROVED','COMPLETED'), 1, NULL)) STORED,
   UNIQUE KEY uq_disposals_one_active (asset_id, active_flag),
+  KEY ix_disposals_status (status),
+  CHECK (expected_proceeds IS NULL OR expected_proceeds >= 0),
   FOREIGN KEY (asset_id) REFERENCES assets(id),
   FOREIGN KEY (requested_by) REFERENCES users(id),
   FOREIGN KEY (decided_by) REFERENCES users(id)

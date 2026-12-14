@@ -95,12 +95,14 @@ MakeUser = Callable[..., Awaitable[TestUser]]
 def make_user(engine: AsyncEngine) -> MakeUser:
     """Committed users with unique names (the app account cannot delete users).
 
-    mfa=True enrols MFA with a known secret so tests can generate codes."""
+    mfa=True enrols MFA with a known secret so tests can generate codes; member_id links
+    the account to a member (e.g. an asset custodian)."""
 
     async def factory(
         *roles: str | tuple[str, int],
         must_change_password: bool = False,
         mfa: bool = False,
+        member_id: int | None = None,
     ) -> TestUser:
         username = f"t_{uuid.uuid4().hex[:12]}"
         secret = pyotp.random_base32() if mfa else None
@@ -111,6 +113,7 @@ def make_user(engine: AsyncEngine) -> MakeUser:
                 password_hash=hash_password(PASSWORD),
                 must_change_password=must_change_password,
                 mfa_enabled=mfa,
+                member_id=member_id,
             )
             session.add(user)
             await session.flush()

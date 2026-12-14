@@ -168,13 +168,15 @@ backend/
 **Assets**
 | Method | Path | Permission |
 |---|---|---|
-| GET/POST | `/asset-categories` | `assets.manage` |
-| GET/POST | `/assets` (filters incl. `expiring_within_days=30`) | `assets.read` / `assets.manage` |
-| GET/PATCH | `/assets/{id}` | `assets.read` / `assets.manage`, custodian (limited fields) |
-| GET | `/assets/{id}/events` | `assets.read` |
+| GET | `/asset-categories` | `assets.read` |
+| POST/PATCH | `/asset-categories` · `/asset-categories/{id}` (name, in use; the code stays) | `assets.manage` |
+| GET | `/assets` (`?q=&category_id=&department_id=&status=&expiring_within_days=` or `expiring=true` for the church's alert days; with the listed assets' total cost) | `assets.read`, in the reader's scope: whole register, own department, or the assets in one's care (custodian) |
+| POST | `/assets` (tag `<prefix>-<category code>-NNNN`) | `assets.manage` |
+| GET/PATCH | `/assets/{id}` (with its history events and disposals; PATCH may carry a `note` for the history) | `assets.read` / `assets.manage`, custodian (condition, location, note only) |
 | POST | `/assets/{id}/disposals` | `assets.manage` |
-| POST | `/asset-disposals/{id}/approve` · `/reject` | `assets.dispose_approve` |
-| POST | `/asset-disposals/{id}/complete` (date, proceeds, optional receipt) | `assets.manage` |
+| GET | `/asset-disposals` (`?status=&date_from=&date_to=` by disposal date) | `assets.read`, in the reader's scope |
+| POST | `/asset-disposals/{id}/approve` (board minute) · `/reject` (comment) | `assets.dispose_approve`, not the requester |
+| POST | `/asset-disposals/{id}/complete` (date, proceeds, buyer or recipient) · `/cancel` (reason) | `assets.manage` |
 
 **Finance configuration**
 | Method | Path | Permission |

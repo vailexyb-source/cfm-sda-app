@@ -40,6 +40,13 @@ export type EnumGroup =
   | 'appointmentStatus'
   | 'transferStatus'
   | 'direction'
+  | 'assetStatus'
+  | 'condition'
+  | 'acquisitionMethod'
+  | 'expiryType'
+  | 'disposalMethod'
+  | 'disposalStatus'
+  | 'assetEvent'
 
 export const FUND_TYPES = ['CONFERENCE', 'LOCAL'] as const
 export const BANK_TYPES = ['BANK', 'MOBILE_MONEY', 'CASH'] as const
