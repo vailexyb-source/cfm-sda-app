@@ -50,7 +50,8 @@
     "incomeExpenditure": "Income & Expenditure",
     "leadership": "Leadership",
     "positions": "Positions",
-    "transfers": "Transfers"
+    "transfers": "Transfers",
+    "baptisms": "Baptisms"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -309,7 +310,12 @@
     "LETTER_DATE_TOO_EARLY": "The letter date is before the board decision.",
     "COMPLETED_DATE_IN_FUTURE": "The completion date cannot be in the future.",
     "COMPLETED_DATE_TOO_EARLY": "The completion date is before the step before it.",
-    "TRANSFER_MEMBER_NOT_ACTIVE": "This member is no longer active. Withdraw the transfer instead."
+    "TRANSFER_MEMBER_NOT_ACTIVE": "This member is no longer active. Withdraw the transfer instead.",
+    "BAPTISM_EVENT_NOT_FOUND": "This baptism was not found.",
+    "BAPTISM_RECORD_NOT_FOUND": "This baptism record was not found.",
+    "BAPTISM_EVENT_HAS_CANDIDATES": "People are recorded at this baptism: only the notes can change.",
+    "BAPTISM_ALREADY_RECORDED": "This person's baptism is already recorded.",
+    "MEMBER_CANNOT_BE_BAPTIZED": "This record cannot be linked to a baptism."
   },
   "validation": {
     "required": "Required",
@@ -1208,5 +1214,37 @@
       "reject": "The board turned this request down. Give the reason.",
       "cancel": "The request is withdrawn (for example the member changed their mind). Give the reason."
     }
+  },
+  "baptisms": {
+    "title": "Baptisms",
+    "explain": "Baptisms that took place and the people baptized. Each becomes a member who joined by baptism and gets a certificate.",
+    "new": "Record a baptism",
+    "newHint": "Record the baptism once it has taken place; then add the people baptized.",
+    "record": "Record",
+    "from": "From",
+    "to": "To",
+    "total_one": "{{count}} person baptized in this period",
+    "total_other": "{{count}} people baptized in this period",
+    "date": "Baptism date",
+    "location": "Place",
+    "pastor": "Officiating pastor",
+    "notes": "Notes",
+    "baptized": "Baptized",
+    "none": "No baptisms in this period.",
+    "all": "All baptisms",
+    "titleOne": "Baptism of {{date}}",
+    "add": "Add a person baptized",
+    "addButton": "Add",
+    "addHint": "They become an active member who joined by baptism on {{date}}, at {{place}}, by {{pastor}}, and get a certificate number.",
+    "knownHint": "Non-members (such as children and adherents) and former members only.",
+    "edit": "Correct the details",
+    "notesOnly": "People are recorded at this baptism, so only the notes can change.",
+    "people_one": "{{count}} person baptized",
+    "people_other": "{{count}} people baptized",
+    "nobody": "Nobody added yet.",
+    "certificateNo": "Certificate no.",
+    "certificate": "Certificate (PDF)",
+    "certificateFor": "Certificate for {{name}}",
+    "memberSection": "Baptism"
   }
 }

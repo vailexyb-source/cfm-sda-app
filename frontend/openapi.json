@@ -917,6 +917,87 @@
         "title": "Banking",
         "type": "object"
       },
+      "BaptismRecordOut": {
+        "properties": {
+          "baptism_event_id": {
+            "title": "Baptism Event Id",
+            "type": "integer"
+          },
+          "certificate_no": {
+            "title": "Certificate No",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
+          "event_date": {
+            "format": "date",
+            "title": "Event Date",
+            "type": "string"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "member_id": {
+            "title": "Member Id",
+            "type": "integer"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          },
+          "member_no": {
+            "title": "Member No",
+            "type": "string"
+          },
+          "member_status": {
+            "$ref": "#/components/schemas/MembershipStatus"
+          },
+          "officiating_pastor": {
+            "title": "Officiating Pastor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "baptism_event_id",
+          "event_date",
+          "location",
+          "officiating_pastor",
+          "member_id",
+          "member_no",
+          "member_name",
+          "gender",
+          "date_of_birth",
+          "member_status",
+          "certificate_no",
+          "created_at"
+        ],
+        "title": "BaptismRecordOut",
+        "type": "object"
+      },
       "BatchBanking": {
         "properties": {
           "batch_id": {
@@ -2116,6 +2197,34 @@
           "board_minute_ref"
         ],
         "title": "BudgetUsed",
+        "type": "object"
+      },
+      "CandidateAdd": {
+        "description": "BR-BAP-02/03: a new person, registered as a member joined by baptism, or a record\nthat exists (a non-member such as a child or adherent, or a former member).",
+        "properties": {
+          "member_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Id"
+          },
+          "new_member": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MemberCreate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "CandidateAdd",
         "type": "object"
       },
       "CashCount": {
@@ -3547,6 +3656,238 @@
           "member"
         ],
         "title": "DuplicateOut",
+        "type": "object"
+      },
+      "EventCreate": {
+        "description": "BR-BAP-01: a baptism that took place.",
+        "properties": {
+          "event_date": {
+            "format": "date",
+            "title": "Event Date",
+            "type": "string"
+          },
+          "location": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Location",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "officiating_pastor": {
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Officiating Pastor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_date",
+          "location",
+          "officiating_pastor"
+        ],
+        "title": "EventCreate",
+        "type": "object"
+      },
+      "EventOut": {
+        "properties": {
+          "allowed": {
+            "items": {
+              "enum": [
+                "edit",
+                "add_candidate"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "baptized": {
+            "title": "Baptized",
+            "type": "integer"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "event_date": {
+            "format": "date",
+            "title": "Event Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "officiating_pastor": {
+            "title": "Officiating Pastor",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/BaptismRecordOut"
+            },
+            "title": "Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "event_date",
+          "location",
+          "officiating_pastor",
+          "notes",
+          "baptized",
+          "created_by_name",
+          "records",
+          "allowed"
+        ],
+        "title": "EventOut",
+        "type": "object"
+      },
+      "EventSummary": {
+        "properties": {
+          "baptized": {
+            "title": "Baptized",
+            "type": "integer"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "event_date": {
+            "format": "date",
+            "title": "Event Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "officiating_pastor": {
+            "title": "Officiating Pastor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "event_date",
+          "location",
+          "officiating_pastor",
+          "notes",
+          "baptized",
+          "created_by_name"
+        ],
+        "title": "EventSummary",
+        "type": "object"
+      },
+      "EventUpdate": {
+        "description": "PATCH: once people are recorded, only the notes change (their records carry the\nevent's date, place and pastor).",
+        "properties": {
+          "event_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Date"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "officiating_pastor": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Officiating Pastor"
+          }
+        },
+        "title": "EventUpdate",
         "type": "object"
       },
       "ExpenditureRegister": {
@@ -11609,6 +11950,383 @@
         "summary": "Collected Vs Banked",
         "tags": [
           "banking"
+        ]
+      }
+    },
+    "/api/v1/baptism-events": {
+      "get": {
+        "description": "Newest first, with how many were baptized at each: a period's total is their sum\n(BR-BAP-05).",
+        "operationId": "list_events_api_v1_baptism_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventSummary"
+                  },
+                  "title": "Response List Events Api V1 Baptism Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Events",
+        "tags": [
+          "baptisms"
+        ]
+      },
+      "post": {
+        "operationId": "create_event_api_v1_baptism_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Event",
+        "tags": [
+          "baptisms"
+        ]
+      }
+    },
+    "/api/v1/baptism-events/{event_id}": {
+      "get": {
+        "operationId": "get_event_api_v1_baptism_events__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Event",
+        "tags": [
+          "baptisms"
+        ]
+      },
+      "patch": {
+        "operationId": "update_event_api_v1_baptism_events__event_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Event",
+        "tags": [
+          "baptisms"
+        ]
+      }
+    },
+    "/api/v1/baptism-events/{event_id}/candidates": {
+      "post": {
+        "description": "A new person (registered as a member joined by baptism) or a record that exists;\neach gets a certificate number.",
+        "operationId": "add_candidate_api_v1_baptism_events__event_id__candidates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Candidate",
+        "tags": [
+          "baptisms"
+        ]
+      }
+    },
+    "/api/v1/baptism-records": {
+      "get": {
+        "description": "A member's baptism here (at most one).",
+        "operationId": "list_records_api_v1_baptism_records_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "title": "Member Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BaptismRecordOut"
+                  },
+                  "title": "Response List Records Api V1 Baptism Records Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Records",
+        "tags": [
+          "baptisms"
+        ]
+      }
+    },
+    "/api/v1/baptism-records/{record_id}/certificate.pdf": {
+      "get": {
+        "description": "BR-BAP-04: the baptism certificate.",
+        "operationId": "certificate_api_v1_baptism_records__record_id__certificate_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Cheti cha Ubatizo"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Certificate",
+        "tags": [
+          "baptisms"
         ]
       }
     },

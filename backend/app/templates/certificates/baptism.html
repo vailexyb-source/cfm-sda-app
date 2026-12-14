@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>Cheti cha Ubatizo {{ record.certificate_no }}</title>
+<style>
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-family: "DejaVu Serif", "Liberation Serif", Georgia, serif; color: #0f172a; margin: 0; }
+  .frame { border: 2.5pt double #1e3a5f; padding: 10mm 16mm; height: 170mm; box-sizing: border-box; text-align: center; position: relative; }
+  .sda { font-size: 12pt; font-weight: bold; letter-spacing: 1pt; margin: 0; }
+  .church { font-size: 11pt; margin: 1mm 0 0; }
+  .contact { font-size: 8.5pt; color: #334155; margin: 0.5mm 0 0; }
+  h1 { font-size: 26pt; margin: 8mm 0 2mm; color: #1e3a5f; letter-spacing: 2pt; }
+  .no { font-size: 9pt; color: #334155; margin: 0 0 8mm; }
+  .lead { font-size: 11pt; margin: 0; }
+  .name { font-size: 20pt; font-weight: bold; margin: 4mm auto; border-bottom: 0.6pt solid #0f172a; display: inline-block; min-width: 140mm; padding-bottom: 1mm; }
+  .text { font-size: 11pt; line-height: 1.7; margin: 2mm 20mm; }
+  .verse { font-size: 9.5pt; font-style: italic; color: #334155; margin: 6mm 0 0; }
+  .signatures { position: absolute; left: 16mm; right: 16mm; bottom: 10mm; width: auto; border-collapse: collapse; }
+  .signatures td { width: 33%; padding: 0 6mm; vertical-align: bottom; font-size: 9pt; }
+  .line { border-bottom: 0.6pt solid #0f172a; height: 10mm; }
+  .caption { color: #334155; margin-top: 1mm; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <p class="sda">KANISA LA WAADVENTISTA WA SABATO</p>
+  <p class="church">{{ profile.name }}</p>
+  <p class="contact">
+    {% if profile.district_name %}Mtaa wa {{ profile.district_name }}{% endif %}
+    {% if profile.conference_name %} · {{ profile.conference_name }}{% endif %}
+  </p>
+
+  <h1>CHETI CHA UBATIZO</h1>
+  <p class="no">Na. {{ record.certificate_no }}</p>
+
+  <p class="lead">Hiki ni kuthibitisha kwamba</p>
+  <p class="name">{{ record.member_name }}</p>
+  <p class="text">
+    {% if record.date_of_birth %}aliyezaliwa tarehe {{ record.date_of_birth | dmy }},{% endif %}
+    alibatizwa kwa kuzamishwa majini kwa jina la Baba, na la Mwana, na la Roho Mtakatifu,
+    tarehe <strong>{{ record.event_date | dmy }}</strong> huko <strong>{{ record.location }}</strong>,
+    na Mchungaji <strong>{{ record.officiating_pastor }}</strong>, na akapokelewa kuwa mshiriki
+    wa Kanisa la Waadventista wa Sabato.
+  </p>
+  <p class="verse">"Aaminiye na kubatizwa ataokoka." Marko 16:16</p>
+
+  <table class="signatures">
+    <tr>
+      <td><div class="line"></div><div class="caption">Mchungaji aliyebatiza: {{ record.officiating_pastor }}</div></td>
+      <td><div class="line"></div><div class="caption">Karani wa Kanisa{% if clerk %}: {{ clerk }}{% endif %}</div></td>
+      <td><div class="line"></div><div class="caption">Muhuri wa kanisa</div></td>
+    </tr>
+  </table>
+</div>
+</body>
+</html>

@@ -4,6 +4,7 @@ from app.core import models as core_models
 from app.modules.attachments import models as attachments_models
 from app.modules.auth import models as auth_models
 from app.modules.banking import models as banking_models
+from app.modules.baptisms import models as baptisms_models
 from app.modules.budgets import models as budgets_models
 from app.modules.church import models as church_models
 from app.modules.departments import models as departments_models
@@ -20,6 +21,7 @@ __all__ = [
     "attachments_models",
     "auth_models",
     "banking_models",
+    "baptisms_models",
     "budgets_models",
     "church_models",
     "core_models",

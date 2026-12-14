@@ -36,6 +36,8 @@ import {
   TermsPage,
   TransfersPage,
   TransferPage,
+  BaptismsPage,
+  BaptismPage,
   TermPage,
   PositionsPage,
   BudgetPage,
@@ -45,6 +47,7 @@ import {
 } from './lazyPages'
 import { BANKING_READERS } from './features/banking/api'
 import { BUDGET_READERS } from './features/budgets/api'
+import { BAPTISM_READERS } from './features/baptisms/api'
 import { TRANSFER_READERS } from './features/transfers/api'
 import { RECEIPT_READERS } from './features/receipts/api'
 import { FINANCIAL_REPORTS } from './features/reports/api'
@@ -122,6 +125,22 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={TRANSFER_READERS} wholeChurch>
                 <TransferPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'baptisms',
+            element: (
+              <RequirePermission code={BAPTISM_READERS} wholeChurch>
+                <BaptismsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'baptisms/:id',
+            element: (
+              <RequirePermission code={BAPTISM_READERS} wholeChurch>
+                <BaptismPage />
               </RequirePermission>
             ),
           },

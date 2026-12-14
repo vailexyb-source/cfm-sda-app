@@ -50,7 +50,8 @@
     "incomeExpenditure": "Mapato na Matumizi",
     "leadership": "Uongozi",
     "positions": "Nafasi za uongozi",
-    "transfers": "Uhamisho"
+    "transfers": "Uhamisho",
+    "baptisms": "Ubatizo"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -309,7 +310,12 @@
     "LETTER_DATE_TOO_EARLY": "Tarehe ya barua iko kabla ya uamuzi wa bodi.",
     "COMPLETED_DATE_IN_FUTURE": "Tarehe ya kukamilika haiwezi kuwa ya baadaye.",
     "COMPLETED_DATE_TOO_EARLY": "Tarehe ya kukamilika iko kabla ya hatua iliyotangulia.",
-    "TRANSFER_MEMBER_NOT_ACTIVE": "Muumini huyu si hai tena. Sitisha uhamisho huu badala yake."
+    "TRANSFER_MEMBER_NOT_ACTIVE": "Muumini huyu si hai tena. Sitisha uhamisho huu badala yake.",
+    "BAPTISM_EVENT_NOT_FOUND": "Ubatizo huu haukupatikana.",
+    "BAPTISM_RECORD_NOT_FOUND": "Kumbukumbu hii ya ubatizo haikupatikana.",
+    "BAPTISM_EVENT_HAS_CANDIDATES": "Watu wamesharekodiwa kwenye ubatizo huu: maelezo tu yanaweza kubadilishwa.",
+    "BAPTISM_ALREADY_RECORDED": "Ubatizo wa mtu huyu umesharekodiwa.",
+    "MEMBER_CANNOT_BE_BAPTIZED": "Kumbukumbu hii haiwezi kuunganishwa na ubatizo."
   },
   "validation": {
     "required": "Inahitajika",
@@ -1208,5 +1214,37 @@
       "reject": "Bodi imekataa ombi hili. Andika sababu.",
       "cancel": "Ombi linasitishwa (kwa mfano muumini amebadili nia). Andika sababu."
     }
+  },
+  "baptisms": {
+    "title": "Ubatizo",
+    "explain": "Ubatizo uliofanyika na waliobatizwa. Kila mmoja anakuwa muumini aliyejiunga kwa ubatizo na anapata cheti.",
+    "new": "Rekodi ubatizo",
+    "newHint": "Rekodi ubatizo baada ya kufanyika; kisha ongeza waliobatizwa.",
+    "record": "Rekodi",
+    "from": "Kuanzia",
+    "to": "Hadi",
+    "total_one": "Mtu {{count}} alibatizwa katika kipindi hiki",
+    "total_other": "Watu {{count}} walibatizwa katika kipindi hiki",
+    "date": "Tarehe ya ubatizo",
+    "location": "Mahali",
+    "pastor": "Mchungaji aliyebatiza",
+    "notes": "Maelezo",
+    "baptized": "Waliobatizwa",
+    "none": "Hakuna ubatizo katika kipindi hiki.",
+    "all": "Ubatizo wote",
+    "titleOne": "Ubatizo wa {{date}}",
+    "add": "Ongeza aliyebatizwa",
+    "addButton": "Ongeza",
+    "addHint": "Atakuwa muumini hai aliyejiunga kwa ubatizo tarehe {{date}}, {{place}}, na {{pastor}}, na atapata namba ya cheti.",
+    "knownHint": "Wasio washiriki (kama watoto na wafuasi) na waliokuwa washiriki tu.",
+    "edit": "Sahihisha taarifa",
+    "notesOnly": "Watu wamesharekodiwa kwenye ubatizo huu, kwa hiyo maelezo tu yanaweza kubadilishwa.",
+    "people_one": "Mtu {{count}} alibatizwa",
+    "people_other": "Watu {{count}} walibatizwa",
+    "nobody": "Hakuna aliyeongezwa bado.",
+    "certificateNo": "Namba ya cheti",
+    "certificate": "Cheti (PDF)",
+    "certificateFor": "Cheti cha {{name}}",
+    "memberSection": "Ubatizo"
   }
 }

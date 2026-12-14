@@ -148,7 +148,8 @@ backend/
 | POST | `/transfers/out` · `/transfers/in` (an existing record, or a new person registered on the way) | `transfers.manage` |
 | POST | `/transfers/{id}/approve` · `/send-letter` · `/complete` · `/reject` · `/cancel` | `transfers.manage` |
 | GET | `/transfers/{id}/letter.pdf` | `transfers.manage` |
-| GET/POST | `/baptism-events`, `/baptism-events/{id}` | `baptisms.manage` |
+| GET | `/baptism-events` (`?date_from=&date_to=`, with how many were baptized at each) · `/baptism-events/{id}` (with the people) · `/baptism-records?member_id=` | `baptisms.manage`, or `members.read` for the whole church |
+| POST · PATCH | `/baptism-events` · `/baptism-events/{id}` (once people are recorded, only the notes change) | `baptisms.manage` |
 | POST | `/baptism-events/{id}/candidates` (create new members or link existing) | `baptisms.manage` |
 | GET | `/baptism-records/{id}/certificate.pdf` | `baptisms.manage` |
 

@@ -372,7 +372,9 @@ CREATE TABLE baptism_events (
   officiating_pastor  VARCHAR(150) NOT NULL,
   notes               TEXT NULL,
   created_at          DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at          DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
   created_by          BIGINT UNSIGNED NULL,
+  updated_by          BIGINT UNSIGNED NULL,
   KEY ix_baptism_events_date (event_date)
 );
 
@@ -380,9 +382,13 @@ CREATE TABLE baptism_records (
   id                 BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   baptism_event_id   BIGINT UNSIGNED NOT NULL,
   member_id          BIGINT UNSIGNED NOT NULL,
-  certificate_no     VARCHAR(30) NULL,
+  certificate_no     VARCHAR(30) NOT NULL,     -- UB-<year>-NNNN, given when the person is added
   created_at         DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at         DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  created_by         BIGINT UNSIGNED NULL,
+  updated_by         BIGINT UNSIGNED NULL,
   UNIQUE KEY uq_baptism_records_member (member_id),
+  KEY ix_baptism_records_event (baptism_event_id),
   UNIQUE KEY uq_baptism_records_cert (certificate_no),
   FOREIGN KEY (baptism_event_id) REFERENCES baptism_events(id),
   FOREIGN KEY (member_id) REFERENCES members(id)

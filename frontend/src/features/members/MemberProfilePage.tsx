@@ -10,6 +10,7 @@ import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatDateTime } from '../../lib/format'
 import { MemberLeadership } from '../leadership/MemberLeadership'
 import { MemberTransfers } from '../transfers/MemberTransfers'
+import { MemberBaptism } from '../baptisms/MemberBaptism'
 import { useMember, useMemberHistory, type Member } from './api'
 import { ENUM_FIELDS, useEnumLabel } from './labels'
 import { StatusBadge } from './StatusBadge'
@@ -142,6 +143,7 @@ function Profile({ member: m }: { member: Member }) {
       </div>
 
       <MemberLeadership memberId={m.id} />
+      <MemberBaptism memberId={m.id} />
       <MemberTransfers memberId={m.id} />
       <ChangeHistory id={m.id} />
     </>

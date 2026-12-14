@@ -348,6 +348,107 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/baptism-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Events
+         * @description Newest first, with how many were baptized at each: a period's total is their sum
+         *     (BR-BAP-05).
+         */
+        get: operations["list_events_api_v1_baptism_events_get"];
+        put?: never;
+        /** Create Event */
+        post: operations["create_event_api_v1_baptism_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/baptism-events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Event */
+        get: operations["get_event_api_v1_baptism_events__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Event */
+        patch: operations["update_event_api_v1_baptism_events__event_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/baptism-events/{event_id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Candidate
+         * @description A new person (registered as a member joined by baptism) or a record that exists;
+         *     each gets a certificate number.
+         */
+        post: operations["add_candidate_api_v1_baptism_events__event_id__candidates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/baptism-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Records
+         * @description A member's baptism here (at most one).
+         */
+        get: operations["list_records_api_v1_baptism_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/baptism-records/{record_id}/certificate.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Certificate
+         * @description BR-BAP-04: the baptism certificate.
+         */
+        get: operations["certificate_api_v1_baptism_records__record_id__certificate_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/batches": {
         parameters: {
             query?: never;
@@ -2543,6 +2644,39 @@ export interface components {
             /** Difference */
             difference: string;
         };
+        /** BaptismRecordOut */
+        BaptismRecordOut: {
+            /** Baptism Event Id */
+            baptism_event_id: number;
+            /** Certificate No */
+            certificate_no: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Date Of Birth */
+            date_of_birth: string | null;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            gender: components["schemas"]["Gender"];
+            /** Id */
+            id: number;
+            /** Location */
+            location: string;
+            /** Member Id */
+            member_id: number;
+            /** Member Name */
+            member_name: string;
+            /** Member No */
+            member_no: string;
+            member_status: components["schemas"]["MembershipStatus"];
+            /** Officiating Pastor */
+            officiating_pastor: string;
+        };
         /** BatchBanking */
         BatchBanking: {
             /** Batch Id */
@@ -2911,6 +3045,16 @@ export interface components {
             id: number;
             /** Revision No */
             revision_no: number;
+        };
+        /**
+         * CandidateAdd
+         * @description BR-BAP-02/03: a new person, registered as a member joined by baptism, or a record
+         *     that exists (a non-member such as a child or adherent, or a former member).
+         */
+        CandidateAdd: {
+            /** Member Id */
+            member_id?: number | null;
+            new_member?: components["schemas"]["MemberCreate"] | null;
         };
         /**
          * CashCount
@@ -3372,6 +3516,82 @@ export interface components {
              * @enum {string}
              */
             reason: "NAME_AND_BIRTH_DATE" | "PHONE" | "NAME";
+        };
+        /**
+         * EventCreate
+         * @description BR-BAP-01: a baptism that took place.
+         */
+        EventCreate: {
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            /** Location */
+            location: string;
+            /** Notes */
+            notes?: string | null;
+            /** Officiating Pastor */
+            officiating_pastor: string;
+        };
+        /** EventOut */
+        EventOut: {
+            /** Allowed */
+            allowed: ("edit" | "add_candidate")[];
+            /** Baptized */
+            baptized: number;
+            /** Created By Name */
+            created_by_name: string | null;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            /** Id */
+            id: number;
+            /** Location */
+            location: string;
+            /** Notes */
+            notes: string | null;
+            /** Officiating Pastor */
+            officiating_pastor: string;
+            /** Records */
+            records: components["schemas"]["BaptismRecordOut"][];
+        };
+        /** EventSummary */
+        EventSummary: {
+            /** Baptized */
+            baptized: number;
+            /** Created By Name */
+            created_by_name: string | null;
+            /**
+             * Event Date
+             * Format: date
+             */
+            event_date: string;
+            /** Id */
+            id: number;
+            /** Location */
+            location: string;
+            /** Notes */
+            notes: string | null;
+            /** Officiating Pastor */
+            officiating_pastor: string;
+        };
+        /**
+         * EventUpdate
+         * @description PATCH: once people are recorded, only the notes change (their records carry the
+         *     event's date, place and pastor).
+         */
+        EventUpdate: {
+            /** Event Date */
+            event_date?: string | null;
+            /** Location */
+            location?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Officiating Pastor */
+            officiating_pastor?: string | null;
         };
         /**
          * ExpenditureRegister
@@ -6340,6 +6560,234 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CollectedVsBanked"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_events_api_v1_baptism_events_get: {
+        parameters: {
+            query?: {
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_event_api_v1_baptism_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_api_v1_baptism_events__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_event_api_v1_baptism_events__event_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_candidate_api_v1_baptism_events__event_id__candidates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_records_api_v1_baptism_records_get: {
+        parameters: {
+            query: {
+                member_id: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BaptismRecordOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    certificate_api_v1_baptism_records__record_id__certificate_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cheti cha Ubatizo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */

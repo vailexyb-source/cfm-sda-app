@@ -109,3 +109,9 @@ export const TransfersPage = lazy(() =>
 export const TransferPage = lazy(() =>
   import('./features/transfers/TransferPage').then((m) => ({ default: m.TransferPage })),
 )
+export const BaptismsPage = lazy(() =>
+  import('./features/baptisms/BaptismsPage').then((m) => ({ default: m.BaptismsPage })),
+)
+export const BaptismPage = lazy(() =>
+  import('./features/baptisms/BaptismPage').then((m) => ({ default: m.BaptismPage })),
+)
