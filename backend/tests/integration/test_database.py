@@ -102,7 +102,8 @@ async def test_audit_log_is_append_only(conn: AsyncConnection) -> None:
 @limited_account
 @pytest.mark.parametrize(
     "table",
-    ["members", "receipts", "collection_batches", "bank_deposits", "allocation_rules", "users"],
+    # Not receipts: rows of a DRAFT or REJECTED batch may be deleted (migration 0007, D6).
+    ["members", "collection_batches", "bank_deposits", "allocation_rules", "users"],
 )
 async def test_business_records_cannot_be_deleted(conn: AsyncConnection, table: str) -> None:
     with pytest.raises(DBAPIError) as caught:
