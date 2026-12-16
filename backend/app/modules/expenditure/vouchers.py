@@ -132,7 +132,7 @@ async def outs(
             )
         ).scalars()
     }
-    requests = {
+    fund_requests = {
         r.id: r
         for r in (
             await session.execute(
@@ -153,7 +153,7 @@ async def outs(
     )
     out = []
     for v in vouchers:
-        request = requests.get(v.fund_request_id) if v.fund_request_id else None
+        request = fund_requests.get(v.fund_request_id) if v.fund_request_id else None
         out.append(
             VoucherOut(
                 id=v.id,
