@@ -13,5 +13,5 @@ Church Financial, Asset & Membership Management System for the Seventh-day Adven
 | — | [Project Status and Tracking](PROJECT-STATUS.md) | Progress by step, test status, open decisions, known gaps, design changes made during build |
 
 ## Source material
-- `HAZINA - ORIGINAL.xlsx`, `HAZINA - ORIGINAL COPY.xlsx`: the current manual treasury workbook (weekly receipts, monthly Conference report, expenditure, YTD vs budget, annual budget).
+- `HAZINA - ORIGINAL.xlsx`, `HAZINA - ORIGINAL COPY.xlsx`: the current manual treasury workbook (weekly receipts, monthly Conference report, expenditure, YTD vs budget, annual budget). **Not in the repository**: they hold real givers' names and amounts (PDPA 2022). They are kept on the developer's PC outside the repository (`cfm-private/`), and `.gitignore` refuses any workbook.
 - `Fomu ya maombi ya Fedha.pdf`: the paper fund request and approval form.

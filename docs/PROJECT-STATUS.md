@@ -5,8 +5,8 @@
 | Last updated | 2026-12-16 |
 | Deployment | **Native install** on Ubuntu 24.04 with systemd, **no Docker** (decided 2026-12-07); see [06-Deployment.md](06-Deployment.md) |
 | Current phase | Phases 1 and 2 built and tested (acceptance with the treasurer pending); Phase 3 built (steps 18–22 done; email alerts wait for the scheduler, G8) |
-| Working branch | `phase-1/foundation` (ahead of `main`), **not pushed** |
-| CI | Workflow written, **never run** (runs on first push) |
+| Working branch | `phase-1/foundation` (ahead of `main`), pushed to GitHub (history rewritten 2026-12-16, D1) |
+| CI | Runs on every push to `main` and the `phase-*` branches, on pull requests, and by hand; first run 2026-12-16 (§2) |
 
 Update this file whenever a step finishes, a decision is made or a gap is found.
 
@@ -101,8 +101,8 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 
 | # | Decision | Why it matters | Status |
 |---|---|---|---|
-| D1 | Remove `HAZINA - ORIGINAL*.xlsx` from the GitHub repo and its history | They contain real giver names and amounts (PDPA 2022); the repo is pushed to GitHub | ⬜ Open: urgent if the repo is public |
-| D2 | Push `phase-1/foundation` and open a pull request | Runs CI for the first time | ⬜ Open |
+| D1 | Remove `HAZINA - ORIGINAL*.xlsx` from the GitHub repo and its history | They contain real giver names and amounts (PDPA 2022); the repo is **public** on GitHub and they were in it from 2026-12-04 | 🟡 2026-12-16: removed from every commit of `main` and `phase-1/foundation` and force-pushed; `.gitignore` refuses workbooks; the files and a bundle of the old history are kept outside the repo (`cfm-private/`). **Still to do by the owner**: GitHub keeps the old commits reachable by their id for a while, so ask GitHub Support to purge cached views (or delete and recreate the repository: it has no forks), or make it private; and decide with the church whether the exposure must be reported under the PDPA |
+| D2 | Push `phase-1/foundation` and open a pull request | Runs CI for the first time | 🟡 Pushed 2026-12-16; CI now runs on pushes to the branch too. The pull request is still to open (on GitHub, "Compare & pull request") |
 | D3 | ~~Install Docker Desktop~~: replaced. Deployment is a native install, no Docker | — | ✅ Decided 2026-12-07 |
 | D7 | Confirm the server OS is Ubuntu Server 24.04 LTS (the guide assumes it) and where it runs (cloud VPS or on-premise PC) | Windows Server would need a different app server and PDF setup | ⬜ Open |
 | D8 | Install MariaDB 11.8 natively on the development PC | Needed for integration tests and running the app locally | ✅ Done 2026-12-08 (11.8.10 on port 3306) |
@@ -278,3 +278,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-14 | Step 20 done: baptism events, the people baptized and the baptism certificate (migration 0016); e2e spec `13-baptisms`; G35 widened to the baptisms report, G36 added. |
 | 2026-12-14 | Step 21 done: asset register with history, custody, expiry badges and disposals with approval (migration 0017); dialogs scroll when taller than the window; e2e spec `14-assets`; G37, G38 added. |
 | 2026-12-16 | Step 22 done: expiry alerts and disposal to-dos on the dashboard; Phase 3 built (email alerts wait for the scheduler, G8). |
+| 2026-12-16 | D1: the treasury workbooks removed from the whole history (force-pushed) and refused by `.gitignore`; D2: branch pushed, CI runs on `phase-*` branch pushes and by hand. |

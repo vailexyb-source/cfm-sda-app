@@ -3,6 +3,12 @@
 .env.*
 !.env.example
 
+# Church data (PDPA 2022): the treasury workbooks hold real givers' names and amounts.
+# Keep them outside the repository (see docs/README.md); never commit a workbook.
+*.xlsx
+*.xls
+*.xlsm
+
 # Runtime data
 uploads/
 backups/

@@ -2,8 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # main, and the phase branches the work is built on (each push is checked)
+    branches: [main, "phase-*/**"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
