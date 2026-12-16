@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -111,3 +112,39 @@ class IncomeExpenditureReport(BaseModel):
     bank_missing: int = Field(description="Active local accounts with no balance recorded")
     reconciliation_difference: Decimal | None = Field(description="bank_balance - balance")
     generated_at: datetime
+
+
+# --- List reports: leadership, membership, assets (BR-RPT-09..11) ---------------------
+
+ColumnKind = Literal["text", "number", "money", "date"]
+Cell = date | int | Decimal | str | None
+
+
+class ReportColumn(BaseModel):
+    label: str
+    kind: ColumnKind = "text"
+
+
+class ReportTable(BaseModel):
+    title: str | None = None
+    columns: list[ReportColumn]
+    rows: list[list[Cell]] = Field(description="One cell per column; money as a decimal string")
+    total: list[Cell] | None = Field(None, description="A JUMLA row, when the table has one")
+
+
+class Signer(BaseModel):
+    role: str
+    name: str | None = Field(None, description="Filled from the current leadership when known")
+
+
+class ListReport(BaseModel):
+    """A printed list in Kiswahili, the same body for the screen, the PDF and Excel."""
+
+    report: str = Field(description="e.g. membership-register; also the file name")
+    title: str
+    church_name: str
+    period: str | None
+    notes: list[str]
+    tables: list[ReportTable]
+    signers: list[Signer]
+    generated_on: date

@@ -26,6 +26,7 @@ import {
   type TermDetail,
 } from './api'
 import { MemberPicker, type ChosenMember } from '../members/MemberPicker'
+import { ListDownloads } from '../reports/ListReportView'
 import { AppointmentDates, TermStatusPill } from './parts'
 
 type Dialogs =
@@ -190,6 +191,10 @@ function Editor({ term, positions }: { term: TermDetail; positions: Position[] }
         }
         actions={
           <>
+            <ListDownloads
+              source={{ kind: 'leadership', query: { term_id: term.id } }}
+              name={`leadership-${term.term_year}`}
+            />
             {allowed.has('edit') && (
               <Button variant="secondary" onClick={() => setDialog({ kind: 'edit' })}>
                 {t('common.edit')}

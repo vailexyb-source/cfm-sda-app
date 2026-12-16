@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>{{ report.title }}</title>
+<style>
+  @page {
+    size: A4 {{ orientation }};
+    margin: 12mm 10mm 14mm 10mm;
+    @bottom-left { content: "{{ report.title }} · {{ report.generated_on|dmy }}"; font-size: 7pt; color: #64748b; }
+    @bottom-right { content: "Ukurasa " counter(page) " / " counter(pages); font-size: 7pt; color: #64748b; }
+  }
+  body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 8.5pt; color: #0f172a; }
+  header { text-align: center; margin-bottom: 4mm; }
+  header p { margin: 0.6mm 0; }
+  .church { font-size: 12pt; font-weight: bold; }
+  .title { font-size: 10pt; font-weight: bold; margin-top: 2mm; }
+  .notes { margin: 3mm 0; }
+  .notes p { margin: 0.6mm 0; }
+  h2 { font-size: 9pt; margin: 5mm 0 1.5mm; letter-spacing: 0.3pt; }
+  table { width: 100%; border-collapse: collapse; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 0.4pt solid #94a3b8; padding: 1.1mm 1.4mm; text-align: left; vertical-align: top; }
+  thead th { background: #e2e8f0; font-size: 7.5pt; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .date { white-space: nowrap; }
+  tr.sum td { font-weight: bold; background: #f1f5f9; }
+  .empty { color: #64748b; font-style: italic; }
+  .signers { margin-top: 10mm; page-break-inside: avoid; }
+  .signers p { margin: 5mm 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <p class="church">{{ report.church_name }}</p>
+  <p class="title">{{ report.title }}</p>
+  {% if report.period %}<p>Kipindi: {{ report.period }}</p>{% endif %}
+</header>
+{% if report.notes %}
+<div class="notes">
+  {% for note in report.notes %}<p>{{ note }}</p>{% endfor %}
+</div>
+{% endif %}
+
+{% for table in report.tables %}
+{% if table.title %}<h2>{{ table.title }}</h2>{% endif %}
+<table>
+  <thead>
+    <tr>{% for c in table.columns %}<th{% if c.kind in ('number', 'money') %} class="num"{% endif %}>{{ c.label }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+  {% for row in table.rows %}
+    <tr>{% for c in table.columns %}<td class="{{ cell_class(c.kind) }}">{{ show(row[loop.index0], c.kind) }}</td>{% endfor %}</tr>
+  {% else %}
+    <tr><td class="empty" colspan="{{ table.columns|length }}">Hakuna cha kuonyesha.</td></tr>
+  {% endfor %}
+  {% if table.total %}
+    <tr class="sum">{% for c in table.columns %}<td class="{{ cell_class(c.kind) }}">{{ show(table.total[loop.index0], c.kind) }}</td>{% endfor %}</tr>
+  {% endif %}
+  </tbody>
+</table>
+{% endfor %}
+
+{% if report.signers %}
+<div class="signers">
+  {% for s in report.signers %}
+  <p><strong>{{ s.role }}</strong>: {% if s.name %}{{ s.name }}{% else %}______________________________{% endif %}
+     &nbsp;&nbsp; Sahihi: ____________________ &nbsp;&nbsp; Tarehe: ______________</p>
+  {% endfor %}
+</div>
+{% endif %}
+</body>
+</html>

@@ -2042,6 +2042,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Asset Report
+         * @description Asset reports (BR-RPT-11, BR-AST-07): the register with totals by category and
+         *     department; expiring and expired; disposals completed in a period (this year by
+         *     default). Each within the reader's scope, as the register screen.
+         */
+        get: operations["asset_report_api_v1_reports_assets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/expenditure": {
         parameters: {
             query?: never;
@@ -2075,6 +2097,49 @@ export interface paths {
          *     (annual x m / 12), variance; Salio and Salio Halisi Benki.
          */
         get: operations["income_expenditure_budget_api_v1_reports_income_expenditure_budget_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/leadership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Leadership List
+         * @description Leadership list for a term, the current one by default (BR-RPT-10). Everyone
+         *     signed in reads who leads (BR-DEP-04); no phone numbers here.
+         */
+        get: operations["leadership_list_api_v1_reports_leadership_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Membership
+         * @description Membership reports (BR-RPT-09): the register (one status, active by default),
+         *     statistics, transfers completed, baptisms and deaths in a period (this year by
+         *     default). Whole-church member readers only.
+         */
+        get: operations["membership_api_v1_reports_membership_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4832,6 +4897,34 @@ export interface components {
          * @enum {string}
          */
         LineType: "INCOME" | "EXPENSE";
+        /**
+         * ListReport
+         * @description A printed list in Kiswahili, the same body for the screen, the PDF and Excel.
+         */
+        ListReport: {
+            /** Church Name */
+            church_name: string;
+            /**
+             * Generated On
+             * Format: date
+             */
+            generated_on: string;
+            /** Notes */
+            notes: string[];
+            /** Period */
+            period: string | null;
+            /**
+             * Report
+             * @description e.g. membership-register; also the file name
+             */
+            report: string;
+            /** Signers */
+            signers: components["schemas"]["Signer"][];
+            /** Tables */
+            tables: components["schemas"]["ReportTable"][];
+            /** Title */
+            title: string;
+        };
         /** LoginRequest */
         LoginRequest: {
             /**
@@ -5794,6 +5887,17 @@ export interface components {
              */
             reason: string;
         };
+        /** ReportColumn */
+        ReportColumn: {
+            /**
+             * Kind
+             * @default text
+             * @enum {string}
+             */
+            kind: "text" | "number" | "money" | "date";
+            /** Label */
+            label: string;
+        };
         /** ReportLine */
         ReportLine: {
             /** Code */
@@ -5811,6 +5915,23 @@ export interface components {
              * @description One amount per week, in the order of `weeks`
              */
             weeks: string[];
+        };
+        /** ReportTable */
+        ReportTable: {
+            /** Columns */
+            columns: components["schemas"]["ReportColumn"][];
+            /**
+             * Rows
+             * @description One cell per column; money as a decimal string
+             */
+            rows: (string | number | null)[][];
+            /** Title */
+            title?: string | null;
+            /**
+             * Total
+             * @description A JUMLA row, when the table has one
+             */
+            total?: (string | number | null)[] | null;
         };
         /**
          * RequestStatus
@@ -5891,6 +6012,16 @@ export interface components {
             percentage: string;
             /** Receives Remainder */
             receives_remainder: boolean;
+        };
+        /** Signer */
+        Signer: {
+            /**
+             * Name
+             * @description Filled from the current leadership when known
+             */
+            name?: string | null;
+            /** Role */
+            role: string;
         };
         /** Skipped */
         Skipped: {
@@ -10859,6 +10990,45 @@ export interface operations {
             };
         };
     };
+    asset_report_api_v1_reports_assets_get: {
+        parameters: {
+            query: {
+                type: "register" | "expiring" | "disposed";
+                category_id?: number | null;
+                department_id?: number | null;
+                status?: components["schemas"]["AssetStatus"][] | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                format?: "json" | "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The list as JSON, or as a PDF or Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListReport"];
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     expenditure_api_v1_reports_expenditure_get: {
         parameters: {
             query: {
@@ -10913,6 +11083,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IncomeExpenditureReport"];
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leadership_list_api_v1_reports_leadership_get: {
+        parameters: {
+            query?: {
+                term_id?: number | null;
+                format?: "json" | "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The list as JSON, or as a PDF or Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListReport"];
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    membership_api_v1_reports_membership_get: {
+        parameters: {
+            query: {
+                type: "register" | "stats" | "transfers" | "baptisms" | "deaths";
+                date_from?: string | null;
+                date_to?: string | null;
+                status?: components["schemas"]["MembershipStatus"];
+                format?: "json" | "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The list as JSON, or as a PDF or Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListReport"];
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
                 };

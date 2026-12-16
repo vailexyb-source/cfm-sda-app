@@ -247,9 +247,9 @@ backend/
 | `/reports/giving-statement?member_id=\|household_id=&from=&to=` | RPT-06 (`giving.read`) |
 | `/reports/remittance?year=` | RPT-07 |
 | `/reports/receipt-audit?from=&to=` | RPT-08 |
-| `/reports/membership?type=register\|stats\|transfers\|baptisms` | RPT-09 |
-| `/reports/leadership?term_id=` | RPT-10 |
-| `/reports/assets?type=register\|expiring\|disposed` | RPT-11 |
+| `/reports/membership?type=register\|stats\|transfers\|baptisms\|deaths&date_from=&date_to=&status=` | RPT-09 (whole-church `members.read`; period defaults to this year; `status` for the register, Active by default) |
+| `/reports/leadership?term_id=` | RPT-10 (anyone signed in; the current term by default) |
+| `/reports/assets?type=register\|expiring\|disposed&category_id=&department_id=&status=&date_from=&date_to=` | RPT-11 (`assets.read`, in the reader's scope) |
 | `/dashboard` | RPT-12; each part only for those allowed: money, waiting-for-you counts (including disposals to decide and to complete), membership, and `asset_alerts` for asset readers within their scope (alert days, expired and expiring counts, the 10 soonest) |
 
 **Imports**

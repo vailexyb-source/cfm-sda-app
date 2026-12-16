@@ -6,15 +6,34 @@ Taarifa ya Mwezi covers the whole church, so a department-limited reports.financ
 grant (department leaders) is not enough for it.
 """
 
+from datetime import date
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import audit
+from app.core.audit import RequestContext
+from app.core.clock import church_today
+from app.core.errors import business_rule, not_found
 from app.core.exports import PDF, XLSX, attachment
-from app.modules.auth.dependencies import ContextDep, SessionDep, require_unscoped
-from app.modules.reports import render, service, ytd
-from app.modules.reports.schemas import IncomeExpenditureReport, MonthlyConferenceReport
+from app.modules.assets import service as assets
+from app.modules.assets.models import AssetStatus
+from app.modules.auth.dependencies import (
+    ContextDep,
+    PrincipalDep,
+    SessionDep,
+    require,
+    require_unscoped,
+)
+from app.modules.leadership import service as leadership
+from app.modules.members.models import MembershipStatus
+from app.modules.reports import registers, render, service, ytd
+from app.modules.reports.schemas import (
+    IncomeExpenditureReport,
+    ListReport,
+    MonthlyConferenceReport,
+)
 from app.modules.users.repository import Principal
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -102,3 +121,124 @@ async def income_expenditure_budget(
     )
     await session.commit()
     return attachment(content, media_type, render.ytd_filename(report, format))
+
+
+# --- Printed lists: leadership, membership, assets (BR-RPT-09..11) ---------------------
+
+LIST_RESPONSES: dict[int | str, dict[str, Any]] = {
+    200: {
+        "content": {PDF: {}, XLSX: {}},
+        "description": "The list as JSON, or as a PDF or Excel file",
+    }
+}
+ReadMembers = Annotated[Principal, Depends(require_unscoped("members.read"))]
+ReadAssets = Annotated[Principal, Depends(require(assets.READ))]
+
+
+def _period(date_from: date | None, date_to: date | None, today: date) -> tuple[date, date]:
+    """Default: this calendar year."""
+    first = date_from or date(today.year, 1, 1)
+    last = date_to or date(today.year, 12, 31)
+    if last < first:
+        raise business_rule("PERIOD_INVALID", "The period ends before it starts")
+    return first, last
+
+
+async def _send(
+    session: AsyncSession,
+    ctx: RequestContext,
+    actor: Principal,
+    report: ListReport,
+    format: Literal["json", "pdf", "xlsx"],
+    params: dict[str, Any],
+) -> Any:
+    if format == "json":
+        return report
+    if format == "pdf":
+        content, media_type = render.list_pdf(report), PDF
+    else:
+        content, media_type = render.list_xlsx(report), XLSX
+    audit.record(
+        session,
+        ctx,
+        action="EXPORT",
+        entity_type="report",
+        user_id=actor.user_id,
+        after={**params, "format": format},
+    )
+    await session.commit()
+    return attachment(content, media_type, render.list_filename(report, format))
+
+
+@router.get("/leadership", response_model=ListReport, responses=LIST_RESPONSES)
+async def leadership_list(
+    session: SessionDep,
+    ctx: ContextDep,
+    actor: PrincipalDep,
+    term_id: int | None = None,
+    format: Literal["json", "pdf", "xlsx"] = "json",
+) -> Any:
+    """Leadership list for a term, the current one by default (BR-RPT-10). Everyone
+    signed in reads who leads (BR-DEP-04); no phone numbers here."""
+    if term_id is not None:
+        term = await leadership.require_term(session, term_id)
+    else:
+        found = await leadership.current_term(session)
+        if found is None:
+            raise not_found("TERM_NOT_FOUND", "There is no current leadership term")
+        term = found
+    report = await registers.leadership_list(session, actor, term, church_today())
+    return await _send(
+        session, ctx, actor, report, format, {"report": "leadership", "term_id": term.id}
+    )
+
+
+@router.get("/membership", response_model=ListReport, responses=LIST_RESPONSES)
+async def membership(
+    session: SessionDep,
+    ctx: ContextDep,
+    actor: ReadMembers,
+    type: registers.MembershipType,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    status: MembershipStatus = MembershipStatus.ACTIVE,
+    format: Literal["json", "pdf", "xlsx"] = "json",
+) -> Any:
+    """Membership reports (BR-RPT-09): the register (one status, active by default),
+    statistics, transfers completed, baptisms and deaths in a period (this year by
+    default). Whole-church member readers only."""
+    today = church_today()
+    first, last = _period(date_from, date_to, today)
+    report = await registers.membership(session, type, first, last, status, today)
+    params = {"report": f"membership-{type}", "date_from": str(first), "date_to": str(last)}
+    if type == "register":
+        params = {"report": "membership-register", "status": status.value}
+    return await _send(session, ctx, actor, report, format, params)
+
+
+@router.get("/assets", response_model=ListReport, responses=LIST_RESPONSES)
+async def asset_report(
+    session: SessionDep,
+    ctx: ContextDep,
+    actor: ReadAssets,
+    type: registers.AssetReportType,
+    category_id: int | None = None,
+    department_id: int | None = None,
+    status: Annotated[list[AssetStatus] | None, Query()] = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    format: Literal["json", "pdf", "xlsx"] = "json",
+) -> Any:
+    """Asset reports (BR-RPT-11, BR-AST-07): the register with totals by category and
+    department; expiring and expired; disposals completed in a period (this year by
+    default). Each within the reader's scope, as the register screen."""
+    today = church_today()
+    first, last = _period(date_from, date_to, today)
+    where = assets.AssetFilter(
+        category_id=category_id, department_id=department_id, statuses=status or ()
+    )
+    report = await registers.asset_report(session, actor, type, where, first, last, today)
+    params: dict[str, Any] = {"report": f"assets-{type}"}
+    if type == "disposed":
+        params |= {"date_from": str(first), "date_to": str(last)}
+    return await _send(session, ctx, actor, report, format, params)

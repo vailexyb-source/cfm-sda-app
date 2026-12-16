@@ -1,6 +1,7 @@
 """Taarifa ya Mwezi as PDF and Excel, in Kiswahili with the workbook's headings
 (System Design §5, §6). Both are drawn from the same report body as the screen."""
 
+from datetime import date
 from decimal import Decimal
 
 from openpyxl import Workbook
@@ -8,11 +9,21 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.properties import PageSetupProperties
 
-from app.core.exports import MONTHS_SW, day_month_year, html_to_pdf, render_html, workbook_bytes
+from app.core.exports import (
+    MONTHS_SW,
+    day_month_year,
+    html_to_pdf,
+    money,
+    render_html,
+    workbook_bytes,
+)
 from app.modules.reports.schemas import (
     BudgetSection,
+    Cell,
+    ColumnKind,
     FundSection,
     IncomeExpenditureReport,
+    ListReport,
     MonthlyConferenceReport,
 )
 
@@ -249,6 +260,108 @@ def income_expenditure_xlsx(report: IncomeExpenditureReport) -> bytes:
     for col in "BCDE":
         sheet.column_dimensions[col].width = 18
     sheet.page_setup.orientation = "portrait"
+    sheet.page_setup.paperSize = sheet.PAPERSIZE_A4
+    sheet.page_setup.fitToWidth = 1
+    sheet.page_setup.fitToHeight = 0
+    sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    return workbook_bytes(workbook)
+
+
+# --- List reports: leadership, membership, assets (BR-RPT-09..11) ---------------------
+
+
+def _shown(value: Cell, kind: ColumnKind) -> str:
+    """A cell as printed: money with thousands, dates as dd/mm/yyyy, blanks empty."""
+    if value is None:
+        return ""
+    if kind == "money" and isinstance(value, Decimal):
+        return money(value)
+    if isinstance(value, date):
+        return day_month_year(value)
+    if isinstance(value, int) and kind == "number":
+        return f"{value:,}"
+    return str(value)
+
+
+def _cell_class(kind: ColumnKind) -> str:
+    return {"number": "num", "money": "num", "date": "date"}.get(kind, "")
+
+
+def list_filename(report: ListReport, extension: str) -> str:
+    return f"{report.report}.{extension}"
+
+
+def list_html(report: ListReport) -> str:
+    widest = max((len(t.columns) for t in report.tables), default=0)
+    return render_html(
+        "reports/list.html",
+        report=report,
+        orientation="landscape" if widest > 7 else "portrait",
+        show=_shown,
+        cell_class=_cell_class,
+    )
+
+
+def list_pdf(report: ListReport) -> bytes:
+    return html_to_pdf(list_html(report))
+
+
+def list_xlsx(report: ListReport) -> bytes:
+    workbook = Workbook()
+    sheet = workbook.active
+    if sheet is None:  # a new workbook always has one sheet
+        raise RuntimeError("openpyxl created a workbook without a sheet")
+    sheet.title = report.title[:31]
+    widest = max((len(t.columns) for t in report.tables), default=1)
+    sheet.append([report.church_name])
+    sheet.append([report.title])
+    sheet["A1"].font = Font(bold=True, size=12)
+    sheet["A2"].font = BOLD
+    if report.period:
+        sheet.append([f"Kipindi: {report.period}"])
+    for note in report.notes:
+        sheet.append([note])
+
+    def write(values: list[Cell], kinds: list[ColumnKind], bold: bool) -> None:
+        sheet.append([None if v is None else v for v in values])
+        r = sheet.max_row
+        for c, kind in enumerate(kinds, start=1):
+            cell = sheet.cell(r, c)
+            cell.border = BOX
+            cell.font = Font(bold=bold)
+            if kind == "money":
+                cell.number_format = MONEY_FORMAT
+            elif kind == "date":
+                cell.number_format = "DD/MM/YYYY"
+            elif kind == "number":
+                cell.number_format = "#,##0"
+
+    for table in report.tables:
+        sheet.append([])
+        if table.title:
+            sheet.append([table.title])
+            sheet.cell(sheet.max_row, 1).font = BOLD
+        kinds = [c.kind for c in table.columns]
+        sheet.append([c.label for c in table.columns])
+        for cell in sheet[sheet.max_row]:
+            cell.font, cell.fill, cell.border = BOLD, SHADE, BOX
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+        for row in table.rows:
+            write(row, kinds, bold=False)
+        if not table.rows:
+            sheet.append(["Hakuna cha kuonyesha."])
+        if table.total:
+            write(table.total, kinds, bold=True)
+
+    if report.signers:
+        sheet.append([])
+        for s in report.signers:
+            sheet.append([s.role, s.name or "______________________", "Sahihi: __________"])
+            sheet.cell(sheet.max_row, 1).font = BOLD
+
+    for col in range(1, widest + 1):
+        sheet.column_dimensions[get_column_letter(col)].width = 8 if col == 1 else 20
+    sheet.page_setup.orientation = "landscape" if widest > 7 else "portrait"
     sheet.page_setup.paperSize = sheet.PAPERSIZE_A4
     sheet.page_setup.fitToWidth = 1
     sheet.page_setup.fitToHeight = 0

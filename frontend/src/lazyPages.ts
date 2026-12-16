@@ -121,6 +121,14 @@ export const DisposalsPage = lazy(() =>
 export const AssetCategoriesPage = lazy(() =>
   import('./features/assets/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
 )
+export const MembershipReportsPage = lazy(() =>
+  import('./features/reports/ListReportsPages').then((m) => ({
+    default: m.MembershipReportsPage,
+  })),
+)
+export const AssetReportsPage = lazy(() =>
+  import('./features/reports/ListReportsPages').then((m) => ({ default: m.AssetReportsPage })),
+)
 export const BaptismsPage = lazy(() =>
   import('./features/baptisms/BaptismsPage').then((m) => ({ default: m.BaptismsPage })),
 )

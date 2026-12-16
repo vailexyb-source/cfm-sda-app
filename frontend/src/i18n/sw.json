@@ -53,7 +53,9 @@
     "transfers": "Uhamisho",
     "baptisms": "Ubatizo",
     "assets": "Mali",
-    "assetCategories": "Makundi ya mali"
+    "assetCategories": "Makundi ya mali",
+    "membershipReports": "Ripoti za washiriki",
+    "assetReports": "Ripoti za mali"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -343,7 +345,8 @@
     "DISPOSAL_COMMENT_REQUIRED": "Eleza kwa nini linakataliwa.",
     "DISPOSAL_DATE_IN_FUTURE": "Tarehe ya kuondoa haiwezi kuwa ya baadaye.",
     "DISPOSAL_DATE_TOO_EARLY": "Tarehe ya kuondoa iko kabla ya kuidhinishwa.",
-    "DISPOSAL_PROCEEDS_REQUIRED": "Weka mauzo yalileta kiasi gani."
+    "DISPOSAL_PROCEEDS_REQUIRED": "Weka mauzo yalileta kiasi gani.",
+    "PERIOD_INVALID": "Kipindi kinaisha kabla hakijaanza."
   },
   "validation": {
     "required": "Inahitajika",
@@ -916,6 +919,30 @@
       "bankMissing_one": "Akaunti {{count}} ya mahalia haina salio lililoandikwa.",
       "bankMissing_other": "Akaunti {{count}} za mahalia hazina salio lililoandikwa.",
       "note": "Tofauti chanya ni nzuri: mapato juu ya bajeti, au matumizi chini ya bajeti. Makundi yaliyochapishwa na hati za malipo zilizolipwa tu ndizo zinahesabiwa."
+    },
+    "lists": {
+      "explain": "Zinachapishwa kwa Kiswahili kama zinavyowekwa kwenye kumbukumbu za kanisa. Pakua PDF ili kuchapisha na kusaini, au Excel ili kufanyia kazi takwimu.",
+      "membershipTitle": "Ripoti za washiriki",
+      "assetTitle": "Ripoti za mali",
+      "type": "Ripoti",
+      "from": "Kuanzia",
+      "to": "Hadi",
+      "status": "Hali",
+      "period": "Kipindi",
+      "empty": "Hakuna cha kuonyesha.",
+      "membership": {
+        "stats": "Takwimu",
+        "register": "Daftari la washiriki",
+        "baptisms": "Ubatizo",
+        "transfers": "Uhamisho",
+        "deaths": "Waliofariki"
+      },
+      "assets": {
+        "register": "Daftari la mali",
+        "expiring": "Zinazoisha na zilizokwisha",
+        "disposed": "Zilizoondolewa"
+      },
+      "leadershipList": "Orodha ya viongozi"
     }
   },
   "periods": {

@@ -53,7 +53,9 @@
     "transfers": "Transfers",
     "baptisms": "Baptisms",
     "assets": "Assets",
-    "assetCategories": "Asset categories"
+    "assetCategories": "Asset categories",
+    "membershipReports": "Member reports",
+    "assetReports": "Asset reports"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -343,7 +345,8 @@
     "DISPOSAL_COMMENT_REQUIRED": "Say why it is rejected.",
     "DISPOSAL_DATE_IN_FUTURE": "The disposal date cannot be in the future.",
     "DISPOSAL_DATE_TOO_EARLY": "The disposal date is before its approval.",
-    "DISPOSAL_PROCEEDS_REQUIRED": "Give what the sale brought."
+    "DISPOSAL_PROCEEDS_REQUIRED": "Give what the sale brought.",
+    "PERIOD_INVALID": "The period ends before it starts."
   },
   "validation": {
     "required": "Required",
@@ -916,6 +919,30 @@
       "bankMissing_one": "{{count}} local account has no balance recorded.",
       "bankMissing_other": "{{count}} local accounts have no balance recorded.",
       "note": "A positive variance is good: income above budget, or spending below it. Only posted batches and paid vouchers count."
+    },
+    "lists": {
+      "explain": "Printed in Kiswahili, as the church files them. Download the PDF to print and sign, or Excel to work with the figures.",
+      "membershipTitle": "Membership reports",
+      "assetTitle": "Asset reports",
+      "type": "Report",
+      "from": "From",
+      "to": "To",
+      "status": "Status",
+      "period": "Period",
+      "empty": "Nothing to show.",
+      "membership": {
+        "stats": "Statistics",
+        "register": "Membership register",
+        "baptisms": "Baptisms",
+        "transfers": "Transfers",
+        "deaths": "Deaths"
+      },
+      "assets": {
+        "register": "Asset register",
+        "expiring": "Expiring and expired",
+        "disposed": "Disposed"
+      },
+      "leadershipList": "Leadership list"
     }
   },
   "periods": {
