@@ -346,7 +346,8 @@
     "DISPOSAL_DATE_IN_FUTURE": "Tarehe ya kuondoa haiwezi kuwa ya baadaye.",
     "DISPOSAL_DATE_TOO_EARLY": "Tarehe ya kuondoa iko kabla ya kuidhinishwa.",
     "DISPOSAL_PROCEEDS_REQUIRED": "Weka mauzo yalileta kiasi gani.",
-    "PERIOD_INVALID": "Kipindi kinaisha kabla hakijaanza."
+    "PERIOD_INVALID": "Kipindi kinaisha kabla hakijaanza.",
+    "NOTIFICATION_NOT_FOUND": "Arifa haikupatikana."
   },
   "validation": {
     "required": "Inahitajika",
@@ -1435,5 +1436,14 @@
       "complete": "Rekodi kwamba {{name}} imeondoka. Itahesabiwa imeondolewa na haitabadilika tena.",
       "cancel": "Ondoa ombi la kuondoa {{name}}. Inarudi kwenye hadhi iliyokuwa nayo."
     }
+  },
+  "notifications": {
+    "title": "Arifa",
+    "explain": "Mali zinazokaribia kuisha muda na mengine ambayo ukaguzi wa kila siku umekupatia. Zinatumwa pia kwa barua pepe kanisa likiweka barua pepe.",
+    "none": "Bado hakuna arifa.",
+    "readAll": "Zote zimesomwa",
+    "markRead": "Imesomwa",
+    "unread_one": "{{count}} haijasomwa",
+    "unread_other": "{{count}} hazijasomwa"
   }
 }

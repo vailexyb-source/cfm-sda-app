@@ -20,7 +20,7 @@ flowchart LR
     N -- "/api → 127.0.0.1:8000" --> A["cfm-api.service<br/>Gunicorn + Uvicorn workers"]
     A --> D[("MariaDB 11.8<br/>127.0.0.1:3306")]
     A --> UP[("/var/lib/cfm/uploads")]
-    S["cfm-scheduler.service<br/>APScheduler jobs"] --> D
+    S["cfm-scheduler.service<br/>daily jobs, alert emails"] --> D
     T["cfm-backup.timer<br/>02:00 daily"] --> BK[("/var/backups/cfm<br/>+ off-site copy")]
 ```
 
@@ -29,7 +29,7 @@ flowchart LR
 | Nginx (stable) | Ubuntu apt | `www-data` | 0.0.0.0:80, 0.0.0.0:443 |
 | MariaDB 11.8 LTS | **MariaDB's own apt repository** (Ubuntu 24.04 ships only 10.11) | `mysql` | 127.0.0.1:3306 only |
 | CFM API (FastAPI under Gunicorn) | Release folder + Python virtual environment | system user `cfm` | 127.0.0.1:8000 only |
-| CFM scheduler (APScheduler) | Same release folder | system user `cfm` | — |
+| CFM scheduler (`python -m app.jobs`) | Same release folder | system user `cfm` | — (sends mail through the church's SMTP account) |
 | Python 3.12 | Ubuntu apt (default on 24.04) | — | — |
 | uv | Official installer, system-wide | — | — |
 | Node.js 22 LTS | NodeSource apt repository | — (build time only) | — |
@@ -134,6 +134,7 @@ Create `/etc/cfm/cfm.env` from `.env.example` (`chown root:cfm`, `chmod 640`) an
 | `UPLOAD_DIR` | `/var/lib/cfm/uploads` |
 | `CFM_REPO_URL` | the repository `deploy.sh` clones releases from |
 | `BACKUP_DIR` / `BACKUP_AGE_RECIPIENTS_FILE` | `/var/backups/cfm` / `/etc/cfm/backup-recipients.txt` (§6) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | the church's mail account, for the daily asset alerts (port 587 with STARTTLS, or 465). Leave `SMTP_HOST` empty to send no email: alerts then appear only in the app (*Arifa*). `SMTP_FROM` is a bare address |
 
 The file format is plain `KEY=value`: comments only on their own lines (systemd does not allow a comment after a value), no quotes or spaces in values. Passwords made with `secrets.token_urlsafe` are safe.
 
@@ -147,10 +148,10 @@ Run `deploy.sh` from a checkout of the tag (there is no `/opt/cfm/current` yet).
 git clone --depth 1 --branch v1.0.0 <repository> /tmp/cfm-install
 /tmp/cfm-install/deploy/scripts/deploy.sh v1.0.0 && rm -rf /tmp/cfm-install
 
-# Services. cfm-scheduler is installed but not enabled until it has jobs (status gap G8).
+# Services
 cp /opt/cfm/current/deploy/systemd/cfm-*.{service,timer} /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now cfm-api cfm-backup.timer
+systemctl enable --now cfm-api cfm-scheduler cfm-backup.timer
 curl -fsS http://127.0.0.1:8000/api/v1/health
 
 # First backup now, to check the backup settings and keys
@@ -230,7 +231,7 @@ curl -fsS https://<domain>/api/v1/health
 | Unit | What it runs | Notes |
 |---|---|---|
 | `cfm-api.service` | `.venv/bin/gunicorn app.main:app -k uvicorn_worker.UvicornWorker -w 2 -b 127.0.0.1:8000 --forwarded-allow-ips 127.0.0.1` | `Restart=on-failure`; 2–4 workers |
-| `cfm-scheduler.service` | `.venv/bin/python -m app.jobs` | One instance only, so jobs never run twice. Not enabled until `app.jobs` exists (status gap G8) |
+| `cfm-scheduler.service` | `.venv/bin/python -m app.jobs` | Daily jobs at church time: refresh token clean-up 03:30, asset expiry alerts 06:00. Each job claims its day in `job_runs`, so it runs once a day, catches up after downtime, and a second instance does nothing. `python -m app.jobs list` shows the jobs; `python -m app.jobs run asset-expiry` runs one now (e.g. to try the email settings). A server installed before step 24: `systemctl enable --now cfm-scheduler` once |
 | `cfm-backup.service` + `cfm-backup.timer` | `deploy/scripts/backup.sh` daily at 02:00 church time (`Africa/Dar_es_Salaam`) | Runs as root; also started by `deploy.sh` before each migration |
 
 Both app services use `User=cfm`, `EnvironmentFile=/etc/cfm/cfm.env`, `WorkingDirectory=/opt/cfm/current/backend`, and systemd sandboxing: `NoNewPrivileges=yes`, `ProtectSystem=strict`, `ReadWritePaths=/var/lib/cfm`, `ProtectHome=yes`, `PrivateTmp=yes`, `PrivateDevices=yes`, the kernel protections, no capabilities, and `UMask=0027`. `systemd-analyze security cfm-api` shows the result.

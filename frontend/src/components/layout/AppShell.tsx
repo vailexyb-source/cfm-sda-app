@@ -15,6 +15,7 @@ import { FINANCIAL_REPORTS } from '../../features/reports/api'
 import { REGISTER_READERS, VOUCHER_READERS } from '../../features/vouchers/api'
 import { Alert } from '../ui/Alert'
 import { Button } from '../ui/Button'
+import { NotificationsLink } from '../../features/notifications/NotificationsLink'
 import { LanguageSwitch } from './LanguageSwitch'
 
 /** One-off messages passed in navigation state, e.g. after a password change. */
@@ -164,6 +165,7 @@ export function AppShell() {
           <LanguageSwitch />
           {me && (
             <>
+              <NotificationsLink />
               <span className="text-slate-700" title={me.username}>
                 {me.full_name}
               </span>

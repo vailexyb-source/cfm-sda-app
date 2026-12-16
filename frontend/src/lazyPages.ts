@@ -121,6 +121,11 @@ export const DisposalsPage = lazy(() =>
 export const AssetCategoriesPage = lazy(() =>
   import('./features/assets/CategoriesPage').then((m) => ({ default: m.CategoriesPage })),
 )
+export const NotificationsPage = lazy(() =>
+  import('./features/notifications/NotificationsPage').then((m) => ({
+    default: m.NotificationsPage,
+  })),
+)
 export const MembershipReportsPage = lazy(() =>
   import('./features/reports/ListReportsPages').then((m) => ({
     default: m.MembershipReportsPage,

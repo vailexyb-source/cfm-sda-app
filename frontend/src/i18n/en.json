@@ -346,7 +346,8 @@
     "DISPOSAL_DATE_IN_FUTURE": "The disposal date cannot be in the future.",
     "DISPOSAL_DATE_TOO_EARLY": "The disposal date is before its approval.",
     "DISPOSAL_PROCEEDS_REQUIRED": "Give what the sale brought.",
-    "PERIOD_INVALID": "The period ends before it starts."
+    "PERIOD_INVALID": "The period ends before it starts.",
+    "NOTIFICATION_NOT_FOUND": "Notification not found."
   },
   "validation": {
     "required": "Required",
@@ -1435,5 +1436,14 @@
       "complete": "Record that {{name}} has gone. It is then disposed of and no longer changes.",
       "cancel": "Withdraw the disposal of {{name}}. It goes back to the status it had."
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "explain": "Assets about to expire and other things the daily checks found for you. They are also emailed when the church has set up email.",
+    "none": "Nothing here yet.",
+    "readAll": "Mark all as read",
+    "markRead": "Mark as read",
+    "unread_one": "{{count}} unread",
+    "unread_other": "{{count}} unread"
   }
 }

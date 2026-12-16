@@ -240,9 +240,36 @@ CREATE TABLE notifications (
   body        VARCHAR(1000) NULL,
   link        VARCHAR(255) NULL,
   read_at     DATETIME(6) NULL,
+  emailed_at  DATETIME(6) NULL,           -- when the job mailed it (SMTP set up)
   created_at  DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
   KEY ix_notifications_user_unread (user_id, read_at),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Which asset was announced for which expiry date and stage (migration 0018): once
+-- when it enters the alert window, once when it expires. Append-only.
+CREATE TABLE asset_expiry_notices (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  asset_id     BIGINT UNSIGNED NOT NULL,
+  expiry_date  DATE NOT NULL,
+  stage        ENUM('EXPIRING','EXPIRED') NOT NULL,
+  recipients   SMALLINT UNSIGNED NOT NULL,
+  notified_at  DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  UNIQUE KEY uq_asset_expiry_notices (asset_id, expiry_date, stage),
+  FOREIGN KEY (asset_id) REFERENCES assets(id)
+);
+
+-- One row per scheduled job and church day (migration 0018): the scheduler claims the
+-- day by inserting it, so a job runs once a day. Updated once, when the run ends.
+CREATE TABLE job_runs (
+  id           BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  job          VARCHAR(40) NOT NULL,
+  run_date     DATE NOT NULL,
+  status       ENUM('RUNNING','OK','FAILED') NOT NULL,
+  detail       VARCHAR(1000) NULL,
+  started_at   DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  finished_at  DATETIME(6) NULL,
+  UNIQUE KEY uq_job_runs_daily (job, run_date)
 );
 ```
 

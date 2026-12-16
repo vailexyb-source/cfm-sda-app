@@ -19,7 +19,7 @@ flowchart LR
     subgraph Server["Application server (Ubuntu, systemd services)"]
         NGINX["Nginx<br/>TLS, static files,<br/>rate limit, security headers"]
         API["FastAPI (Uvicorn/Gunicorn)<br/>Routers → Services → Repositories"]
-        WORKER["Scheduler / worker<br/>(APScheduler)<br/>expiry alerts, backups, reports"]
+        WORKER["Scheduler<br/>(python -m app.jobs)<br/>expiry alerts, clean-up"]
         FILES[("File storage<br/>attachments, photos")]
     end
     DB[("MariaDB 11.8 LTS")]
@@ -252,6 +252,12 @@ backend/
 | `/reports/assets?type=register\|expiring\|disposed&category_id=&department_id=&status=&date_from=&date_to=` | RPT-11 (`assets.read`, in the reader's scope) |
 | `/dashboard` | RPT-12; each part only for those allowed: money, waiting-for-you counts (including disposals to decide and to complete), membership, and `asset_alerts` for asset readers within their scope (alert days, expired and expiring counts, the 10 soonest) |
 
+**Notifications** (the signed-in user's own)
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/notifications?unread_only=&limit=` (newest first, with the unread count) | signed in |
+| POST | `/notifications/{id}/read`, `/notifications/read-all` | signed in (own only; another's is 404) |
+
 **Imports**
 | Method | Path | Permission |
 |---|---|---|
@@ -355,10 +361,12 @@ Rules: the same user cannot act at two consecutive steps or approve their own re
 
 | Job | Schedule | Action |
 |---|---|---|
-| Asset expiry alerts | Daily 06:00 | Assets whose `expiry_date` is not null and within `expiry_alert_days`, or already past, trigger notifications to asset managers and the department leader (the dashboard already shows them; the email job waits for the scheduler) |
-| Pending approval reminders | Daily 08:00 | Remind approvers about requests waiting more than 2 days |
-| Database backup | Daily 02:00 | Run the dump, encrypt it, rotate old copies (DB doc §8) |
-| Refresh token cleanup | Daily | Purge expired tokens |
+| Asset expiry alerts | Daily 06:00 | Assets not disposed whose `expiry_date` is within `expiry_alert_days` are announced once as expiring and once more when the date has passed (`asset_expiry_notices`; a new expiry date starts over). Each announcement is an in-app notification, in the user's language, for asset managers, the readers of the asset's department and the custodian's linked user; with SMTP set up, each recipient with an email address gets one message a day listing them |
+| Pending approval reminders | Daily 08:00 | Remind approvers about requests waiting more than 2 days (**not built yet**; the dashboard's *Waiting for you* lists them) |
+| Database backup | Daily 02:00 | Run the dump, encrypt it, rotate old copies (DB doc §8); a systemd timer, not the scheduler |
+| Refresh token cleanup | Daily 03:30 | Delete refresh tokens expired more than a day ago |
+
+The scheduler (`python -m app.jobs`, `cfm-scheduler.service`) checks every minute. A job is due once its church time has passed and it has not run that day; it claims the day with a `job_runs` row (unique per job and day), so it runs once even after a restart or with a second scheduler, catches up after downtime, and its outcome (OK or FAILED with the error) is kept. Mail uses the church's SMTP account through the standard library; without `SMTP_HOST` the notifications stay in the app.
 
 ---
 

@@ -1,7 +1,8 @@
 # Install to /etc/systemd/system/ (Deployment Guide §5).
-# Not enabled until the scheduler module app.jobs exists (PROJECT-STATUS gap G8).
+# Daily jobs (asset expiry alerts 06:00, token clean-up 03:30). Run ONE instance only;
+# a second one would find each day's run already claimed and do nothing.
 [Unit]
-Description=CFM scheduler (APScheduler jobs; one instance only)
+Description=CFM scheduler (daily jobs; one instance only)
 After=network.target mariadb.service
 Wants=mariadb.service
 

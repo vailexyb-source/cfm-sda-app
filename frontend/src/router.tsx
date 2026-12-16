@@ -38,6 +38,7 @@ import {
   TransferPage,
   BaptismsPage,
   MembershipReportsPage,
+  NotificationsPage,
   AssetReportsPage,
   BaptismPage,
   AssetsPage,
@@ -206,6 +207,7 @@ export const routes: RouteObject[] = [
               </RequirePermission>
             ),
           },
+          { path: 'notifications', element: <NotificationsPage /> },
           {
             path: 'reports/membership',
             element: (
