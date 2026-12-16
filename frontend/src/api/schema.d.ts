@@ -2704,6 +2704,24 @@ export interface components {
             board_minute_ref: string;
         };
         /**
+         * AssetAlerts
+         * @description BR-AST-03: assets whose expiry is within the church's alert days, or past (never
+         *     those without an expiry, BRL-11; never disposed ones).
+         */
+        AssetAlerts: {
+            /** Alert Days */
+            alert_days: number;
+            /** Expired */
+            expired: number;
+            /** Expiring */
+            expiring: number;
+            /**
+             * Items
+             * @description The soonest first, at most 10
+             */
+            items: components["schemas"]["AssetListItem"][];
+        };
+        /**
          * AssetCreate
          * @description BR-AST-01: the tag is given from the category.
          */
@@ -3723,6 +3741,8 @@ export interface components {
         };
         /** Dashboard */
         Dashboard: {
+            /** @description Only with assets.read, in the reader's scope (whole register, own department, or the assets in their care) */
+            asset_alerts: components["schemas"]["AssetAlerts"] | null;
             /** @description Only with members.read */
             membership: components["schemas"]["Membership"] | null;
             /** @description Only for whole-church financial report readers */
@@ -6038,7 +6058,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "requests" | "vouchers_approve" | "vouchers_post" | "batches_verify" | "batches_post" | "split_proposals" | "budgets_approve";
+            key: "requests" | "vouchers_approve" | "vouchers_post" | "batches_verify" | "batches_post" | "split_proposals" | "budgets_approve" | "disposals_approve" | "disposals_complete";
         };
         /**
          * TokenPurpose

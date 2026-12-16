@@ -472,6 +472,39 @@
         "title": "Approval",
         "type": "object"
       },
+      "AssetAlerts": {
+        "description": "BR-AST-03: assets whose expiry is within the church's alert days, or past (never\nthose without an expiry, BRL-11; never disposed ones).",
+        "properties": {
+          "alert_days": {
+            "title": "Alert Days",
+            "type": "integer"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "integer"
+          },
+          "expiring": {
+            "title": "Expiring",
+            "type": "integer"
+          },
+          "items": {
+            "description": "The soonest first, at most 10",
+            "items": {
+              "$ref": "#/components/schemas/AssetListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "alert_days",
+          "expired",
+          "expiring",
+          "items"
+        ],
+        "title": "AssetAlerts",
+        "type": "object"
+      },
       "AssetCreate": {
         "description": "BR-AST-01: the tag is given from the category.",
         "properties": {
@@ -3903,6 +3936,17 @@
       },
       "Dashboard": {
         "properties": {
+          "asset_alerts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetAlerts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only with assets.read, in the reader's scope (whole register, own department, or the assets in their care)"
+          },
           "membership": {
             "anyOf": [
               {
@@ -3943,7 +3987,8 @@
           "today",
           "money",
           "todo",
-          "membership"
+          "membership",
+          "asset_alerts"
         ],
         "title": "Dashboard",
         "type": "object"
@@ -10764,7 +10809,9 @@
               "batches_verify",
               "batches_post",
               "split_proposals",
-              "budgets_approve"
+              "budgets_approve",
+              "disposals_approve",
+              "disposals_complete"
             ],
             "title": "Key",
             "type": "string"

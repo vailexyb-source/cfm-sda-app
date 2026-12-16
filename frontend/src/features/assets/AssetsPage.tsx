@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 import { useCan } from '../../auth/context'
 import { PageHeader } from '../../components/layout/PageHeader'
@@ -35,7 +35,9 @@ export function AssetsPage() {
   const [text, setText] = useState('')
   const [category, setCategory] = useState('')
   const [status, setStatus] = useState('')
-  const [expiring, setExpiring] = useState(false)
+  // The dashboard links here with ?expiring=1.
+  const [params] = useSearchParams()
+  const [expiring, setExpiring] = useState(params.get('expiring') === '1')
   const [creating, setCreating] = useState(false)
   const assets = useAssets({
     q: text.trim() || undefined,

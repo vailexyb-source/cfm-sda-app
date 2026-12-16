@@ -82,13 +82,22 @@
       "batches_verify": "Makundi ya kuhakiki",
       "batches_post": "Makundi ya kuchapisha",
       "split_proposals": "Mapendekezo ya mgawanyo",
-      "budgets_approve": "Bajeti za kuidhinisha"
+      "budgets_approve": "Bajeti za kuidhinisha",
+      "disposals_approve": "Uondoaji wa mali wa kuamua",
+      "disposals_complete": "Uondoaji wa mali wa kukamilisha"
     },
     "membership": "Washiriki",
     "activeMembers": "Washiriki hai",
     "nonMembers_one": "Na {{count}} asiye mshiriki (mfuasi, mtoto au mgeni wa kawaida)",
     "nonMembers_other": "Na {{count}} wasio washiriki (wafuasi, watoto au wageni wa kawaida)",
-    "viewMembers": "Fungua orodha ya washiriki"
+    "viewMembers": "Fungua orodha ya washiriki",
+    "assets": "Mali zinazohitaji kuangaliwa",
+    "noAssetAlerts": "Hakuna mali inayoisha ndani ya siku {{count}} zijazo.",
+    "assetsExpired_one": "{{count}} imekwisha",
+    "assetsExpired_other": "{{count}} zimekwisha",
+    "assetsExpiring_one": "{{count}} inaisha ndani ya siku {{days}}",
+    "assetsExpiring_other": "{{count}} zinaisha ndani ya siku {{days}}",
+    "viewAssets": "Zione kwenye rejista"
   },
   "auth": {
     "signInTitle": "Ingia",

@@ -64,6 +64,26 @@ const FULL: Schemas['Dashboard'] = {
     { key: 'budgets_approve', count: 1 },
   ],
   membership: { active: 214, non_members: 1 },
+  asset_alerts: null,
+}
+
+function asset(id: number, name: string, expiry: string, days: number): Schemas['AssetListItem'] {
+  return {
+    id,
+    asset_tag: `CFM-VEH-000${id}`,
+    name,
+    category: { id: 5, name: 'Magari' },
+    condition: 'GOOD',
+    cost: null,
+    custodian: null,
+    department: null,
+    location: null,
+    quantity: 1,
+    status: 'ACTIVE',
+    expiry_type: 'INSURANCE',
+    expiry_date: expiry,
+    expires_in_days: days,
+  }
 }
 
 describe('Dashibodi', () => {
@@ -113,6 +133,7 @@ describe('Dashibodi', () => {
           money: null,
           todo: [{ key: 'requests', count: 0 }],
           membership: null,
+          asset_alerts: null,
         },
       ),
     )
@@ -121,5 +142,69 @@ describe('Dashibodi', () => {
     expect(screen.queryByRole('article')).not.toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(screen.queryByText('Washiriki')).not.toBeInTheDocument()
+  })
+
+  it('shows the assets that expire and the disposals waiting', async () => {
+    mockApi(
+      session(
+        { 'assets.read': null, 'assets.approve': null },
+        {
+          today: '2026-12-09',
+          money: null,
+          todo: [
+            { key: 'disposals_approve', count: 1 },
+            { key: 'disposals_complete', count: 0 },
+          ],
+          membership: null,
+          asset_alerts: {
+            alert_days: 30,
+            expired: 1,
+            expiring: 2,
+            items: [
+              asset(1, 'Gari la kanisa', '2026-12-01', -8),
+              asset(2, 'Jenereta', '2026-12-20', 11),
+              asset(3, 'Kinanda', '2027-01-05', 27),
+            ],
+          },
+        },
+      ),
+    )
+    renderApp('/')
+    const card = await screen.findByRole('region', { name: 'Mali zinazohitaji kuangaliwa' })
+    expect(within(card).getByTestId('asset-alerts')).toHaveTextContent(
+      '1 imekwisha2 zinaisha ndani ya siku 30',
+    )
+    expect(within(card).getByRole('link', { name: 'Gari la kanisa' })).toHaveAttribute(
+      'href',
+      '/assets/1',
+    )
+    expect(within(card).getByRole('link', { name: 'Zione kwenye rejista' })).toHaveAttribute(
+      'href',
+      '/assets?expiring=1',
+    )
+    const todo = screen.getByRole('region', { name: 'Kazi zinazokusubiri' })
+    expect(
+      within(todo).getByRole('link', { name: /Uondoaji wa mali wa kuamua\s*1/ }),
+    ).toHaveAttribute('href', '/asset-disposals')
+  })
+
+  it('says when no asset is about to expire', async () => {
+    mockApi(
+      session(
+        { 'assets.read': null },
+        {
+          today: '2026-12-09',
+          money: null,
+          todo: [],
+          membership: null,
+          asset_alerts: { alert_days: 30, expired: 0, expiring: 0, items: [] },
+        },
+      ),
+    )
+    renderApp('/')
+    expect(
+      await screen.findByText('Hakuna mali inayoisha ndani ya siku 30 zijazo.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('asset-alerts')).not.toBeInTheDocument()
   })
 })

@@ -23,4 +23,6 @@ export const TODO_LINKS: Record<TodoKey, string> = {
   batches_post: '/receipts',
   split_proposals: '/finance/proposals',
   budgets_approve: '/budgets',
+  disposals_approve: '/asset-disposals',
+  disposals_complete: '/asset-disposals',
 }

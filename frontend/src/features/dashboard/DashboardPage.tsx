@@ -4,10 +4,12 @@ import { Link } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatMoney } from '../../lib/format'
+import { ExpiryBadge } from '../assets/parts'
 import { TODO_LINKS, useDashboard, type Dashboard } from './api'
 import { TrendChart } from './TrendChart'
 
-/** Home screen (BR-RPT-12): money at a glance, what is waiting for me, membership. */
+/** Home screen (BR-RPT-12): money at a glance, what is waiting for me, membership, and
+ * assets whose expiry is near or past (BR-AST-03). */
 export function DashboardPage() {
   const { t } = useTranslation()
   const errorMessage = useErrorMessage()
@@ -27,6 +29,7 @@ export function DashboardPage() {
             <div className="space-y-6">
               <Todo board={data} />
               {data.membership && <MembershipCard membership={data.membership} />}
+              {data.asset_alerts && <AssetAlertsCard alerts={data.asset_alerts} />}
             </div>
           </div>
         </>
@@ -125,6 +128,61 @@ function MembershipCard({ membership }: { membership: NonNullable<Dashboard['mem
       <Link to="/members" className="text-brand-700 mt-2 inline-block text-sm hover:underline">
         {t('dashboard.viewMembers')}
       </Link>
+    </section>
+  )
+}
+
+/** BR-AST-03: expired (red) and soon-expiring (amber) assets, soonest first. */
+function AssetAlertsCard({ alerts }: { alerts: NonNullable<Dashboard['asset_alerts']> }) {
+  const { t } = useTranslation()
+  const none = alerts.expired + alerts.expiring === 0
+  return (
+    <section
+      aria-labelledby="assets-title"
+      className="rounded-lg border border-slate-200 bg-white p-4"
+    >
+      <h2 id="assets-title" className="font-semibold">
+        {t('dashboard.assets')}
+      </h2>
+      {none ? (
+        <p className="mt-2 text-sm text-slate-600">
+          {t('dashboard.noAssetAlerts', { count: alerts.alert_days })}
+        </p>
+      ) : (
+        <>
+          <p className="mt-2 text-sm" data-testid="asset-alerts">
+            {alerts.expired > 0 && (
+              <span className="mr-3 font-semibold text-red-800">
+                {t('dashboard.assetsExpired', { count: alerts.expired })}
+              </span>
+            )}
+            {alerts.expiring > 0 && (
+              <span className="font-semibold text-amber-900">
+                {t('dashboard.assetsExpiring', {
+                  count: alerts.expiring,
+                  days: alerts.alert_days,
+                })}
+              </span>
+            )}
+          </p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {alerts.items.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center justify-between gap-2">
+                <Link to={`/assets/${a.id}`} className="text-brand-700 hover:underline">
+                  {a.name}
+                </Link>
+                <ExpiryBadge asset={a} alertDays={alerts.alert_days} />
+              </li>
+            ))}
+          </ul>
+          <Link
+            to="/assets?expiring=1"
+            className="text-brand-700 mt-2 inline-block text-sm hover:underline"
+          >
+            {t('dashboard.viewAssets')}
+          </Link>
+        </>
+      )}
     </section>
   )
 }

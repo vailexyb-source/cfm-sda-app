@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.modules.assets.schemas import AssetListItem
+
 
 class PeriodTotals(BaseModel):
     period: Literal["week", "month", "year"]
@@ -37,6 +39,8 @@ TodoKey = Literal[
     "batches_post",
     "split_proposals",
     "budgets_approve",
+    "disposals_approve",
+    "disposals_complete",
 ]
 
 
@@ -50,8 +54,22 @@ class Membership(BaseModel):
     non_members: int = Field(description="Adherents, children and regular visitors")
 
 
+class AssetAlerts(BaseModel):
+    """BR-AST-03: assets whose expiry is within the church's alert days, or past (never
+    those without an expiry, BRL-11; never disposed ones)."""
+
+    alert_days: int
+    expired: int
+    expiring: int
+    items: list[AssetListItem] = Field(description="The soonest first, at most 10")
+
+
 class Dashboard(BaseModel):
     today: date
     money: Money | None = Field(description="Only for whole-church financial report readers")
     todo: list[Todo] = Field(description="Only the kinds of work this user can do")
     membership: Membership | None = Field(description="Only with members.read")
+    asset_alerts: AssetAlerts | None = Field(
+        description="Only with assets.read, in the reader's scope (whole register, own "
+        "department, or the assets in their care)"
+    )

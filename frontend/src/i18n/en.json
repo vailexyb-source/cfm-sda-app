@@ -82,13 +82,22 @@
       "batches_verify": "Batches to verify",
       "batches_post": "Batches to post",
       "split_proposals": "Split proposals",
-      "budgets_approve": "Budgets to approve"
+      "budgets_approve": "Budgets to approve",
+      "disposals_approve": "Asset disposals to decide",
+      "disposals_complete": "Asset disposals to complete"
     },
     "membership": "Membership",
     "activeMembers": "Active members",
     "nonMembers_one": "And {{count}} non-member (adherent, child or regular visitor)",
     "nonMembers_other": "And {{count}} non-members (adherents, children or regular visitors)",
-    "viewMembers": "Open the member list"
+    "viewMembers": "Open the member list",
+    "assets": "Assets needing attention",
+    "noAssetAlerts": "No asset expires in the next {{count}} days.",
+    "assetsExpired_one": "{{count}} expired",
+    "assetsExpired_other": "{{count}} expired",
+    "assetsExpiring_one": "{{count}} expiring within {{days}} days",
+    "assetsExpiring_other": "{{count}} expiring within {{days}} days",
+    "viewAssets": "See them in the register"
   },
   "auth": {
     "signInTitle": "Sign in",

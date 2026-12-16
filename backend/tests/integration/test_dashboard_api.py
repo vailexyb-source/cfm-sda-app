@@ -11,6 +11,7 @@ from httpx import AsyncClient
 
 from app.core.clock import church_today, week_ending
 from tests.integration.conftest import MakeUser
+from tests.integration.test_assets_api import department_id, new_asset
 from tests.integration.test_banking_api import checked_batch
 from tests.integration.test_receipts_api import API, Headers, as_user
 
@@ -79,3 +80,59 @@ async def test_who_sees_what(client: AsyncClient, make_user: MakeUser) -> None:
     assert (leader["money"], leader["membership"]) == (None, None)
     assert [x["key"] for x in leader["todo"]] == ["requests"]
     assert (await client.get(f"{API}/dashboard")).status_code == 401
+
+
+async def test_asset_alerts_and_disposals(client: AsyncClient, make_user: MakeUser) -> None:
+    """BR-AST-03: expiring and expired assets, in the reader's scope; disposals waiting."""
+    treasurer = await as_user(client, make_user, "TREASURER")
+    pastor = await as_user(client, make_user, "PASTOR")
+    kwaya = await department_id(client, treasurer, "KWAYA")
+    today = church_today()
+
+    def day(offset: int) -> str:
+        return (today + timedelta(days=offset)).isoformat()
+
+    before = await board(client, pastor)
+    alerts = before["asset_alerts"]
+    assert alerts["alert_days"] >= 1
+    soon = await new_asset(client, treasurer, expiry_date=day(5), expiry_type="INSURANCE")
+    gone = await new_asset(
+        client, treasurer, department_id=kwaya, expiry_date=day(-3), expiry_type="LICENSE"
+    )
+    await new_asset(client, treasurer, expiry_date=day(400), expiry_type="WARRANTY")
+    await new_asset(client, treasurer)  # no expiry: never alerted (BRL-11)
+
+    after = (await board(client, pastor))["asset_alerts"]
+    assert after["expiring"] - alerts["expiring"] == 1
+    assert after["expired"] - alerts["expired"] == 1
+    listed = [i["id"] for i in after["items"]]
+    if len(listed) < 10:
+        assert {soon["id"], gone["id"]} <= set(listed)
+    days = [i["expires_in_days"] for i in after["items"]]
+    assert days == sorted(days)
+
+    # A choir leader sees only the choir's assets.
+    leader = await board(client, await as_user(client, make_user, ("DEPT_LEADER", kwaya)))
+    assert {i["department"]["id"] for i in leader["asset_alerts"]["items"]} <= {kwaya}
+    assert leader["asset_alerts"]["expired"] >= 1  # the choir's expired licence
+    deacon = await board(client, await as_user(client, make_user, "HEAD_DEACON"))
+    assert deacon["asset_alerts"] is None
+
+    # Disposals waiting: the pastor decides, the treasurer completes.
+    waiting = todo(await board(client, pastor))["disposals_approve"]
+    asked = await client.post(
+        f"{API}/assets/{soon['id']}/disposals",
+        json={"method": "SCRAP", "reason": "Imeharibika kabisa"},
+        headers=treasurer,
+    )
+    assert asked.status_code == 201, asked.text
+    assert todo(await board(client, pastor))["disposals_approve"] == waiting + 1
+    assert "disposals_approve" not in todo(await board(client, treasurer))
+    to_complete = todo(await board(client, treasurer))["disposals_complete"]
+    approved = await client.post(
+        f"{API}/asset-disposals/{asked.json()['id']}/approve",
+        json={"board_minute_ref": "Bodi 1"},
+        headers=pastor,
+    )
+    assert approved.status_code == 200, approved.text
+    assert todo(await board(client, treasurer))["disposals_complete"] == to_complete + 1

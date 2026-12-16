@@ -5,7 +5,8 @@ import { openMenu, signIn } from './support.ts'
 /**
  * The treasurer registers an instrument with a warranty ending soon (amber badge), then
  * asks to dispose of it by sale; the pastor approves with the board minute; the treasurer
- * records the sale and the asset is disposed of for good (BR-AST-01..05, BRL-10).
+ * records the sale and the asset is disposed of for good (BR-AST-01..05, BRL-10). The pastor's
+ * dashboard shows the asset expiring and the disposal waiting.
  */
 test.describe.configure({ mode: 'serial' })
 
@@ -48,8 +49,12 @@ test('the treasurer registers an asset and asks to dispose of it', async ({ page
 
 test('the pastor approves the disposal with the board minute', async ({ page }) => {
   await signIn(page, 'pastor')
-  await openMenu(page, 'Assets')
-  await page.getByRole('link', { name: 'Disposals' }).click()
+  // The dashboard warns of the warranty ending and of the disposal to decide (BR-AST-03).
+  const alerts = page.getByRole('region', { name: 'Assets needing attention' })
+  await expect(alerts.getByRole('link', { name: 'Kinanda Yamaha' })).toBeVisible()
+  await expect(alerts.getByText('Warranty expires in 10 days')).toBeVisible()
+  const todo = page.getByRole('region', { name: 'Waiting for you' })
+  await todo.getByRole('link', { name: /Asset disposals to decide/ }).click()
   await expect(page.getByRole('heading', { name: 'Asset disposals' })).toBeVisible()
   await page.getByRole('button', { name: 'Approve' }).click()
   const dialog = page.getByRole('dialog', { name: 'Approve' })

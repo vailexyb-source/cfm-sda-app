@@ -9,9 +9,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import church_today, week_ending
+from app.modules.assets import service as assets
+from app.modules.assets.models import AssetDisposal, DisposalStatus
 from app.modules.budgets import actuals, fiscal
 from app.modules.budgets.models import Budget, BudgetStatus
 from app.modules.dashboard.schemas import (
+    AssetAlerts,
     Dashboard,
     Membership,
     Money,
@@ -172,7 +175,33 @@ async def todo(session: AsyncSession, me: Principal) -> list[Todo]:
             .where(Budget.status == BudgetStatus.DRAFT, Budget.created_by != uid),
         )
         out.append(Todo(key="budgets_approve", count=n))
+    disposals = select(func.count()).select_from(AssetDisposal)
+    if me.has(assets.APPROVE):
+        n = await _count(
+            session,
+            disposals.where(
+                AssetDisposal.status == DisposalStatus.REQUESTED,
+                AssetDisposal.requested_by != uid,
+            ),
+        )
+        out.append(Todo(key="disposals_approve", count=n))
+    if me.has(assets.MANAGE):
+        n = await _count(session, disposals.where(AssetDisposal.status == DisposalStatus.APPROVED))
+        out.append(Todo(key="disposals_complete", count=n))
     return out
+
+
+async def asset_alerts(session: AsyncSession, me: Principal, today: date) -> AssetAlerts:
+    days = await assets.alert_days(session)
+    found = await assets.register(session, me, assets.AssetFilter(expiring_within_days=days), today)
+    soonest = sorted(found.items, key=lambda a: (a.expiry_date, a.asset_tag))
+    expired = sum(1 for a in soonest if (a.expires_in_days or 0) < 0)
+    return AssetAlerts(
+        alert_days=days,
+        expired=expired,
+        expiring=len(soonest) - expired,
+        items=soonest[:10],
+    )
 
 
 async def membership(session: AsyncSession) -> Membership:
@@ -200,4 +229,5 @@ async def dashboard(session: AsyncSession, me: Principal) -> Dashboard:
         money=await money(session, today) if whole_church else None,
         todo=await todo(session, me),
         membership=await membership(session) if _unscoped(me, "members.read") else None,
+        asset_alerts=await asset_alerts(session, me, today) if me.has(assets.READ) else None,
     )

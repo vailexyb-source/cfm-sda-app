@@ -250,7 +250,7 @@ backend/
 | `/reports/membership?type=register\|stats\|transfers\|baptisms` | RPT-09 |
 | `/reports/leadership?term_id=` | RPT-10 |
 | `/reports/assets?type=register\|expiring\|disposed` | RPT-11 |
-| `/dashboard` | RPT-12 |
+| `/dashboard` | RPT-12; each part only for those allowed: money, waiting-for-you counts (including disposals to decide and to complete), membership, and `asset_alerts` for asset readers within their scope (alert days, expired and expiring counts, the 10 soonest) |
 
 **Imports**
 | Method | Path | Permission |
@@ -355,7 +355,7 @@ Rules: the same user cannot act at two consecutive steps or approve their own re
 
 | Job | Schedule | Action |
 |---|---|---|
-| Asset expiry alerts | Daily 06:00 | Assets whose `expiry_date` is not null and within `expiry_alert_days`, or already past, trigger notifications to asset managers and the department leader |
+| Asset expiry alerts | Daily 06:00 | Assets whose `expiry_date` is not null and within `expiry_alert_days`, or already past, trigger notifications to asset managers and the department leader (the dashboard already shows them; the email job waits for the scheduler) |
 | Pending approval reminders | Daily 08:00 | Remind approvers about requests waiting more than 2 days |
 | Database backup | Daily 02:00 | Run the dump, encrypt it, rotate old copies (DB doc §8) |
 | Refresh token cleanup | Daily | Purge expired tokens |
@@ -390,7 +390,7 @@ frontend/
 
 | Sidebar section | Screens |
 |---|---|
-| **Dashboard** | KPI tiles (this week, month, YTD; Conference vs local), 12-month trend chart, pending approvals, expiring assets, membership counts |
+| **Dashboard** | KPI tiles (this week, month, YTD; Conference vs local), 12-month trend chart, pending approvals, expiring assets (expired and expiring counts, the soonest, link to the filtered register), membership counts |
 | **Waumini / Members** | Member list (search, filters, export) · Member profile (tabs: Details, Household, Giving, Leadership, Transfers, History) · Register member (with duplicate warning) · Households |
 | | Transfers list and wizard (In/Out) · Baptism events → add candidates |
 | **Idara / Departments** | Department list with current leader · Department detail (leaders, budget vs spend, assets, requests) |
