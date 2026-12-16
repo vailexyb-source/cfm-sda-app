@@ -50,6 +50,14 @@ class Settings(BaseSettings):
     upload_dir: Path = Path("./data/uploads")
     max_upload_mb: int = 5
 
+    # --- Email (scheduled alerts). No SMTP_HOST: notifications stay in the app only. ---
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    smtp_from: str = ""  # e.g. "Hazina Mikongeni <hazina@example.org>"; default SMTP_USER
+    smtp_starttls: bool = True  # port 587; set false only for port 465 (SSL) or a local relay
+
     @field_validator("db_app_host")
     @classmethod
     def _check_db_app_host(cls, value: str) -> str:
