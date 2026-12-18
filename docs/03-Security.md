@@ -83,7 +83,7 @@ This document sets out the security requirements and controls for CFM: authentic
 | requests.create | | | | | ✔ | | | ✔ (own dept) | | | |
 | requests.approve_dept | | | | ✔ (assigned depts) | | | | | | | |
 | requests.funds_check | | | | | ✔ | | | | | | |
-| requests.approve_final | | ✔ | ✔ | | | | | | | | |
+| requests.approve_final | | ✔ | | | | | | | | | |
 | vouchers.write / post | | | | | ✔ | ✔ (write only) | | | | | |
 | vouchers.approve | | ✔ | ✔ | | | | | | | | |
 | budgets.manage | | | | | ✔ | | | | | | |
@@ -92,7 +92,7 @@ This document sets out the security requirements and controls for CFM: authentic
 | periods.reopen | ✔ (with recorded Pastor request) | | | | | | | | | | |
 | assets.read | ✔ | ✔ | ✔ | ✔ | ✔ | | ✔ | own dept | | ✔ | own assets |
 | assets.manage | ✔ | | | | ✔ | | | | | | condition/location only |
-| assets.dispose_approve | | ✔ | ✔ | | | | | | | | |
+| assets.dispose_approve | | ✔ | | | | | | | | | |
 | reports (financial summary) | | ✔ | ✔ | ✔ | ✔ | ✔ | | own dept | | ✔ | |
 | imports.run | ✔ | | | | ✔ | | | | | | |
 

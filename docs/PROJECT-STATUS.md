@@ -2,9 +2,9 @@
 
 | Item | Value |
 |---|---|
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-18 |
 | Deployment | **Native install** on Ubuntu 24.04 with systemd, **no Docker** (decided 2026-12-07); see [06-Deployment.md](06-Deployment.md) |
-| Current phase | Phases 1–3 built and tested (acceptance with the treasurer pending); after Phase 3: printed lists (step 23) and the scheduler with email alerts (step 24) done |
+| Current phase | Phases 1–3 built and tested (acceptance with the treasurer pending); after Phase 3: printed lists (step 23) the scheduler with email alerts (step 24) and the board's answers (step 25) done |
 | Working branch | `phase-1/foundation` (ahead of `main`), pushed to GitHub (history rewritten 2026-12-16, D1) |
 | CI | Runs on every push to `main` and the `phase-*` branches, on pull requests, and by hand. **Green since 2026-12-16** (`b18ed5f`): backend with the database tests as `cfm_app` and the PDF tests with Pango, frontend, e2e (Chromium), deploy scripts |
 
@@ -69,6 +69,7 @@ Phase 3 scope (System Design §10): transfers, baptisms, leadership terms, asset
 | — | D1/D2: workbooks out of the history, branch pushed, CI green | ✅ | "Keep the treasury workbooks out of the repository and run CI on phase branches", "Rename a dictionary that bandit took for the requests library", "Let the privilege test allow deleting draft receipts" | CI's first runs found two problems this PC could not: bandit (B113) took a dictionary named `requests` for the HTTP library, and the privilege test still expected `cfm_app` to be refused DELETE on `receipts`, which migration 0007 grants on purpose (D6). All integration tests also pass locally as `cfm_app` on a CI-like database |
 | 23 | Printed lists: leadership, membership, assets | ✅ | "Add the printed leadership, membership and asset lists" | One list body (`ListReport`: title, period, notes, tables with typed columns, totals, signature lines) for the screen, a PDF template (`reports/list.html`, A4 portrait, landscape past 7 columns) and Excel (dates and money as typed cells, formula text kept as text). **Leadership** (BR-RPT-10, anyone signed in): a term's church officers and each department, who stepped down or was replaced listed apart; downloads on the term page. **Membership** (BR-RPT-09, whole-church member readers): register of one status, statistics (by status; active by age band and gender; joined by how and left by why in the period, from join dates and status history), transfers completed, baptisms and deaths in a period (this calendar year by default); screen *Ripoti za washiriki*. **Assets** (BR-RPT-11, BR-AST-07, within the reader's scope): register with totals by category and department, expiring and expired, disposals completed in a period with proceeds; screen *Ripoti za mali*. Lists are in Kiswahili on screen too. Signature lines carry the current Clerk or Treasurer from leadership; the Pastor's stays blank (G29). Downloads audited. e2e spec `15-reports` |
 | 24 | Scheduler, notifications and email expiry alerts | ✅ | "Start the scheduler, notifications and asset expiry emails (work in progress)", "Finish the scheduler, notifications and expiry emails" | Migration 0018 (`notifications`, `asset_expiry_notices`, `job_runs`). `python -m app.jobs` (`cfm-scheduler.service`) checks every minute and runs each daily job once per church day, claiming the day with a `job_runs` row (unique per job and day), catching up after downtime and recording OK or FAILED with the error; `list` and `run <job>` for operators. **Asset expiry alerts** (06:00, BR-AST-03): an asset that is not disposed is announced once when its expiry date comes within the alert days and once more when it has passed (a new expiry date starts over), as an in-app notification in each user's language for asset managers, the readers of its department and the custodian's linked user; with SMTP set up, each of them with an email address gets one message a day listing what concerns them, with links. **Token clean-up** (03:30): refresh tokens expired more than a day ago. Mail goes through the standard library (no new dependency); without `SMTP_HOST` nothing is mailed. `/notifications` (own only) and the *Arifa* screen with an unread count in the header, mark one or all read. Deployment Guide: `SMTP_*` settings, `cfm-scheduler` enabled at installation |
+| 25 | The church board's answers (Q1–Q6) | ✅ | "Apply the church board's answers" | Migration 0019. **Q2**: *Mnacho* is its own receipt column (`MNACHO`, right after AMO/Dorkas, which loses "(Mnacho)" from its name) and local fund `L_MNACHO`, 100% to it from the seeded rules' date; money already entered stays under AMO/Dorkas. **Q6**: the Head Elder loses `requests.approve_final` and `assets.dispose_approve`, so only the Pastor approves fund requests and disposals (no amount limit); the disposal test checks the Head Elder is refused. **Q4**: the payment method and bank account type `MOBILE_MONEY` read "M-Pesa". Q1 (the church sets the split), Q3 (statements in Phase 4) and Q5 (no other format) need no change. BRS §8.3 records the answers |
 
 ### Later phases (System Design §10)
 
@@ -94,9 +95,9 @@ Phase 3 scope (System Design §10): transfers, baptisms, leadership terms, asset
 | `frontend/openapi.json` and `src/api/schema.d.ts` up to date | Checked in CI | CI |
 | End-to-end browser tests (Playwright, real API and MariaDB) | 43 pass (Edge on this PC; Chromium in CI); files run in number order (`01-auth` … `15-reports`) | Needs MariaDB; CI job `e2e` with Chromium |
 | ruff, mypy (strict), bandit, pip-audit, npm audit | Clean | Anywhere |
-| CI on GitHub | **Not run yet** | First push |
+| CI on GitHub | Green since 2026-12-16 | Every push to `main` and `phase-*` |
 | Deploy scripts: bash syntax (`bash -n`), settings-file loader | Pass | Anywhere with bash |
-| Deploy scripts: shellcheck | **Not run yet** (CI job `deploy-scripts` added) | CI |
+| Deploy scripts: shellcheck | Pass | CI |
 | Native installation on Ubuntu (Deployment Guide), backup and restore | **Not done yet** (G14) | Needs a test server or VM |
 
 Local database testing so far used a portable MariaDB 11.8.10 in a temporary folder (port 3316). Developers should now install MariaDB 11.8 natively (Deployment Guide §9).
@@ -116,21 +117,21 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | D8 | Install MariaDB 11.8 natively on the development PC | Needed for integration tests and running the app locally | ✅ Done 2026-12-08 (11.8.10 on port 3306) |
 | D9 | Who holds the backup private keys (suggested: Treasurer and Pastor, one key each) and where the monthly off-site copy goes | Without a key no backup can be restored; with the key on the server a stolen backup could be read | ⬜ Open: needed before go-live |
 | D10 | A test Ubuntu 24.04 VM or spare PC for a trial installation | Closes G14 before a real server is set up | ⬜ Open |
-| D4 | Split rules start date (currently 1 Jan 2000) | If past rates differed, older rules must be added before importing old workbooks | ⬜ Open (depends on Q1) |
+| D4 | Split rules start date (currently 1 Jan 2000) | If past rates differed, older rules must be added before importing old workbooks | ⬜ Open (Q1 answered: the church sets the split; still to confirm whether past rates differed) |
 | D5 | Conference name spelling: workbook "Southern-East" vs BRS "South-East" | Appears on the Conference report; editable later in settings | ⬜ Open |
 | D6 | App may delete receipt lines/splits in DRAFT batches only; no delete anywhere else in finance | Lets draft receipts be edited | ⬜ Open (implemented this way) |
 
 ### From the church board (BRS §8.3)
 
-| # | Question | Blocks |
-|---|---|---|
-| Q1 | Is the 58/42 split fixed by the Conference? Have past rates differed? | Excel import, D4 |
-| Q2 | Are "AMO/Dorkas" and "Mnacho" one fund or two? | Income categories (seeded as one) |
-| Q3 | Should members see their own giving statements later? | Phase 4 scope |
-| Q4 | Which mobile-money channels are used? | Receipt payment methods |
-| Q5 | Does the Conference need any format other than the printed report? | Step 9 built the printed (PDF) and Excel forms; anything else is extra work |
-| Q6 | Who besides the Pastor approves disposals and fund requests? Any amount limit for the board? | Phase 2–3 approvals |
-| — | BRS sign-off by Pastor, Head Elder, Treasurer, Clerk | Formal scope agreement |
+| # | Question | Answer (2026-12-18) | Status |
+|---|---|---|---|
+| Q1 | Is the 58/42 split fixed by the Conference? Have past rates differed? | The church decides the split (already a proposal the Pastor confirms). Past rates: still to confirm (D4) | ✅ Answered |
+| Q2 | Are "AMO/Dorkas" and "Mnacho" one fund or two? | Two funds | ✅ Done in step 25 |
+| Q3 | Should members see their own giving statements later? | Yes | ✅ Phase 4 scope |
+| Q4 | Which mobile-money channels are used? | M-Pesa | ✅ Done in step 25 |
+| Q5 | Does the Conference need any format other than the printed report? | No | ✅ Closed |
+| Q6 | Who besides the Pastor approves disposals and fund requests? Any amount limit for the board? | Only the Pastor, no limit. When the Pastor is away nothing can be approved | ✅ Done in step 25 |
+| — | BRS sign-off by Pastor, Head Elder, Treasurer, Clerk | Formal scope agreement | ⬜ Open |
 
 ---
 
@@ -254,6 +255,7 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | `GET /dashboard` gains `asset_alerts` (alert days, expired and expiring counts, the 10 soonest) and the to-do keys `disposals_approve` and `disposals_complete`; the asset register screen opens filtered with `?expiring=1` | System Design §5 (dashboard), BR-AST-03 |
 | Printed lists share one body (`ListReport`) and one PDF template instead of a template per report; their text is Kiswahili on screen as on paper. `/reports/membership` adds `deaths` and a `status` for the register; `/reports/leadership` defaults to the current term; `/reports/assets` takes category, department and status filters and a period for disposals | System Design API catalog, §5 |
 | The scheduler is a small asyncio loop in `app.jobs`, not APScheduler: daily jobs only, with the day claimed in `job_runs` so a job runs once even with two instances. Email through the standard library's `smtplib`. `notifications` gains `emailed_at`; new tables `asset_expiry_notices` and `job_runs`. Whole-register readers without `assets.manage` (pastor, elders) get no alert: the dashboard shows them | System Design §3.4, Database Design §3.1 |
+| Board answers: *Mnacho* is a separate income category and local fund (`MNACHO` → `L_MNACHO`); only the Pastor approves fund requests and disposals (the Head Elder no longer); mobile money is labelled M-Pesa | BRS §2, §3, BR-AST-05, BR-EXP-02, §8.3; Security §4.2; Database Design reference data and import mapping |
 | Vitest's root is pinned to the config folder with an upper-case drive letter: run from Git Bash (working folder `c:\…`) it otherwise loaded vitest twice and every suite failed with "failed to find the current suite" | — |
 
 ---
@@ -291,3 +293,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-16 | D1: the treasury workbooks removed from the whole history (force-pushed) and refused by `.gitignore`; D2: branch pushed, CI runs on `phase-*` branch pushes and by hand. |
 | 2026-12-16 | CI green for the first time (bandit false positive and an outdated privilege test fixed). Step 23 done: printed leadership, membership and asset lists (JSON, PDF, Excel) with two report screens; G33, G35, G38 closed; e2e spec `15-reports`. |
 | 2026-12-16 | Step 24 done: the scheduler (`python -m app.jobs`) with asset expiry alerts in the app and by email, token clean-up, the *Arifa* screen (migration 0018); G8 closed; `cfm-scheduler` enabled at installation. |
+| 2026-12-18 | The church board answered Q1–Q6. Step 25 done: Mnacho is its own fund, only the Pastor approves, M-Pesa label (migration 0019). |

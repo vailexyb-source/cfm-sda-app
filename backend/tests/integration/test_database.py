@@ -66,10 +66,11 @@ async def test_reference_data_is_seeded(conn: AsyncConnection) -> None:
         ).scalar_one()
         for table in ("departments", "fund_accounts", "income_categories", "roles")
     }
+    # Migration 0019 added the Mnacho category and fund (board answer Q2).
     assert counts == {
         "departments": 26,
-        "fund_accounts": 17,
-        "income_categories": 16,
+        "fund_accounts": 18,
+        "income_categories": 17,
         "roles": 11,
     }
 

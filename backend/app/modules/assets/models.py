@@ -169,7 +169,7 @@ class AssetEvent(Base):
 
 
 class AssetDisposal(Base):
-    """BR-AST-05: requested, decided by the Pastor or Head Elder, then completed."""
+    """BR-AST-05: requested, decided by the Pastor (board answer Q6), then completed."""
 
     __tablename__ = "asset_disposals"
     __table_args__ = (

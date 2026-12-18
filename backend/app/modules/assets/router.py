@@ -222,7 +222,7 @@ async def list_disposals(
 async def approve_disposal(
     disposal_id: int, body: DisposalDecision, session: SessionDep, ctx: ContextDep, actor: Approve
 ) -> DisposalOut:
-    """By the Pastor or Head Elder, with the board minute."""
+    """By the Pastor alone (board answer Q6), with the board minute."""
     disposal, asset = await service.require_disposal(session, disposal_id)
     service.decide(session, disposal, asset, True, body, actor.user_id, utcnow(), church_today())
     return await _done(session, ctx, actor, disposal, "APPROVE")

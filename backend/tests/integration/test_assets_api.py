@@ -268,7 +268,8 @@ async def test_rejected_and_withdrawn_disposals_restore_the_status(
     client: AsyncClient, make_user: MakeUser
 ) -> None:
     treasurer = await as_user(client, make_user, "TREASURER", mfa=True)
-    elder = await as_user(client, make_user, "HEAD_ELDER", mfa=True)
+    pastor = await as_user(client, make_user, "PASTOR", mfa=True)
+    head_elder = await as_user(client, make_user, "HEAD_ELDER", mfa=True)
     asset = await new_asset(client, treasurer)
     aid = asset["id"]
     lost = await client.patch(f"{API}/assets/{aid}", json={"status": "LOST"}, headers=treasurer)
@@ -278,12 +279,19 @@ async def test_rejected_and_withdrawn_disposals_restore_the_status(
     first = (
         await client.post(f"{API}/assets/{aid}/disposals", json=body, headers=treasurer)
     ).json()
-    blank = await client.post(f"{API}/asset-disposals/{first['id']}/reject", json={}, headers=elder)
+    # Board answer Q6: only the Pastor decides disposals.
+    refused = await client.post(
+        f"{API}/asset-disposals/{first['id']}/reject", json={"comment": "x"}, headers=head_elder
+    )
+    assert refused.status_code == 403, refused.text
+    blank = await client.post(
+        f"{API}/asset-disposals/{first['id']}/reject", json={}, headers=pastor
+    )
     assert blank.json()["code"] == "DISPOSAL_COMMENT_REQUIRED"
     rejected = await client.post(
         f"{API}/asset-disposals/{first['id']}/reject",
         json={"comment": "Tafuteni tena kwanza"},
-        headers=elder,
+        headers=pastor,
     )
     assert rejected.json()["status"] == "REJECTED", rejected.text
     back = (await client.get(f"{API}/assets/{aid}", headers=treasurer)).json()

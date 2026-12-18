@@ -296,7 +296,7 @@ function CustodyDialog({ asset: a, onClose }: { asset: Asset; onClose: () => voi
   )
 }
 
-/** BR-AST-05: ask for a disposal; the Pastor or Head Elder decides. */
+/** BR-AST-05: ask for a disposal; the Pastor decides. */
 function DisposeDialog({ asset: a, onClose }: { asset: Asset; onClose: () => void }) {
   const { t } = useTranslation()
   const errorMessage = useErrorMessage()

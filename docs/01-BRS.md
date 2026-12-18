@@ -51,7 +51,8 @@ Out of scope for version 1: payroll, a full double-entry general ledger, online 
 | Majengo | Building fund |
 | Wahitaji | Needy / welfare fund |
 | Kwaya | Choir |
-| AMO / Dorkas | Adventist Men's Organization / Dorcas society (labelled "Mnacho" in some weeks) |
+| AMO / Dorkas | Adventist Men's Organization / Dorcas society |
+| Mnacho | A separate local fund; its column replaces AMO/Dorkas in some weeks of the workbook (board answer, §8.3 Q2) |
 | Vijana | Youth |
 | Wanawake | Women's Ministries |
 | Uinjilisti / Huduma | Evangelism / Personal Ministries |
@@ -98,7 +99,7 @@ Headed *"Seventh-day Adventist Church — Southern-East Tanzania Conference — 
 1. **Applicant** fills in name, department, amount requested (TSh) and purpose.
 2. **Department elder** approves.
 3. **Treasurer** confirms whether funds are available (*Fedha ipo / haipo*).
-4. **Pastor or Head Elder** approves or rejects and sets the **approved amount**.
+4. **The Pastor** approves or rejects and sets the **approved amount** (only the Pastor, §8.3 Q6).
 5. **Treasurer** records the amount paid out.
 6. **Recipient** acknowledges the amount received.
 
@@ -134,7 +135,7 @@ These problems were found when the workbook was reviewed. The system must make e
 |---|---|
 | **System Administrator** | Users, roles, church profile, reference data, backups |
 | **Pastor (Mchungaji)** | Final approval of fund requests and disposals; read access to all reports |
-| **Head Elder (Mzee Kiongozi)** | Same approval rights as the Pastor (alternate approver); signs reports |
+| **Head Elder (Mzee Kiongozi)** | Reads the church's records and signs reports; does **not** approve fund requests or disposals (§8.3 Q6) |
 | **Church Elder (Mzee wa Kanisa)** | Approves department fund requests for departments assigned to them; read access to reports |
 | **Treasurer (Mhazini)** | Receipting, deposits, remittances, vouchers, budgets, financial reports, funds-availability check |
 | **Assistant Treasurer** | Data entry of receipts and vouchers (cannot verify their own entries) |
@@ -221,7 +222,7 @@ Priority: **M** = Must have, **S** = Should have, **C** = Could have.
 | BR-AST-02 | **Expiry date is optional.** If the asset has an expiry (warranty, insurance, licence, registration, certificate), enter the date and the expiry type. If not, leave it empty. | M |
 | BR-AST-03 | Alert on the dashboard (and by email if configured) when assets are within N days of expiry (default 30), and flag expired assets. | M |
 | BR-AST-04 | Update condition, location and custodian. Changes are kept in history. | M |
-| BR-AST-05 | **Dispose of an asset**: request disposal (method: sale, donation, scrap, write-off, theft/loss, trade-in; reason; expected proceeds) → approval by the Pastor or Head Elder (with board minute reference) → completion (date, actual proceeds, buyer/recipient). The asset status becomes **Disposed** and it can no longer be edited. | M |
+| BR-AST-05 | **Dispose of an asset**: request disposal (method: sale, donation, scrap, write-off, theft/loss, trade-in; reason; expected proceeds) → approval by the Pastor (with board minute reference; only the Pastor, §8.3 Q6) → completion (date, actual proceeds, buyer/recipient). The asset status becomes **Disposed** and it can no longer be edited. | M |
 | BR-AST-06 | Disposal proceeds from a sale can be receipted as local income ("Other income"), linked to the disposal. | S |
 | BR-AST-07 | Asset reports: register by category, department and status; expiring and expired assets; disposals by period; total asset value. | M |
 | BR-AST-08 | Optionally upload photos or documents (purchase receipt, title deed). | C |
@@ -265,7 +266,7 @@ Priority: **M** = Must have, **S** = Should have, **C** = Could have.
 | ID | Requirement | Pri |
 |---|---|---|
 | BR-EXP-01 | A department leader (or the treasurer on their behalf) submits a **fund request**: department, amount, purpose, needed-by date, and optional attachments (quotations). | M |
-| BR-EXP-02 | The request follows the paper form's approval chain: **Submitted → Department Elder approved → Treasurer confirmed funds (available / not available) → Pastor or Head Elder approved, with an approved amount (or rejected) → Disbursed (amount paid) → Received (recipient acknowledges)**. | M |
+| BR-EXP-02 | The request follows the paper form's approval chain: **Submitted → Department Elder approved → Treasurer confirmed funds (available / not available) → Pastor approved, with an approved amount (or rejected) → Disbursed (amount paid) → Received (recipient acknowledges)**. | M |
 | BR-EXP-03 | Each step records who acted, when, the decision and a comment. A user cannot approve their own request. | M |
 | BR-EXP-04 | When funds are checked, the treasurer sees the department's budget, spending to date, remaining budget and the balance of the paying fund. | M |
 | BR-EXP-05 | Disbursement creates a **payment voucher** (PV) with a unique PV number, date, department, payee, description, amount, paying fund and payment method. | M |
@@ -374,13 +375,19 @@ All reports can be filtered by period, shown on screen, exported to **PDF** and 
 - Frontend: **React.js with Tailwind CSS**. API: **FastAPI**. Database: **MariaDB**.
 - Low-cost hosting; internet in the church may be unreliable.
 
-### 8.3 Open questions for the church board
+### 8.3 Questions for the church board (answered 2026-12-18)
 1. Is the 58/42 split fixed by the Conference, and have past rates been different (needed for importing historical data)?
+   **Answer:** the church decides the split. It is changed in the app by a proposal the Pastor confirms. Whether past rates differed is still to be confirmed before old workbooks are imported.
 2. Should "AMO/Dorkas" and "Mnacho" be one fund or two?
+   **Answer:** two different funds, each with its own receipt column and local fund.
 3. Should members be able to log in and see their own giving statements (later phase)?
+   **Answer:** yes (Phase 4).
 4. Which mobile-money channels are used (M-Pesa, Tigo Pesa/Mixx, Airtel Money, HaloPesa)?
+   **Answer:** M-Pesa only. The payment method is shown as "M-Pesa" and the reference holds the M-Pesa transaction code.
 5. Does the Conference require any submission format other than the printed report?
+   **Answer:** no.
 6. Who besides the Pastor can approve disposals and fund requests, and is there an amount limit above which the church board must approve?
+   **Answer:** only the Pastor approves, with no amount limit. When the Pastor is away, approvals wait for the Pastor's return.
 
 ---
 

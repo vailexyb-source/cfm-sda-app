@@ -488,7 +488,7 @@
     },
     "bankType": {
       "BANK": "Bank",
-      "MOBILE_MONEY": "Mobile money",
+      "MOBILE_MONEY": "M-Pesa",
       "CASH": "Cash"
     },
     "proposalStatus": {
@@ -518,7 +518,7 @@
     },
     "paymentMethod": {
       "CASH": "Cash",
-      "MOBILE_MONEY": "Mobile money",
+      "MOBILE_MONEY": "M-Pesa",
       "BANK_TRANSFER": "Bank",
       "CHEQUE": "Cheque"
     },
@@ -1414,7 +1414,7 @@
     "inProgress": "In progress",
     "completedInPeriod": "Completed in a period",
     "request": "Request disposal",
-    "requestHint": "The Pastor or Head Elder decides, with the board minute. Until then the asset is pending disposal.",
+    "requestHint": "The Pastor decides, with the board minute. Until then the asset is pending disposal.",
     "method": "Method",
     "reason": "Reason",
     "expectedProceeds": "Expected proceeds (TZS)",

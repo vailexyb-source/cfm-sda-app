@@ -317,7 +317,7 @@ stateDiagram-v2
     DEPT_APPROVED --> FUNDS_CONFIRMED: 3. Treasurer "Fedha ipo"
     DEPT_APPROVED --> FUNDS_UNAVAILABLE: 3. Treasurer "Fedha haipo"
     FUNDS_UNAVAILABLE --> FUNDS_CONFIRMED: re-check later
-    FUNDS_CONFIRMED --> APPROVED: 4. Pastor / Head Elder approves (amount)
+    FUNDS_CONFIRMED --> APPROVED: 4. Pastor approves (amount)
     FUNDS_CONFIRMED --> REJECTED: 4. "Sijaidhinisha"
     FUNDS_UNAVAILABLE --> REJECTED
     APPROVED --> DISBURSED: 5. Treasurer pays → creates Payment Voucher

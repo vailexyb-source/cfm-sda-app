@@ -1064,7 +1064,8 @@ GROUP BY b.id, b.week_ending_date;
 | `MAJENGO` Majengo / Building | LOCAL | 100% → `L_MAJENGO` (dept Majengo) |
 | `WAHITAJI` Wahitaji / Needy | LOCAL | 100% → `L_WAHITAJI` |
 | `KWAYA` Kwaya / Choir | LOCAL | 100% → `L_KWAYA` (dept Kwaya) |
-| `AMO_DORKAS` AMO/Dorkas (Mnacho) | LOCAL | 100% → `L_AMO_DORKAS` (dept AMO/Dorkas) |
+| `AMO_DORKAS` AMO/Dorkas | LOCAL | 100% → `L_AMO_DORKAS` (dept AMO/Dorkas) |
+| `MNACHO` Mnacho | LOCAL | 100% → `L_MNACHO` (no department; migration 0019, board answer Q2) |
 | `VIJANA` Vijana / Youth | LOCAL | 100% → `L_VIJANA` (dept Vijana) |
 | `WANAWAKE` Wanawake / Women | LOCAL | 100% → `L_WANAWAKE` (dept Wanawake) |
 | `UINJILISTI` Uinjilisti / Evangelism | LOCAL | 100% → `L_UINJILISTI` (dept Huduma) |
@@ -1127,7 +1128,7 @@ ADMIN, PASTOR, HEAD_ELDER, ELDER, TREASURER, ASST_TREASURER, CLERK, DEPT_LEADER,
 ## 9. Data Migration from the Excel Workbooks
 
 1. **Extract**: read each month sheet and find the week blocks by the `WIKI INAYOISHIA TAREHE` header rows. Parse the week date, which can be text in several formats or a real date.
-2. **Map columns by header text**, not by column letter, because the columns move between blocks (see BRS P7). Map `MNACHO` to `AMO_DORKAS` and handle the swapped WAHITAJI and SADAKA ZINGINE headers.
+2. **Map columns by header text**, not by column letter, because the columns move between blocks (see BRS P7). Map `MNACHO` to its own category `MNACHO` (a separate fund, board answer Q2) and handle the swapped WAHITAJI and SADAKA ZINGINE headers.
 3. **Rows**: name (B), receipt no. (C) and the input columns only (F, H, L, M, Q–Z). Formula columns (J, K, N, P, AA, D) are **ignored and recomputed**.
 4. **Giver matching**: fuzzy-match names to members or households (for example with RapidFuzz). Anything not matched is offered as "create member", "visitor" or "anonymous (SHEMASI MKUU)".
 5. **Load** as `IMPORT` batches dated by the week date, using the allocation rules that were in effect at that time. Then post them.

@@ -488,7 +488,7 @@
     },
     "bankType": {
       "BANK": "Benki",
-      "MOBILE_MONEY": "Pesa kwa simu",
+      "MOBILE_MONEY": "M-Pesa",
       "CASH": "Taslimu"
     },
     "proposalStatus": {
@@ -518,7 +518,7 @@
     },
     "paymentMethod": {
       "CASH": "Taslimu",
-      "MOBILE_MONEY": "Pesa kwa simu",
+      "MOBILE_MONEY": "M-Pesa",
       "BANK_TRANSFER": "Benki",
       "CHEQUE": "Hundi"
     },
@@ -1414,7 +1414,7 @@
     "inProgress": "Yanayoendelea",
     "completedInPeriod": "Yaliyokamilika katika kipindi",
     "request": "Omba kuondoa",
-    "requestHint": "Mchungaji au Mzee Kiongozi ataamua, pamoja na kumbukumbu ya bodi. Hadi hapo mali inasubiri kuondolewa.",
+    "requestHint": "Mchungaji ataamua, pamoja na kumbukumbu ya bodi. Hadi hapo mali inasubiri kuondolewa.",
     "method": "Njia",
     "reason": "Sababu",
     "expectedProceeds": "Mapato yanayotarajiwa (TZS)",
