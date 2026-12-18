@@ -186,3 +186,22 @@ export function useSaveBankAccount(id?: number) {
     onSuccess: () => client.invalidateQueries({ queryKey: ['bank-accounts'] }),
   })
 }
+
+export type OpeningBalances = Schemas['OpeningBalancesOut']
+
+/** G10: what each fund held at go-live. */
+export function useOpeningBalances() {
+  return useQuery({
+    queryKey: ['opening-balances'],
+    queryFn: () => unwrap(api.GET('/api/v1/opening-balances')),
+  })
+}
+
+export function useSaveOpeningBalances() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (body: Schemas['OpeningBalancesIn']) =>
+      unwrap(api.PUT('/api/v1/opening-balances', { body })),
+    onSuccess: (data) => client.setQueryData(['opening-balances'], data),
+  })
+}

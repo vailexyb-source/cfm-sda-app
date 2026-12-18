@@ -119,6 +119,12 @@ const NAV: NavItem[] = [
     label: 'nav.bankAccounts',
     permission: ['finance.config', 'banking.manage'],
   },
+  {
+    to: '/finance/opening-balances',
+    label: 'nav.openingBalances',
+    permission: ['finance.config', 'reports.financial'],
+    options: { wholeChurch: true },
+  },
   { to: '/settings/church', label: 'nav.churchProfile', permission: 'settings.manage' },
   { to: '/settings/departments', label: 'nav.departments', permission: 'settings.manage' },
   { to: '/settings/positions', label: 'nav.positions', permission: 'leadership.manage' },

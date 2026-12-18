@@ -55,7 +55,8 @@
     "assets": "Assets",
     "assetCategories": "Asset categories",
     "membershipReports": "Member reports",
-    "assetReports": "Asset reports"
+    "assetReports": "Asset reports",
+    "openingBalances": "Opening balances"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -347,7 +348,10 @@
     "DISPOSAL_DATE_TOO_EARLY": "The disposal date is before its approval.",
     "DISPOSAL_PROCEEDS_REQUIRED": "Give what the sale brought.",
     "PERIOD_INVALID": "The period ends before it starts.",
-    "NOTIFICATION_NOT_FOUND": "Notification not found."
+    "NOTIFICATION_NOT_FOUND": "Notification not found.",
+    "OPENING_DATE_FUTURE": "The day of the opening balances cannot be in the future.",
+    "OPENING_FUND_REPEATED": "A fund appears twice.",
+    "OPENING_CHANGED": "Someone else saved opening balances meanwhile. Reload the page and try again."
   },
   "validation": {
     "required": "Required",
@@ -766,6 +770,24 @@
       "rejectNote": "Why is it rejected?",
       "note": "Note (optional)",
       "past": "Earlier proposals"
+    },
+    "opening": {
+      "title": "Opening balances",
+      "explain": "What each fund held when the church started using the app. From that day on, balances start from these amounts and count only what happens after it.",
+      "day": "Balances as at the end of",
+      "dayHint": "Usually the last day of the month before the first month entered in the app",
+      "local": "Local church funds",
+      "conference": "Conference funds (trust)",
+      "fund": "Fund",
+      "held": "Money held",
+      "owed": "Still owed to the Conference",
+      "total": "Total",
+      "badAmount": "Enter an amount like 15000 or 15000.50",
+      "none": "No opening balances have been entered yet.",
+      "asOf": "Opening balances as at the end of {{date}}. They can no longer be changed: the month after that day is closed.",
+      "updated": "Last changed by {{name}}, {{when}}",
+      "saved": "Opening balances saved.",
+      "lockNote": "They can be corrected until the month after this day is closed. Money still owed to the Conference counts as owed in the month of this day: record its remittance against that month."
     }
   },
   "receipts": {

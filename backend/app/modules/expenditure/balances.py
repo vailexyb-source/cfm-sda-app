@@ -2,7 +2,8 @@
 
 A local fund's balance is what posted receipts put in it, less what posted payment
 vouchers took out of it, plus what recipients returned unspent when accounting for a
-request (BR-EXP-07). Opening balances from the workbook come with the go-live import (G10).
+request (BR-EXP-07). With opening balances (G10) it starts from the opening amount and
+counts only what happened after their day (`finance_config.opening`).
 """
 
 from collections import defaultdict
@@ -19,6 +20,7 @@ from app.modules.expenditure.models import (
     RequestStatus,
     VoucherStatus,
 )
+from app.modules.finance_config import opening
 from app.modules.finance_config.models import FundAccount, FundType
 from app.modules.receipts.models import (
     BatchStatus,
@@ -33,9 +35,13 @@ ZERO = Decimal("0.00")
 
 
 async def income_by_fund(
-    session: AsyncSession, fund_type: FundType, as_of: date | None = None
+    session: AsyncSession,
+    fund_type: FundType,
+    as_of: date | None = None,
+    after: date | None = None,
 ) -> dict[int, Decimal]:
-    """Posted income of each fund of a type; with as_of, of batches dated up to that day."""
+    """Posted income of each fund of a type; with as_of, of batches dated up to that day;
+    with after, of batches dated after that day."""
     query = (
         select(ReceiptAllocation.fund_account_id, func.sum(ReceiptAllocation.amount))
         .join(ReceiptLine, ReceiptLine.id == ReceiptAllocation.receipt_line_id)
@@ -51,15 +57,21 @@ async def income_by_fund(
     )
     if as_of is not None:
         query = query.where(CollectionBatch.week_ending_date <= as_of)
+    if after is not None:
+        query = query.where(CollectionBatch.week_ending_date > after)
     rows = await session.execute(query)
     return {fund_id: amount for fund_id, amount in rows.all()}
 
 
-async def spent_by_fund(session: AsyncSession, as_of: date | None = None) -> dict[int, Decimal]:
+async def spent_by_fund(
+    session: AsyncSession, as_of: date | None = None, after: date | None = None
+) -> dict[int, Decimal]:
     """Posted vouchers less what came back unspent, by paying fund (with as_of: vouchers
-    dated up to that day)."""
+    dated up to that day; with after: dated after that day)."""
     out: dict[int, Decimal] = defaultdict(lambda: ZERO)
     dated = [] if as_of is None else [PaymentVoucher.pv_date <= as_of]
+    if after is not None:
+        dated.append(PaymentVoucher.pv_date > after)
     paid = await session.execute(
         select(PaymentVoucher.fund_account_id, func.sum(PaymentVoucher.amount))
         .where(PaymentVoucher.status == VoucherStatus.POSTED, *dated)
@@ -85,8 +97,9 @@ async def spent_by_fund(session: AsyncSession, as_of: date | None = None) -> dic
 
 async def local_balances(session: AsyncSession) -> list[tuple[FundAccount, Decimal]]:
     """Every active local fund (and any inactive one holding money), in display order."""
-    income = await income_by_fund(session, FundType.LOCAL)
-    spent = await spent_by_fund(session)
+    start = await opening.load(session)
+    income = await income_by_fund(session, FundType.LOCAL, after=start.cut())
+    spent = await spent_by_fund(session, after=start.cut())
     funds = (
         await session.execute(
             select(FundAccount)
@@ -96,7 +109,7 @@ async def local_balances(session: AsyncSession) -> list[tuple[FundAccount, Decim
     ).scalars()
     out = []
     for fund in funds:
-        balance = income.get(fund.id, ZERO) - spent.get(fund.id, ZERO)
+        balance = start.of(fund.id) + income.get(fund.id, ZERO) - spent.get(fund.id, ZERO)
         if fund.is_active or balance:
             out.append((fund, balance))
     return out

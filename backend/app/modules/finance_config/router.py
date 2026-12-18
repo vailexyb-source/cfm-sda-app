@@ -7,6 +7,8 @@ someone with finance.config_approve (the pastor) approves (Security §4.2). Noth
 is deleted: records are deactivated, proposals keep their outcome.
 """
 
+from datetime import date, timedelta
+from decimal import Decimal
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -16,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import audit
 from app.core.clock import church_today
-from app.core.errors import business_rule, conflict, not_found
+from app.core.errors import business_rule, conflict, forbidden, not_found
 from app.modules.auth.dependencies import (
     ContextDep,
     PrincipalDep,
@@ -33,6 +35,7 @@ from app.modules.finance_config.models import (
     FundAccount,
     FundType,
     IncomeCategory,
+    OpeningBalance,
     ProposalStatus,
 )
 from app.modules.finance_config.schemas import (
@@ -46,14 +49,22 @@ from app.modules.finance_config.schemas import (
     IncomeCategoryCreate,
     IncomeCategoryOut,
     IncomeCategoryUpdate,
+    OpeningBalancesIn,
+    OpeningBalancesOut,
+    OpeningLineOut,
     ProposalCreate,
     ProposalDecision,
     ProposalOut,
     ProposalRejection,
 )
+from app.modules.periods.guard import ensure_open
+from app.modules.periods.models import FiscalPeriod, PeriodStatus
+from app.modules.users.models import User
 from app.modules.users.repository import Principal
 
 router = APIRouter(tags=["finance-config"])
+
+ZERO = Decimal("0.00")
 
 Configure = Annotated[Principal, Depends(require("finance.config"))]
 Approve = Annotated[Principal, Depends(require("finance.config_approve"))]
@@ -414,6 +425,139 @@ async def update_bank_account(
         user_id=actor.user_id,
         before=before,
         after=out.model_dump(mode="json"),
+    )
+    await session.commit()
+    return out
+
+
+# --- Opening balances (G10) ------------------------------------------------------------
+
+
+async def _opening_reader(principal: PrincipalDep) -> Principal:
+    """The treasurer, and whole-church financial readers (not a department leader)."""
+    if principal.has("finance.config") or (
+        principal.has("reports.financial")
+        and principal.department_scope("reports.financial") is None
+    ):
+        return principal
+    raise forbidden()
+
+
+SeeOpening = Annotated[Principal, Depends(_opening_reader)]
+
+
+async def _month_after_closed(session: AsyncSession, day: date) -> bool:
+    after = day + timedelta(days=1)
+    period = await session.get(FiscalPeriod, (after.year, after.month))
+    return period is not None and period.status == PeriodStatus.CLOSED
+
+
+async def _opening_out(session: AsyncSession, principal: Principal) -> OpeningBalancesOut:
+    rows = {o.fund_account_id: o for o in (await session.execute(select(OpeningBalance))).scalars()}
+    funds = (
+        await session.execute(
+            select(FundAccount).order_by(
+                FundAccount.fund_type, FundAccount.display_order, FundAccount.code
+            )
+        )
+    ).scalars()
+    lines = [
+        OpeningLineOut(
+            fund_account_id=f.id,
+            code=f.code,
+            name_sw=f.name_sw,
+            name_en=f.name_en,
+            fund_type=f.fund_type,
+            is_active=f.is_active,
+            amount=rows[f.id].amount if f.id in rows else ZERO,
+        )
+        for f in funds
+        if f.is_active or (f.id in rows and rows[f.id].amount)
+    ]
+    last = max(rows.values(), key=lambda o: o.updated_at, default=None)
+    as_of = last.as_of_date if last else None
+    editor = await session.get(User, last.updated_by) if last else None
+    return OpeningBalancesOut(
+        as_of_date=as_of,
+        lines=lines,
+        conference_total=sum((x.amount for x in lines if x.fund_type == FundType.CONFERENCE), ZERO),
+        local_total=sum((x.amount for x in lines if x.fund_type == FundType.LOCAL), ZERO),
+        updated_at=last.updated_at if last else None,
+        updated_by_name=editor.full_name if editor else None,
+        editable=principal.has("finance.config")
+        and not (as_of is not None and await _month_after_closed(session, as_of)),
+    )
+
+
+@router.get("/opening-balances")
+async def get_opening_balances(session: SessionDep, principal: SeeOpening) -> OpeningBalancesOut:
+    """What each fund held at go-live (G10): local money in hand, Conference amounts owed."""
+    return await _opening_out(session, principal)
+
+
+@router.put("/opening-balances")
+async def put_opening_balances(
+    body: OpeningBalancesIn, session: SessionDep, ctx: ContextDep, actor: Configure
+) -> OpeningBalancesOut:
+    """Sets the day and the amounts given (other funds keep theirs, on the new day).
+
+    Refused once the month after the old or the new day is closed (PERIOD_CLOSED), and for
+    a day in the future.
+    """
+    if body.as_of_date > church_today():
+        raise business_rule("OPENING_DATE_FUTURE", "The opening balances' day cannot be ahead")
+    ids = [line.fund_account_id for line in body.lines]
+    if len(set(ids)) != len(ids):
+        raise business_rule("OPENING_FUND_REPEATED", "A fund is listed twice")
+    known = set(
+        (await session.execute(select(FundAccount.id).where(FundAccount.id.in_(ids)))).scalars()
+    )
+    if missing := sorted(set(ids) - known):
+        raise business_rule(
+            "FUND_NOT_FOUND", "Fund account not found", extra={"fund_account_ids": missing}
+        )
+    existing = {
+        o.fund_account_id: o
+        for o in (await session.execute(select(OpeningBalance).with_for_update())).scalars()
+    }
+    old_day = next(iter(existing.values())).as_of_date if existing else None
+    days = {body.as_of_date + timedelta(days=1)}
+    if old_day is not None:
+        days.add(old_day + timedelta(days=1))
+    await ensure_open(session, *days)
+    before = await _opening_out(session, actor)
+
+    for current in existing.values():
+        current.as_of_date = body.as_of_date
+        current.updated_by = actor.user_id
+    for line in body.lines:
+        row = existing.get(line.fund_account_id)
+        if row is None:
+            session.add(
+                OpeningBalance(
+                    fund_account_id=line.fund_account_id,
+                    as_of_date=body.as_of_date,
+                    amount=line.amount,
+                    updated_by=actor.user_id,
+                )
+            )
+        else:
+            row.amount = line.amount
+    try:
+        await session.flush()
+    except IntegrityError as exc:  # another user saved the first opening balances meanwhile
+        await session.rollback()
+        raise conflict("OPENING_CHANGED", "Opening balances changed meanwhile; reload") from exc
+    session.expire_all()
+    out = await _opening_out(session, actor)
+    audit.record(
+        session,
+        ctx,
+        action="UPDATE",
+        entity_type="opening_balances",
+        user_id=actor.user_id,
+        before=before.model_dump(mode="json", include={"as_of_date", "lines"}),
+        after=out.model_dump(mode="json", include={"as_of_date", "lines"}),
     )
     await session.commit()
     return out

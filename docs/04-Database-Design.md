@@ -698,6 +698,25 @@ CREATE TABLE bank_accounts (
   fund_type        ENUM('CONFERENCE','LOCAL') NOT NULL,
   is_active        BOOLEAN NOT NULL DEFAULT TRUE
 );
+
+-- Go-live balances (migration 0020, G10): one row per fund, every row with the same day.
+-- LOCAL: money in hand at the end of as_of_date; CONFERENCE: amount still owed then.
+-- A balance for that day or later = amount + movements dated after it (receipts by batch
+-- date, vouchers by PV date, remittances by remittance date). Changed only while the month
+-- after as_of_date is open; the audit log keeps each change.
+CREATE TABLE opening_balances (
+  id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  fund_account_id BIGINT UNSIGNED NOT NULL,
+  as_of_date      DATE NOT NULL,
+  amount          DECIMAL(14,2) NOT NULL,      -- may be negative
+  updated_by      BIGINT UNSIGNED NOT NULL,
+  created_at      DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at      DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  CONSTRAINT uq_opening_balances_fund UNIQUE (fund_account_id),
+  CONSTRAINT fk_opening_balances_fund FOREIGN KEY (fund_account_id) REFERENCES fund_accounts(id),
+  CONSTRAINT fk_opening_balances_updated_by FOREIGN KEY (updated_by) REFERENCES users(id)
+);
+-- App account: SELECT, INSERT, UPDATE (no DELETE).
 ```
 
 ### 3.6 Receipting
@@ -1047,7 +1066,7 @@ WHERE b.status = 'POSTED'
 GROUP BY b.id, b.week_ending_date;
 ```
 
-**Fund balance** for any local fund account = Σ posted allocations − Σ posted vouchers paid from it (plus any opening balance). For a Conference fund account = Σ posted allocations − Σ remittance lines, which gives the amount still **owed to the Conference**. An `opening_balances` table (fund_account_id, as_of_date, amount) is added at go-live to carry forward the balances from the workbook.
+**Fund balance** for any local fund account = Σ posted allocations − Σ posted vouchers paid from it (plus any opening balance). For a Conference fund account = Σ posted allocations − Σ remittance lines, which gives the amount still **owed to the Conference**. The `opening_balances` table (§3.5, migration 0020) carries forward the balances from the workbook: from its day on, a balance is the opening amount plus what is dated after the day, and the Conference amount still owed at that day counts as owed in that day's month.
 
 ---
 

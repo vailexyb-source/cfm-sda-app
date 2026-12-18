@@ -188,3 +188,43 @@ class BankAccountUpdate(BaseModel):
     institution: Text100 | None = None
     account_no_last4: Last4 | None = None
     is_active: bool | None = None
+
+
+# --- Opening balances (G10) ------------------------------------------------------------
+
+SignedAmount = Annotated[Decimal, Field(max_digits=14, decimal_places=2)]
+
+
+class OpeningLineIn(BaseModel):
+    fund_account_id: int
+    amount: SignedAmount = Field(
+        description="A local fund's money in hand; for a Conference fund, the amount still owed"
+    )
+
+
+class OpeningBalancesIn(BaseModel):
+    as_of_date: date = Field(description="The day the amounts stand at, at its end")
+    lines: list[OpeningLineIn] = Field(max_length=200)
+
+
+class OpeningLineOut(BaseModel):
+    fund_account_id: int
+    code: str
+    name_sw: str
+    name_en: str
+    fund_type: FundType
+    is_active: bool
+    amount: Decimal
+
+
+class OpeningBalancesOut(BaseModel):
+    as_of_date: date | None = Field(description="Null until opening balances are entered")
+    lines: list[OpeningLineOut] = Field(description="Every fund, zero when none was entered")
+    conference_total: Decimal
+    local_total: Decimal
+    updated_at: datetime | None
+    updated_by_name: str | None
+    editable: bool = Field(
+        description="False once the month after the day is closed, or for a reader without"
+        " finance.config"
+    )

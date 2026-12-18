@@ -28,6 +28,7 @@ from app.modules.banking.schemas import (
     RemittanceOut,
     RemittanceStatement,
 )
+from app.modules.finance_config import opening
 from app.modules.finance_config.models import BankAccount, FundAccount, FundType
 from app.modules.periods.guard import batch_month, ensure_open
 from app.modules.receipts.models import (
@@ -69,25 +70,56 @@ def _trust_income(*where: ColumnElement[bool]) -> Select[date, int, Decimal]:
     )
 
 
+def _after_opening(start: opening.Opening) -> list[ColumnElement[bool]]:
+    cut = start.cut()
+    return [] if cut is None else [CollectionBatch.week_ending_date > cut]
+
+
+def _opening_owed(start: opening.Opening) -> ByFund:
+    return {
+        fund_id: amount
+        for fund_id, amount in start.amounts.items()
+        if start.types[fund_id] == FundType.CONFERENCE and amount
+    }
+
+
 async def owed_by_month(session: AsyncSession, first: date, last: date) -> dict[Month, ByFund]:
-    """Posted trust income of the batches whose Sabbath falls from first to last."""
+    """Posted trust income of the batches whose Sabbath falls from first to last.
+
+    With opening balances (G10), what was still owed on their day is owed in that day's
+    month, and only batches dated after the day count.
+    """
+    start = await opening.load(session)
     rows = await session.execute(
-        _trust_income(CollectionBatch.week_ending_date.between(first - timedelta(days=6), last))
+        _trust_income(
+            CollectionBatch.week_ending_date.between(first - timedelta(days=6), last),
+            *_after_opening(start),
+        )
     )
     out: dict[Month, ByFund] = defaultdict(lambda: defaultdict(lambda: ZERO))
     for day, fund_id, amount in rows.all():
         if first <= week_ending(day) <= last:
             out[batch_month(day)][fund_id] += amount
+    if start.as_of is not None and first <= start.as_of <= last:
+        for fund_id, amount in _opening_owed(start).items():
+            out[(start.as_of.year, start.as_of.month)][fund_id] += amount
     return out
 
 
 async def owed_before(session: AsyncSession, first: date) -> ByFund:
-    """Posted trust income of every batch whose Sabbath falls before the day."""
+    """Posted trust income of every batch whose Sabbath falls before the day (with the
+    opening amounts owed, when their day is before it)."""
+    start = await opening.load(session)
     last_sabbath = week_ending(first) - timedelta(days=7)
-    rows = await session.execute(_trust_income(CollectionBatch.week_ending_date <= last_sabbath))
+    rows = await session.execute(
+        _trust_income(CollectionBatch.week_ending_date <= last_sabbath, *_after_opening(start))
+    )
     out: ByFund = defaultdict(lambda: ZERO)
     for _day, fund_id, amount in rows.all():
         out[fund_id] += amount
+    if start.as_of is not None and start.as_of < first:
+        for fund_id, amount in _opening_owed(start).items():
+            out[fund_id] += amount
     return out
 
 
@@ -129,12 +161,15 @@ async def remitted_before(session: AsyncSession, first: Month) -> ByFund:
     return out
 
 
-async def remitted_until(session: AsyncSession, as_of: date) -> Decimal:
-    """Every active remittance sent on or before the day (for the trust book balance)."""
+async def remitted_until(session: AsyncSession, as_of: date, after: date | None = None) -> Decimal:
+    """Every active remittance sent on or before the day (for the trust book balance);
+    with after, only those sent after that day."""
+    since = [] if after is None else [ConferenceRemittance.remittance_date > after]
     total = await session.scalar(
         select(func.coalesce(func.sum(ConferenceRemittance.total_amount), 0)).where(
             ConferenceRemittance.status == RecordStatus.ACTIVE,
             ConferenceRemittance.remittance_date <= as_of,
+            *since,
         )
     )
     return Decimal(total or 0)

@@ -190,6 +190,8 @@ backend/
 | POST | `/allocation-rule-proposals/{id}/cancel` | `finance.config` |
 | GET | `/bank-accounts` | `finance.config` or `banking.manage` |
 | POST/PATCH | `/bank-accounts` (last 4 digits only) | `finance.config` |
+| GET | `/opening-balances` (the day, every fund with its amount, totals, whether it can still change) | `finance.config`, or `reports.financial` for the whole church |
+| PUT | `/opening-balances` (`as_of_date` and the amounts given; refused for a future day or once the month after the old or new day is closed) | `finance.config` |
 
 **Receipting**
 | Method | Path | Permission |

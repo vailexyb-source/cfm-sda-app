@@ -8721,6 +8721,170 @@
         "title": "NumberGaps",
         "type": "object"
       },
+      "OpeningBalancesIn": {
+        "properties": {
+          "as_of_date": {
+            "description": "The day the amounts stand at, at its end",
+            "format": "date",
+            "title": "As Of Date",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/OpeningLineIn"
+            },
+            "maxItems": 200,
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of_date",
+          "lines"
+        ],
+        "title": "OpeningBalancesIn",
+        "type": "object"
+      },
+      "OpeningBalancesOut": {
+        "properties": {
+          "as_of_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until opening balances are entered",
+            "title": "As Of Date"
+          },
+          "conference_total": {
+            "title": "Conference Total",
+            "type": "string"
+          },
+          "editable": {
+            "description": "False once the month after the day is closed, or for a reader without finance.config",
+            "title": "Editable",
+            "type": "boolean"
+          },
+          "lines": {
+            "description": "Every fund, zero when none was entered",
+            "items": {
+              "$ref": "#/components/schemas/OpeningLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "local_total": {
+            "title": "Local Total",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By Name"
+          }
+        },
+        "required": [
+          "as_of_date",
+          "lines",
+          "conference_total",
+          "local_total",
+          "updated_at",
+          "updated_by_name",
+          "editable"
+        ],
+        "title": "OpeningBalancesOut",
+        "type": "object"
+      },
+      "OpeningLineIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "A local fund's money in hand; for a Conference fund, the amount still owed",
+            "title": "Amount"
+          },
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fund_account_id",
+          "amount"
+        ],
+        "title": "OpeningLineIn",
+        "type": "object"
+      },
+      "OpeningLineOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "fund_account_id": {
+            "title": "Fund Account Id",
+            "type": "integer"
+          },
+          "fund_type": {
+            "$ref": "#/components/schemas/FundType"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fund_account_id",
+          "code",
+          "name_sw",
+          "name_en",
+          "fund_type",
+          "is_active",
+          "amount"
+        ],
+        "title": "OpeningLineOut",
+        "type": "object"
+      },
       "Outstanding": {
         "description": "What a month still owes the Conference, fund by fund (batches by their Sabbath).",
         "properties": {
@@ -12973,7 +13137,7 @@
     },
     "/api/v1/asset-disposals/{disposal_id}/approve": {
       "post": {
-        "description": "By the Pastor or Head Elder, with the board minute.",
+        "description": "By the Pastor alone (board answer Q6), with the board minute.",
         "operationId": "approve_disposal_api_v1_asset_disposals__disposal_id__approve_post",
         "parameters": [
           {
@@ -19395,6 +19559,78 @@
         "summary": "Mark Read",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/opening-balances": {
+      "get": {
+        "description": "What each fund held at go-live (G10): local money in hand, Conference amounts owed.",
+        "operationId": "get_opening_balances_api_v1_opening_balances_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningBalancesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Opening Balances",
+        "tags": [
+          "finance-config"
+        ]
+      },
+      "put": {
+        "description": "Sets the day and the amounts given (other funds keep theirs, on the new day).\n\nRefused once the month after the old or the new day is closed (PERIOD_CLOSED), and for\na day in the future.",
+        "operationId": "put_opening_balances_api_v1_opening_balances_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpeningBalancesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpeningBalancesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Opening Balances",
+        "tags": [
+          "finance-config"
         ]
       }
     },

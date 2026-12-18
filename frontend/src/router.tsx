@@ -16,6 +16,7 @@ import {
   MemberProfilePage,
   MembersListPage,
   BankAccountsPage,
+  OpeningBalancesPage,
   CategoriesPage,
   CategoryPage,
   FundAccountsPage,
@@ -407,6 +408,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={['finance.config', 'banking.manage']}>
                 <BankAccountsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'finance/opening-balances',
+            element: (
+              <RequirePermission code={['finance.config', 'reports.financial']} wholeChurch>
+                <OpeningBalancesPage />
               </RequirePermission>
             ),
           },

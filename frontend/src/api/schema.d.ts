@@ -200,7 +200,7 @@ export interface paths {
         put?: never;
         /**
          * Approve Disposal
-         * @description By the Pastor or Head Elder, with the board minute.
+         * @description By the Pastor alone (board answer Q6), with the board minute.
          */
         post: operations["approve_disposal_api_v1_asset_disposals__disposal_id__approve_post"];
         delete?: never;
@@ -1832,6 +1832,33 @@ export interface paths {
         put?: never;
         /** Mark Read */
         post: operations["mark_read_api_v1_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/opening-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Opening Balances
+         * @description What each fund held at go-live (G10): local money in hand, Conference amounts owed.
+         */
+        get: operations["get_opening_balances_api_v1_opening_balances_get"];
+        /**
+         * Put Opening Balances
+         * @description Sets the day and the amounts given (other funds keep theirs, on the new day).
+         *
+         *     Refused once the month after the old or the new day is closed (PERIOD_CLOSED), and for
+         *     a day in the future.
+         */
+        put: operations["put_opening_balances_api_v1_opening_balances_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5416,6 +5443,69 @@ export interface components {
             to_no: number;
             /** Used */
             used: number;
+        };
+        /** OpeningBalancesIn */
+        OpeningBalancesIn: {
+            /**
+             * As Of Date
+             * Format: date
+             * @description The day the amounts stand at, at its end
+             */
+            as_of_date: string;
+            /** Lines */
+            lines: components["schemas"]["OpeningLineIn"][];
+        };
+        /** OpeningBalancesOut */
+        OpeningBalancesOut: {
+            /**
+             * As Of Date
+             * @description Null until opening balances are entered
+             */
+            as_of_date: string | null;
+            /** Conference Total */
+            conference_total: string;
+            /**
+             * Editable
+             * @description False once the month after the day is closed, or for a reader without finance.config
+             */
+            editable: boolean;
+            /**
+             * Lines
+             * @description Every fund, zero when none was entered
+             */
+            lines: components["schemas"]["OpeningLineOut"][];
+            /** Local Total */
+            local_total: string;
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By Name */
+            updated_by_name: string | null;
+        };
+        /** OpeningLineIn */
+        OpeningLineIn: {
+            /**
+             * Amount
+             * @description A local fund's money in hand; for a Conference fund, the amount still owed
+             */
+            amount: number | string;
+            /** Fund Account Id */
+            fund_account_id: number;
+        };
+        /** OpeningLineOut */
+        OpeningLineOut: {
+            /** Amount */
+            amount: string;
+            /** Code */
+            code: string;
+            /** Fund Account Id */
+            fund_account_id: number;
+            fund_type: components["schemas"]["FundType"];
+            /** Is Active */
+            is_active: boolean;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
         };
         /**
          * Outstanding
@@ -10623,6 +10713,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_opening_balances_api_v1_opening_balances_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpeningBalancesOut"];
+                };
+            };
+        };
+    };
+    put_opening_balances_api_v1_opening_balances_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpeningBalancesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpeningBalancesOut"];
                 };
             };
             /** @description Validation Error */

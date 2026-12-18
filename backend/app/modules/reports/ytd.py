@@ -5,12 +5,13 @@ the fiscal year to the end of the month, the budget to date (annual x m / 12, fr
 report month: the workbook always used 7, problem P5) and the variance. Trust income is
 listed by fund, local income by fund and named budget line, spending by department.
 
-Salio is the local income less spending to date (opening balances arrive with the go-live
-import, G10). Salio Halisi Benki is the latest balance recorded for each active local
-account on or before the month end.
+Salio is the local income less spending to date. In the year that holds the opening
+balances' day (G10) it is instead the local opening amounts plus the local income less
+spending after that day: the funds' book balance at the month end. Salio Halisi Benki is
+the latest balance recorded for each active local account on or before the month end.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy import select
@@ -24,6 +25,8 @@ from app.modules.budgets.models import BudgetLine, LineType
 from app.modules.budgets.service import approved_budget, lines_of
 from app.modules.church.models import ChurchProfile
 from app.modules.departments.models import Department
+from app.modules.expenditure import balances
+from app.modules.finance_config import opening
 from app.modules.finance_config.models import BankAccount, FundAccount, FundType
 from app.modules.reports.schemas import (
     BudgetLineYtd,
@@ -121,6 +124,17 @@ async def income_expenditure(
     ]
     local, expense = _section(by_type[FundType.LOCAL]), _section(expense_lines)
     balance = local.actual - expense.actual
+    start_balances = await opening.load(session)
+    cut = start_balances.cut(through)
+    if cut is not None and cut >= start - timedelta(days=1):
+        balance = (
+            start_balances.total(FundType.LOCAL, through)
+            + sum(
+                (await balances.income_by_fund(session, FundType.LOCAL, through, cut)).values(),
+                ZERO,
+            )
+            - sum((await balances.spent_by_fund(session, through, cut)).values(), ZERO)
+        )
 
     accounts = list(
         (

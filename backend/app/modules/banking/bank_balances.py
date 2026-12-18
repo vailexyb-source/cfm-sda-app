@@ -29,6 +29,7 @@ from app.modules.banking.schemas import (
     Reconciliations,
 )
 from app.modules.expenditure.balances import income_by_fund, spent_by_fund
+from app.modules.finance_config import opening
 from app.modules.finance_config.models import BankAccount, FundType
 from app.modules.periods.guard import ensure_open
 from app.modules.users.models import User
@@ -156,11 +157,17 @@ async def reconciliation(session: AsyncSession, as_of: date) -> Reconciliations:
                 balance=snapshot.balance if snapshot else None,
             )
         )
-    trust_book = sum(
-        (await income_by_fund(session, FundType.CONFERENCE, as_of)).values(), ZERO
-    ) - await remitted_until(session, as_of)
-    local_book = sum((await income_by_fund(session, FundType.LOCAL, as_of)).values(), ZERO) - sum(
-        (await spent_by_fund(session, as_of)).values(), ZERO
+    start = await opening.load(session)
+    after = start.cut(as_of)
+    trust_book = (
+        start.total(FundType.CONFERENCE, as_of)
+        + sum((await income_by_fund(session, FundType.CONFERENCE, as_of, after)).values(), ZERO)
+        - await remitted_until(session, as_of, after)
+    )
+    local_book = (
+        start.total(FundType.LOCAL, as_of)
+        + sum((await income_by_fund(session, FundType.LOCAL, as_of, after)).values(), ZERO)
+        - sum((await spent_by_fund(session, as_of, after)).values(), ZERO)
     )
 
     def one(fund_type: FundType, book: Decimal) -> Reconciliation:

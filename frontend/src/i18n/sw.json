@@ -55,7 +55,8 @@
     "assets": "Mali",
     "assetCategories": "Makundi ya mali",
     "membershipReports": "Ripoti za washiriki",
-    "assetReports": "Ripoti za mali"
+    "assetReports": "Ripoti za mali",
+    "openingBalances": "Salio za kuanzia"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -347,7 +348,10 @@
     "DISPOSAL_DATE_TOO_EARLY": "Tarehe ya kuondoa iko kabla ya kuidhinishwa.",
     "DISPOSAL_PROCEEDS_REQUIRED": "Weka mauzo yalileta kiasi gani.",
     "PERIOD_INVALID": "Kipindi kinaisha kabla hakijaanza.",
-    "NOTIFICATION_NOT_FOUND": "Arifa haikupatikana."
+    "NOTIFICATION_NOT_FOUND": "Arifa haikupatikana.",
+    "OPENING_DATE_FUTURE": "Siku ya salio za kuanzia haiwezi kuwa ya baadaye.",
+    "OPENING_FUND_REPEATED": "Mfuko mmoja umeorodheshwa mara mbili.",
+    "OPENING_CHANGED": "Mtu mwingine amehifadhi salio za kuanzia wakati huo huo. Pakia ukurasa upya ujaribu tena."
   },
   "validation": {
     "required": "Inahitajika",
@@ -766,6 +770,24 @@
       "rejectNote": "Kwa nini linakataliwa?",
       "note": "Maelezo (si lazima)",
       "past": "Mapendekezo ya awali"
+    },
+    "opening": {
+      "title": "Salio za kuanzia",
+      "explain": "Kiasi kilichokuwa katika kila mfuko kanisa lilipoanza kutumia mfumo. Kuanzia siku hiyo, salio huanza na kiasi hiki na kuhesabu yaliyotokea baada yake tu.",
+      "day": "Salio hadi mwisho wa siku",
+      "dayHint": "Kwa kawaida siku ya mwisho ya mwezi uliotangulia mwezi wa kwanza ulioingizwa kwenye mfumo",
+      "local": "Mifuko ya kanisa mahalia",
+      "conference": "Mifuko ya Konferensi (amana)",
+      "fund": "Mfuko",
+      "held": "Fedha zilizopo",
+      "owed": "Bado inadaiwa na Konferensi",
+      "total": "Jumla",
+      "badAmount": "Andika kiasi kama 15000 au 15000.50",
+      "none": "Bado hakuna salio za kuanzia zilizoingizwa.",
+      "asOf": "Salio za kuanzia hadi mwisho wa {{date}}. Haziwezi kubadilishwa tena: mwezi unaofuata siku hiyo umefungwa.",
+      "updated": "Imebadilishwa mwisho na {{name}}, {{when}}",
+      "saved": "Salio za kuanzia zimehifadhiwa.",
+      "lockNote": "Zinaweza kurekebishwa hadi mwezi unaofuata siku hii ufungwe. Fedha ambazo bado zinadaiwa na Konferensi zinahesabiwa kama deni la mwezi wa siku hii: rekodi utumaji wake kwa mwezi huo."
     }
   },
   "receipts": {

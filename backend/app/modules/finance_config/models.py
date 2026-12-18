@@ -16,9 +16,11 @@ from app.core.types import (
     BigPK,
     BigUnsigned,
     CreatedAtMixin,
+    Money,
     Percent,
     SmallUnsigned,
     Timestamp,
+    TimestampsMixin,
     str_enum,
 )
 
@@ -159,3 +161,28 @@ class BankAccount(Base):
     account_no_last4: Mapped[str | None] = mapped_column(String(4))  # full number never stored
     fund_type: Mapped[FundType] = mapped_column(str_enum(FundType))
     is_active: Mapped[bool] = mapped_column(Boolean, server_default="1")
+
+
+class OpeningBalance(TimestampsMixin, Base):
+    """What each fund held at go-live (G10): the end of one day, the same for every fund.
+
+    A local fund's money in hand; for a Conference fund, what was still owed to the
+    Conference. From then on a balance is this plus what happened after the day: before
+    it the workbook is the record. Changed only while the month after the day is open.
+    """
+
+    __tablename__ = "opening_balances"
+    __table_args__ = (
+        UniqueConstraint("fund_account_id", name="uq_opening_balances_fund"),
+        TABLE_OPTS,
+    )
+
+    id: Mapped[BigPK]
+    fund_account_id: Mapped[int] = mapped_column(
+        BigUnsigned, ForeignKey("fund_accounts.id", name="fk_opening_balances_fund")
+    )
+    as_of_date: Mapped[date] = mapped_column(Date)
+    amount: Mapped[Decimal] = mapped_column(Money)
+    updated_by: Mapped[int] = mapped_column(
+        BigUnsigned, ForeignKey("users.id", name="fk_opening_balances_updated_by")
+    )

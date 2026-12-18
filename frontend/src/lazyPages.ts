@@ -22,6 +22,11 @@ export const ChurchProfilePage = lazy(() =>
 export const DepartmentsPage = lazy(() =>
   import('./features/settings/DepartmentsPage').then((m) => ({ default: m.DepartmentsPage })),
 )
+export const OpeningBalancesPage = lazy(() =>
+  import('./features/finance/OpeningBalancesPage').then((m) => ({
+    default: m.OpeningBalancesPage,
+  })),
+)
 export const BankAccountsPage = lazy(() =>
   import('./features/finance/BankAccountsPage').then((m) => ({ default: m.BankAccountsPage })),
 )
