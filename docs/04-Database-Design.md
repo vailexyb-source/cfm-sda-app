@@ -90,7 +90,7 @@ CREATE TABLE church_profile (
   id                       TINYINT UNSIGNED PRIMARY KEY DEFAULT 1,
   name                     VARCHAR(150) NOT NULL,          -- "Kanisa la Waadventista wa Sabato Mikongeni"
   district_name            VARCHAR(150) NULL,              -- Mtaa
-  conference_name          VARCHAR(150) NULL,              -- "Southern-East Tanzania Conference"
+  conference_name          VARCHAR(150) NULL,              -- "Southern-Eastern Tanzania Conference"
   union_name               VARCHAR(150) NULL,
   address                  VARCHAR(255) NULL,
   phone                    VARCHAR(30)  NULL,
@@ -1137,7 +1137,7 @@ ADMIN, PASTOR, HEAD_ELDER, ELDER, TREASURER, ASST_TREASURER, CLERK, DEPT_LEADER,
 |---|---|
 | Daily backup | `mariadb-dump --single-transaction --routines --triggers` at 02:00, compressed and encrypted (age/GPG) |
 | Retention | 30 daily backups, 12 monthly backups, plus one yearly backup kept for 10 years |
-| Off-site | Monthly copy to cloud storage or an external drive held by the Treasurer or Pastor |
+| Off-site | Monthly copy to cloud storage or an external drive held by the Treasurer |
 | Point in time | Binary logs enabled (`log_bin`, 7-day retention) for recovery to a point in time |
 | Restore test | Quarterly restore into a staging database, checked by comparing report totals |
 | Retention rules | Finance data kept for 10 years or more; membership kept permanently; `audit_logs` kept for 7 years, then archived to cold storage |

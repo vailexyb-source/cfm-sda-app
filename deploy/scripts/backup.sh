@@ -7,7 +7,7 @@
 #   grants.sql      the cfm_app grants (mariadb-dump leaves them out); needed on a new server
 #   uploads.tar.gz  the uploads folder
 # Each is encrypted with age to the public keys in ${BACKUP_AGE_RECIPIENTS_FILE}. The
-# matching private keys are kept off the server (Treasurer and Pastor), so a copy of this
+# matching private key is kept off the server (by the Treasurer, decision D9), so a copy of this
 # folder is useless to whoever takes it.
 #
 # Retention (Database Design §8): the first backup of each month is also linked into

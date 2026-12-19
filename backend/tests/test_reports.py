@@ -100,7 +100,7 @@ def sample() -> MonthlyConferenceReport:
         month=11,
         church_name="Kanisa la Mfano",
         district_name="Mtaa wa Mfano",
-        conference_name="Southern-East Tanzania Conference",
+        conference_name="Southern-Eastern Tanzania Conference",
         weeks=month_saturdays(2026, 11),
         conference=trust,
         local=local,

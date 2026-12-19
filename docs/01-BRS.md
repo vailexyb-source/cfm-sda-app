@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | System | CFM — Church Financial, Asset & Membership Management System |
-| Client | Seventh-day Adventist Church, Mikongeni (South-East Tanzania Conference) |
+| Client | Seventh-day Adventist Church, Mikongeni (Southern-Eastern Tanzania Conference) |
 | Document | Business Requirements Specification |
 | Version | 1.0 (Draft for review) |
 | Date | 2026-12-04 |
@@ -84,7 +84,7 @@ Out of scope for version 1: payroll, a full double-entry general ledger, online 
 6. Each block ends with column totals for the week.
 
 ### 2.2 Monthly report to the Conference (Taarifa ya Mwezi)
-Headed *"Seventh-day Adventist Church — Southern-East Tanzania Conference — Taarifa ya Mwezi ya Fedha za Amana na Kanisa Mahalia"*, with Church and District (Mtaa):
+Headed *"Seventh-day Adventist Church — Southern-Eastern Tanzania Conference — Taarifa ya Mwezi ya Fedha za Amana na Kanisa Mahalia"*, with Church and District (Mtaa):
 
 - **Trust funds:** Zaka, Sadaka 58%, Makambi and Sadaka Zingine for each week (up to 5), the total, the amount banked, and the difference.
 - **Local funds:** each local column for each week, the total, the amount banked, and the difference.
@@ -369,7 +369,7 @@ All reports can be filtered by period, shown on screen, exported to **PDF** and 
 1. One deployment serves one local church (Mikongeni). The data model keeps church identity in a profile so that later multi-church use is possible.
 2. Receipt numbers come from pre-printed receipt books (seen in the workbook, e.g. 1341121…).
 3. The fiscal year is the calendar year (January–December), as in the workbook.
-4. The Conference report layout follows the South-East Tanzania Conference template found in the workbook.
+4. The Conference report layout follows the Southern-Eastern Tanzania Conference template found in the workbook.
 
 ### 8.2 Constraints
 - Frontend: **React.js with Tailwind CSS**. API: **FastAPI**. Database: **MariaDB**.

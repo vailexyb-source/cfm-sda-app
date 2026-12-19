@@ -140,7 +140,7 @@ The file format is plain `KEY=value`: comments only on their own lines (systemd 
 
 Keep a sealed paper or password-manager copy of `ENCRYPTION_KEY`: without it, MFA secrets cannot be read after a restore.
 
-**Backup keys.** Backups are encrypted with [age](https://age-encryption.org) to public keys; the private keys never stay on the server, so a stolen backup cannot be read. On a computer the Treasurer or Pastor controls (not the server), each keyholder runs `age-keygen -o cfm-backup-key.txt` and stores that file safely (password manager plus a printed copy). Put the public keys (`age1…`, printed by `age-keygen`) one per line in `/etc/cfm/backup-recipients.txt` (`chmod 644`). Any one private key can restore.
+**Backup keys.** Backups are encrypted with [age](https://age-encryption.org) to public keys; the private keys never stay on the server, so a stolen backup cannot be read. The **Treasurer** holds the backup key (decision D9, 2026-12-19). On a computer the Treasurer controls (not the server), the Treasurer runs `age-keygen -o cfm-backup-key.txt` and stores that file safely: in a password manager **and** as a printed copy kept somewhere else (for example sealed in the church safe), because without it no backup can be restored. Put the public key (`age1…`, printed by `age-keygen`) in `/etc/cfm/backup-recipients.txt` (`chmod 644`). A second keyholder can be added later as one more line: any one private key can restore.
 
 ### 3.5 First release
 Run `deploy.sh` from a checkout of the tag (there is no `/opt/cfm/current` yet). It builds the release, runs the migrations and creates the `current` link; it skips the backup and the restart because no services are installed yet.
@@ -253,7 +253,7 @@ Each run writes three files to `/var/backups/cfm/daily/`, all named `cfm-<UTC ti
 
 1. Files are written under a `.part` name and renamed when complete, so a file without `.part` is a whole backup. `/var/backups/cfm/last-success` is touched at the end of a good run.
 2. Retention (Database Design §8): the first backup of each month is hard-linked into `monthly/`, the first of each year into `yearly/`. `daily/` keeps 30 days, `monthly/` about a year, `yearly/` 10 years.
-3. Monthly off-site copy (cloud storage or an external drive held by the Treasurer or Pastor): copy `monthly/` as it is; the files are already encrypted.
+3. Monthly off-site copy (cloud storage or an external drive held by the Treasurer, D9): copy `monthly/` as it is; the files are already encrypted.
 4. A failure ends the unit with an error in journald (`systemctl status cfm-backup`). An alert to the admin comes with notifications (status gap G4).
 
 Binary logs (7 days) allow recovery to a point in time between daily dumps; the dump records its binary-log position in a comment (`--master-data=2`).
