@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 
@@ -9,6 +9,14 @@ import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { ReasonDialog } from '../../components/ui/ReasonDialog'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
+import {
+  draftKey,
+  fingerprint,
+  readDraft,
+  removeDraft,
+  writeDraft,
+  type StoredDraft,
+} from '../../lib/drafts'
 import { formatDate, formatDateTime, formatMoney } from '../../lib/format'
 import { useEnumLabel } from '../members/labels'
 import {
@@ -28,6 +36,7 @@ import {
   fromReceipt,
   groupColumns,
   isBlank,
+  restored,
   toGridRow,
   withTrailingBlank,
   type Draft,
@@ -60,10 +69,24 @@ function BatchView({ batch }: { batch: BatchDetail }) {
   const editable = canWrite && (batch.status === 'DRAFT' || batch.status === 'REJECTED')
   const checker = canVerify && batch.status === 'SUBMITTED' && myId !== batch.prepared_by
 
+  // Rows typed but not saved are kept on this device (G25) until the save succeeds. They
+  // come back by themselves when the batch is as it was when they were typed; when it
+  // changed since (someone else saved it), restoring would replace that, so it is offered.
+  const storageKey = myId === null ? null : draftKey(myId, `batch.${batch.id}`)
+  const base = useMemo(() => fingerprint(batch.receipts), [batch.receipts])
+  const [kept, setKept] = useState<KeptDraft | null>(() => {
+    const stored = storageKey ? readDraft<Draft[]>(storageKey) : null
+    if (!stored || stored.data.length === 0) return null
+    if (!editable) return { ...stored, state: 'lost' }
+    return { ...stored, state: stored.base === base ? 'restored' : 'changed' }
+  })
   const [rows, setRows] = useState<Draft[]>(() =>
-    withTrailingBlank(batch.receipts.map(fromReceipt)),
+    kept?.state === 'restored'
+      ? restored(kept.data)
+      : withTrailingBlank(batch.receipts.map(fromReceipt)),
   )
-  const [dirty, setDirty] = useState(false)
+  const [dirty, setDirty] = useState(kept?.state === 'restored')
+  const [keepFailed, setKeepFailed] = useState(false)
   const [failure, setFailure] = useState<unknown>(null)
   const [errorKey, setErrorKey] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -74,10 +97,41 @@ function BatchView({ batch }: { batch: BatchDetail }) {
   const submit = useSubmit(batch.id)
   const post = usePost(batch.id)
 
+  const keep = (next: Draft[]) => {
+    if (!storageKey) return
+    const typed = next.filter((r) => !isBlank(r))
+    setKeepFailed(!writeDraft(storageKey, base, typed))
+  }
+
+  const forget = () => {
+    if (storageKey) removeDraft(storageKey)
+    setKept(null)
+  }
+
   const changeRows = (next: Draft[]) => {
     setRows(next)
     setDirty(true)
     setSaved(false)
+    // While an older draft waits for a decision, it is not overwritten.
+    if (kept?.state !== 'changed') keep(next)
+  }
+
+  const restoreKept = () => {
+    if (!kept) return
+    const next = restored(kept.data)
+    setRows(next)
+    setDirty(true)
+    setSaved(false)
+    setKept({ ...kept, state: 'restored' })
+    keep(next)
+  }
+
+  const discardKept = () => {
+    if (kept?.state === 'restored') {
+      setRows(withTrailingBlank(batch.receipts.map(fromReceipt)))
+      setDirty(false)
+    }
+    forget()
   }
 
   const onSave = async () => {
@@ -94,6 +148,7 @@ function BatchView({ batch }: { batch: BatchDetail }) {
       setRows(withTrailingBlank(detail.receipts.map(fromReceipt)))
       setDirty(false)
       setSaved(true)
+      forget()
     } catch (error) {
       if (error instanceof ApiProblem && error.problem.row) {
         setErrorKey(sent[error.problem.row - 1]?.key ?? null)
@@ -151,6 +206,22 @@ function BatchView({ batch }: { batch: BatchDetail }) {
           <Alert tone="warning">
             {t('receipts.rejectedBecause', { reason: batch.rejection_reason })}
           </Alert>
+        </div>
+      )}
+
+      {kept && (
+        <div className="mb-4">
+          <KeptNotice
+            kept={kept}
+            count={kept.data.length}
+            onRestore={restoreKept}
+            onDiscard={discardKept}
+          />
+        </div>
+      )}
+      {keepFailed && (
+        <div className="mb-4">
+          <Alert tone="warning">{t('receipts.drafts.notKept')}</Alert>
         </div>
       )}
 
@@ -252,6 +323,49 @@ function BatchView({ batch }: { batch: BatchDetail }) {
         <VoidDialog batchId={batch.id} receipt={dialog} onClose={closeDialog} />
       )}
     </>
+  )
+}
+
+type KeptDraft = StoredDraft<Draft[]> & { state: 'restored' | 'changed' | 'lost' }
+
+function KeptNotice({
+  kept,
+  count,
+  onRestore,
+  onDiscard,
+}: {
+  kept: KeptDraft
+  count: number
+  onRestore: () => void
+  onDiscard: () => void
+}) {
+  const { t } = useTranslation()
+  const at = formatDateTime(kept.savedAt)
+  if (kept.state === 'lost') {
+    return (
+      <Alert tone="warning">
+        <span className="flex flex-wrap items-center gap-3">
+          {t('receipts.drafts.lost', { count, at })}
+          <Button variant="secondary" onClick={onDiscard}>
+            {t('receipts.drafts.dismiss')}
+          </Button>
+        </span>
+      </Alert>
+    )
+  }
+  const changed = kept.state === 'changed'
+  return (
+    <Alert tone={changed ? 'warning' : 'info'}>
+      <span className="flex flex-wrap items-center gap-3">
+        {changed
+          ? t('receipts.drafts.changed', { count, at })
+          : t('receipts.drafts.restored', { count, at })}
+        {changed && <Button onClick={onRestore}>{t('receipts.drafts.restore')}</Button>}
+        <Button variant="secondary" onClick={onDiscard}>
+          {t('receipts.drafts.discard')}
+        </Button>
+      </span>
+    </Alert>
   )
 }
 

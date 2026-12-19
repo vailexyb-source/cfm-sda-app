@@ -108,6 +108,14 @@ export function groupColumns(categories: GridCategory[]) {
   return { conference, local, all: [...conference, ...local] }
 }
 
+/** Rows kept on this device, back in the grid: saved rows keep their key, new rows get
+ * fresh keys (the counter starts again after a reload, so old ones could clash). */
+export function restored(rows: Draft[]): Draft[] {
+  return withTrailingBlank(
+    rows.map((r) => ({ ...r, key: r.id === null ? nextKey() : `r-${r.id}` })),
+  )
+}
+
 /** Keeps one empty row at the bottom to type into. */
 export function withTrailingBlank(rows: Draft[]): Draft[] {
   return rows.length && isBlank(rows[rows.length - 1]) ? rows : [...rows, blankRow()]

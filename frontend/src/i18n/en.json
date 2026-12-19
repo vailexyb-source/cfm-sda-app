@@ -855,7 +855,19 @@
     "cashCounted": "Cash counted",
     "notCounted": "Not yet",
     "difference": "Difference",
-    "saveCount": "Save count"
+    "saveCount": "Save count",
+    "drafts": {
+      "restored_one": "{{count}} unsaved row typed on this device ({{at}}) is back in the grid. Save it, or discard it.",
+      "restored_other": "{{count}} unsaved rows typed on this device ({{at}}) are back in the grid. Save them, or discard them.",
+      "changed_one": "{{count}} unsaved row was typed on this device ({{at}}), but the batch has been saved since, perhaps by someone else. Restoring puts the grid back as it was on this device and replaces those changes when you save.",
+      "changed_other": "{{count}} unsaved rows were typed on this device ({{at}}), but the batch has been saved since, perhaps by someone else. Restoring puts the grid back as it was on this device and replaces those changes when you save.",
+      "lost_one": "{{count}} unsaved row typed on this device ({{at}}) cannot be restored: the batch is no longer being entered. Check it against the paper receipts.",
+      "lost_other": "{{count}} unsaved rows typed on this device ({{at}}) cannot be restored: the batch is no longer being entered. Check them against the paper receipts.",
+      "restore": "Restore",
+      "discard": "Discard",
+      "dismiss": "Dismiss",
+      "notKept": "This device could not keep a copy of the unsaved rows (storage full or blocked). Save often."
+    }
   },
   "deposits": {
     "title": "Bank deposits",

@@ -855,7 +855,19 @@
     "cashCounted": "Fedha zilizohesabiwa",
     "notCounted": "Bado",
     "difference": "Tofauti",
-    "saveCount": "Hifadhi hesabu"
+    "saveCount": "Hifadhi hesabu",
+    "drafts": {
+      "restored_one": "Safu {{count}} iliyoandikwa kwenye kifaa hiki ({{at}}) bila kuhifadhiwa imerudishwa kwenye jedwali. Ihifadhi, au iondoe.",
+      "restored_other": "Safu {{count}} zilizoandikwa kwenye kifaa hiki ({{at}}) bila kuhifadhiwa zimerudishwa kwenye jedwali. Zihifadhi, au uziondoe.",
+      "changed_one": "Safu {{count}} iliandikwa kwenye kifaa hiki ({{at}}) bila kuhifadhiwa, lakini kundi limehifadhiwa tangu hapo, labda na mtu mwingine. Ukiirudisha, jedwali litakuwa kama lilivyokuwa kwenye kifaa hiki na mabadiliko hayo yatafutika utakapohifadhi.",
+      "changed_other": "Safu {{count}} ziliandikwa kwenye kifaa hiki ({{at}}) bila kuhifadhiwa, lakini kundi limehifadhiwa tangu hapo, labda na mtu mwingine. Ukizirudisha, jedwali litakuwa kama lilivyokuwa kwenye kifaa hiki na mabadiliko hayo yatafutika utakapohifadhi.",
+      "lost_one": "Safu {{count}} iliyoandikwa kwenye kifaa hiki ({{at}}) bila kuhifadhiwa haiwezi kurudishwa: kundi haliandikwi tena. Ilinganishe na risiti za karatasi.",
+      "lost_other": "Safu {{count}} zilizoandikwa kwenye kifaa hiki ({{at}}) bila kuhifadhiwa haziwezi kurudishwa: kundi haliandikwi tena. Zilinganishe na risiti za karatasi.",
+      "restore": "Rudisha",
+      "discard": "Ondoa",
+      "dismiss": "Funga",
+      "notKept": "Kifaa hiki hakikuweza kutunza nakala ya safu ambazo hazijahifadhiwa (nafasi imejaa au imezuiwa). Hifadhi mara kwa mara."
+    }
   },
   "deposits": {
     "title": "Zilizopelekwa benki",

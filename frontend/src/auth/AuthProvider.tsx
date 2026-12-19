@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import { api, unwrap } from '../api/client'
 import i18n, { LANGUAGE_KEY } from '../i18n'
+import { clearDrafts, pruneDrafts } from '../lib/drafts'
 import { AuthContext, type Auth, type AuthState, type SignedOutReason } from './context'
 import { getSession, refreshSession, setSession, subscribe } from './session'
 
@@ -14,6 +15,7 @@ const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as con
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [state, setState] = useState<AuthState>({ status: 'loading' })
+  const userId = useRef<number | null>(null)
 
   const load = useCallback(async () => {
     const session = getSession()
@@ -24,6 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const me = await unwrap(api.GET('/api/v1/me'))
     // The user's saved language applies unless they picked one on this device.
     if (!localStorage.getItem(LANGUAGE_KEY)) void i18n.changeLanguage(me.preferred_language)
+    userId.current = me.id
+    pruneDrafts()
     setState({ status: 'signedIn', purpose: session.purpose, me })
   }, [])
 
@@ -34,6 +38,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         // Offline: the refresh cookie expires on its own; forget the session locally anyway.
       }
+      // Unsaved rows kept on this device survive an idle or expired session (to be restored
+      // at the next sign-in) but not a deliberate sign-out.
+      if (reason === undefined && userId.current !== null) clearDrafts(userId.current)
+      userId.current = null
       setSession(null)
       queryClient.clear()
       setState({ status: 'signedOut', reason })

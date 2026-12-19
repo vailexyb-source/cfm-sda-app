@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
+import { draftKey, fingerprint, writeDraft } from '../../lib/drafts'
 import { json, makeMe, mockApi, renderApp, tokens } from '../../test/api'
 import { lastSabbath, toGridRow, withTrailingBlank } from './grid'
 
@@ -252,6 +253,88 @@ describe('the weekly grid', () => {
       await screen.findByText('Rekebisha viasi vilivyowekwa alama nyekundu.'),
     ).toBeInTheDocument()
     expect(api.callsTo('PUT /api/v1/batches/5/receipts')).toHaveLength(0)
+  })
+})
+
+describe('rows kept on this device (G25)', () => {
+  const KEY = draftKey(1, 'batch.5')
+  const drafts = () => Object.keys(localStorage).filter((k) => k.startsWith('cfm.draft.'))
+
+  it('brings unsaved rows back after a reload and forgets them once saved', async () => {
+    const user = userEvent.setup()
+    const api = mockApi({
+      ...session(DEACON),
+      'GET /api/v1/batches/5': () => json(200, batch()),
+      'PUT /api/v1/batches/5/receipts': () =>
+        json(200, batch({ receipts: [receipt()], totals: SAVED_TOTALS })),
+    })
+    renderApp('/receipts/5')
+    await user.type(await screen.findByLabelText('Kwaya, safu 1'), '300')
+    expect(drafts()).toEqual([KEY])
+
+    cleanup() // the power goes off; the page opens again
+    renderApp('/receipts/5')
+    expect(await screen.findByText(/Safu 1 iliyoandikwa kwenye kifaa hiki/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Kwaya, safu 1')).toHaveValue('300')
+    expect(screen.getByRole('button', { name: 'Wasilisha kwa uhakiki' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Hifadhi gridi' }))
+    expect(await screen.findByText('Imehifadhiwa.')).toBeInTheDocument()
+    const sent = (await api.callsTo('PUT /api/v1/batches/5/receipts')[0].json()) as {
+      rows: { lines: Record<string, string> }[]
+    }
+    expect(sent.rows[0].lines).toEqual({ '7': '300' })
+    expect(drafts()).toEqual([])
+    expect(screen.queryByText(/iliyoandikwa kwenye kifaa hiki/)).not.toBeInTheDocument()
+  })
+
+  it('offers, without restoring, rows typed before someone else saved the batch', async () => {
+    const user = userEvent.setup()
+    const theirs = receipt()
+    mockApi({
+      ...session(DEACON),
+      'GET /api/v1/batches/5': () => json(200, batch({ receipts: [theirs] })),
+    })
+    const mine = { ...withTrailingBlank([])[0], lines: { '7': '450' } }
+    writeDraft(KEY, fingerprint([]), [mine])
+    renderApp('/receipts/5')
+    expect(await screen.findByText(/kundi limehifadhiwa tangu hapo/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Namba ya risiti, safu 1')).toHaveValue('A-000012')
+
+    await user.click(screen.getByRole('button', { name: 'Rudisha' }))
+    expect(screen.getByLabelText('Kwaya, safu 1')).toHaveValue('450')
+    expect(screen.getByText(/imerudishwa kwenye jedwali/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ondoa' }))
+    expect(screen.getByLabelText('Namba ya risiti, safu 1')).toHaveValue('A-000012')
+    expect(drafts()).toEqual([])
+  })
+
+  it('says so when the batch can no longer take the rows', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      ...session(DEACON),
+      'GET /api/v1/batches/5': () =>
+        json(200, batch({ status: 'SUBMITTED', receipts: [receipt()], totals: SAVED_TOTALS })),
+    })
+    writeDraft(KEY, 'old', [{ ...withTrailingBlank([])[0], lines: { '7': '450' } }])
+    renderApp('/receipts/5')
+    expect(await screen.findByText(/haiwezi kurudishwa/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Funga' }))
+    expect(drafts()).toEqual([])
+  })
+
+  it('forgets them when the user signs out', async () => {
+    const user = userEvent.setup()
+    mockApi({
+      ...session(DEACON),
+      'GET /api/v1/batches/5': () => json(200, batch()),
+      'POST /api/v1/auth/logout': () => new Response(null, { status: 204 }),
+    })
+    writeDraft(draftKey(2, 'batch.5'), 'x', [])
+    renderApp('/receipts/5')
+    await user.type(await screen.findByLabelText('Kwaya, safu 1'), '300')
+    await user.click(screen.getByRole('button', { name: 'Toka' }))
+    await waitFor(() => expect(drafts()).toEqual([draftKey(2, 'batch.5')])) // only user 1's
   })
 })
 
