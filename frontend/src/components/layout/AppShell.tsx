@@ -133,6 +133,7 @@ const NAV: NavItem[] = [
     options: { wholeChurch: true },
   },
   { to: '/settings/users', label: 'nav.users', permission: 'users.manage' },
+  { to: '/settings/audit-log', label: 'nav.auditLog', permission: 'audit.read' },
   { to: '/settings/church', label: 'nav.churchProfile', permission: 'settings.manage' },
   { to: '/settings/departments', label: 'nav.departments', permission: 'settings.manage' },
   { to: '/settings/positions', label: 'nav.positions', permission: 'leadership.manage' },

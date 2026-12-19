@@ -9,10 +9,10 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError, ProgrammingError
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from app.core.config import get_settings
-from app.core.database import get_sessionmaker
+from app.core.database import get_sessionmaker, new_engine
 from app.core.security import encrypt_secret, hash_password
 from app.main import create_app
 from app.modules.users.models import Role, User, UserRole
@@ -23,7 +23,7 @@ PASSWORD = "mvua ya leo ni nyingi"
 @pytest.fixture(scope="session")
 async def engine() -> AsyncIterator[AsyncEngine]:
     """Checked once per session, so a missing database skips quickly."""
-    db_engine = create_async_engine(get_settings().database_url)
+    db_engine = new_engine(get_settings().database_url)
     try:
         async with db_engine.connect():
             pass
@@ -41,7 +41,7 @@ async def free_test_years(engine: AsyncEngine) -> None:
     those years run out, and the tests would then skip, so the rows of those years (made
     only by tests) are removed first. Needs the migration account: the app account
     cannot delete them."""
-    admin = create_async_engine(get_settings().migrate_database_url)
+    admin = new_engine(get_settings().migrate_database_url)
     try:
         async with admin.begin() as db:
             await db.execute(text("DELETE FROM budgets WHERE fiscal_year >= 2030"))

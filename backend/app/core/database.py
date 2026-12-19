@@ -2,8 +2,9 @@
 
 from collections.abc import AsyncIterator
 from functools import lru_cache
+from typing import Any
 
-from sqlalchemy import MetaData
+from sqlalchemy import URL, MetaData
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -27,13 +28,21 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
+# Every connection works in UTC, whatever the server's own time zone: timestamps
+# (CURRENT_TIMESTAMP defaults, the audit log) are stored in UTC and shown in the church's
+# time zone. The server setting (deploy/mariadb/cfm.cnf) says the same; a development or
+# CI server that runs in local time no longer shifts them.
+UTC_SESSION: dict[str, object] = {"init_command": "SET time_zone = '+00:00'"}
+
+
+def new_engine(url: str | URL, **options: Any) -> AsyncEngine:
+    """An engine whose connections run in UTC (see UTC_SESSION)."""
+    return create_async_engine(url, connect_args=UTC_SESSION, **options)
+
+
 @lru_cache
 def get_engine() -> AsyncEngine:
-    return create_async_engine(
-        get_settings().database_url,
-        pool_pre_ping=True,
-        pool_recycle=3600,
-    )
+    return new_engine(get_settings().database_url, pool_pre_ping=True, pool_recycle=3600)
 
 
 @lru_cache

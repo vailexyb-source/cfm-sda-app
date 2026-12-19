@@ -345,8 +345,52 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Audit Logs */
+        /**
+         * List Audit Logs
+         * @description Newest first, with the name of who did it.
+         */
         get: operations["list_audit_logs_api_v1_audit_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Audit Logs
+         * @description The filtered log as Excel, newest first, at most 10,000 entries (narrow the
+         *     filters for more). Times are in the church's time zone.
+         */
+        get: operations["export_audit_logs_api_v1_audit_logs_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Audit Facets
+         * @description The actions and record types that appear in the log.
+         */
+        get: operations["audit_facets_api_v1_audit_logs_facets_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3104,6 +3148,19 @@ export interface components {
             /** Supplier Or Donor */
             supplier_or_donor?: string | null;
         };
+        /**
+         * AuditFacets
+         * @description What the log holds, for the screen's filter lists (readers of the log need not be
+         *     able to list users: the pastor and the auditor cannot).
+         */
+        AuditFacets: {
+            /** Actions */
+            actions: string[];
+            /** Entity Types */
+            entity_types: string[];
+            /** Users */
+            users: components["schemas"]["AuditUser"][];
+        };
         /** AuditLogOut */
         AuditLogOut: {
             /** Action */
@@ -3131,8 +3188,14 @@ export interface components {
             occurred_at: string;
             /** Request Id */
             request_id: string | null;
+            /** User Agent */
+            user_agent?: string | null;
             /** User Id */
             user_id: number | null;
+            /** User Name */
+            user_name?: string | null;
+            /** Username */
+            username?: string | null;
         };
         /** AuditLogPage */
         AuditLogPage: {
@@ -3144,6 +3207,15 @@ export interface components {
             page_size: number;
             /** Total */
             total: number;
+        };
+        /** AuditUser */
+        AuditUser: {
+            /** Full Name */
+            full_name: string;
+            /** Id */
+            id: number;
+            /** Username */
+            username: string;
         };
         /** BalanceOut */
         BalanceOut: {
@@ -7456,14 +7528,18 @@ export interface operations {
     list_audit_logs_api_v1_audit_logs_get: {
         parameters: {
             query?: {
+                page?: number;
+                page_size?: number;
                 entity_type?: string | null;
                 entity_id?: string | null;
                 user_id?: number | null;
                 action?: string | null;
                 since?: string | null;
                 until?: string | null;
-                page?: number;
-                page_size?: number;
+                /** @description From this church day */
+                date_from?: string | null;
+                /** @description To this church day, included */
+                date_to?: string | null;
             };
             header?: never;
             path?: never;
@@ -7487,6 +7563,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_audit_logs_api_v1_audit_logs_export_get: {
+        parameters: {
+            query?: {
+                entity_type?: string | null;
+                entity_id?: string | null;
+                user_id?: number | null;
+                action?: string | null;
+                since?: string | null;
+                until?: string | null;
+                /** @description From this church day */
+                date_from?: string | null;
+                /** @description To this church day, included */
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excel workbook */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_facets_api_v1_audit_logs_facets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditFacets"];
                 };
             };
         };

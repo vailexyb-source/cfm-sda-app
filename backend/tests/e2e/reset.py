@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 import app.models  # noqa: F401  (registers every table: all FKs resolve)
 from app.core.config import get_settings
+from app.core.database import new_engine
 from app.core.security import encrypt_secret, hash_password
 from app.modules.departments.models import Department
 from app.modules.users.models import Role, User, UserRole
@@ -86,7 +87,7 @@ def _migrate() -> None:
 
 
 async def _seed(accounts: list[Account]) -> dict[str, dict[str, object]]:
-    engine = create_async_engine(get_settings().database_url)
+    engine = new_engine(get_settings().database_url)
     out: dict[str, dict[str, object]] = {}
     async with AsyncSession(engine, expire_on_commit=False) as session:
         for account in accounts:

@@ -4,6 +4,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useTranslation } from 'react-i18next'
 
 import { api, unwrap, type Schemas } from '../../api/client'
+import { parseServerTime } from '../../lib/format'
 
 export type User = Schemas['UserDetailOut']
 export type RoleGrant = Schemas['RoleGrantIn']
@@ -125,7 +126,7 @@ export function useUserAction(id: number) {
 
 /** Locked after too many wrong passwords, until the time passes or an admin unlocks. */
 export function isLocked(user: Pick<User, 'locked_until'>, now = Date.now()): boolean {
-  return user.locked_until !== null && Date.parse(user.locked_until) > now
+  return user.locked_until !== null && parseServerTime(user.locked_until).getTime() > now
 }
 
 /** Same grants, whatever the order (to tell whether the roles changed). */

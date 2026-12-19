@@ -9,6 +9,7 @@ import { MfaSetupPage } from './features/auth/MfaSetupPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import {
   ChurchProfilePage,
+  AuditLogPage,
   UserPage,
   UsersPage,
   DepartmentsPage,
@@ -380,6 +381,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={PERIOD_READERS} wholeChurch>
                 <PeriodsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'settings/audit-log',
+            element: (
+              <RequirePermission code="audit.read">
+                <AuditLogPage />
               </RequirePermission>
             ),
           },
