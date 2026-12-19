@@ -178,6 +178,17 @@ The certificate is requested first, while Ubuntu's default site still answers on
 
 The site serves `/opt/cfm/current/frontend/dist`, proxies `/api/` to `127.0.0.1:8000`, and adds the security headers and rate limits from Security §6.1. It is written for nginx 1.24 (Ubuntu 24.04).
 
+### 3.7 The server is a PC at the church (decision D7)
+The church decided (2026-12-19) to run CFM on its own PC rather than a cloud server. That adds these duties to the installation:
+
+| Topic | What to do |
+|---|---|
+| Power | A UPS that holds the PC for at least 10 minutes, with its USB cable connected and `nut` (or `apcupsd`) set to shut Ubuntu down cleanly on low battery. In the BIOS, set "restore on AC power loss" to *Power On* so the server comes back by itself. |
+| Theft and fire | Encrypt the disk (LUKS) when installing Ubuntu: a carried-off PC must not give away giver data. After each power cut someone then types the disk passphrase at the PC, unless it is bound to the PC's TPM (`systemd-cryptenroll --tpm2-device=auto`). Keep the PC in a locked room or cabinet, set a BIOS password and turn off booting from USB. |
+| Off-site copies | They matter more here: a fire or theft takes the server and its daily backups together. Keep both off-site copies of §6.1 (D9). |
+| Reaching it from outside | The pastor, elders and members on their phones reach it over the internet only if the church's internet line lets them in. Choose one (decision D11): **(a)** a fixed public IP, or a router that forwards ports 80 and 443, with a domain pointing at it; §3.6 then works as written (check that the provider does not use carrier-grade NAT, common on mobile and home lines); **(b)** an outbound tunnel (for example Cloudflare Tunnel), which needs no open port and no fixed IP, and the tunnel provider then supplies the certificate instead of certbot; **(c)** church network only, with no access from outside: a Let's Encrypt certificate then needs certbot's DNS challenge, and members cannot use *Michango yangu* from home. |
+| Internet outages | With (a) or (b), users inside the church can still work when the line is down if the router's DNS points the domain at the PC's local address. |
+
 ---
 
 ## 4. Releasing a new version
@@ -253,7 +264,7 @@ Each run writes three files to `/var/backups/cfm/daily/`, all named `cfm-<UTC ti
 
 1. Files are written under a `.part` name and renamed when complete, so a file without `.part` is a whole backup. `/var/backups/cfm/last-success` is touched at the end of a good run.
 2. Retention (Database Design §8): the first backup of each month is hard-linked into `monthly/`, the first of each year into `yearly/`. `daily/` keeps 30 days, `monthly/` about a year, `yearly/` 10 years.
-3. Monthly off-site copy (cloud storage or an external drive held by the Treasurer, D9): copy `monthly/` as it is; the files are already encrypted.
+3. Monthly off-site copies, **both** (D9): to cloud storage, and to an external drive the Treasurer keeps away from the church. Copy `monthly/` as it is; the files are already encrypted, so neither the cloud provider nor whoever finds the drive can read them. The copy is still done by hand (status gap G40).
 4. A failure ends the unit with an error in journald (`systemctl status cfm-backup`). An alert to the admin comes with notifications (status gap G4).
 
 Binary logs (7 days) allow recovery to a point in time between daily dumps; the dump records its binary-log position in a comment (`--master-data=2`).

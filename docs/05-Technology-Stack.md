@@ -139,12 +139,14 @@ Comments go on their own lines only: systemd reads the server copy and does not 
 | Services | `cfm-api` (Gunicorn, 2–4 workers, 127.0.0.1:8000), `cfm-scheduler`, `cfm-backup.timer`, `mariadb` (127.0.0.1 only), `nginx` |
 | Installation | Native, managed by systemd. Step by step in [06-Deployment.md](06-Deployment.md) |
 | Domain & TLS | e.g. `cfm.<church-domain>` with a Let's Encrypt certificate |
-| Backups | Local encrypted dumps plus an off-site copy (cloud storage or external drive) |
+| Backups | Local encrypted dumps plus monthly off-site copies to cloud storage and to an external drive (D9) |
 | Monitoring | Uptime check (e.g. Uptime Kuma), disk-space alert, backup-success alert |
 
 **Hosting options:**
 1. **Cloud VPS** (recommended): reachable from anywhere (pastor, elders on phones), with reliable power. Low monthly cost.
 2. **On-premise** at the church: no monthly fee, but it needs a UPS, a reliable internet uplink for remote users, and stricter physical security and backups.
+
+**Chosen (decision D7, 2026-12-19): a PC at the church**, on Ubuntu 24.04. What that requires is in Deployment Guide §3.7.
 
 ---
 
