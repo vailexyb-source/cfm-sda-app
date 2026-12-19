@@ -322,5 +322,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-19 | Step 31 done: user administration screens *Watumiaji* (G39 closed); a department leader must name a department; e2e spec `20-users`. |
 | 2026-12-19 | Step 32 done: audit log screen with filters, before/after values and an audited Excel download; database connections run in UTC and the screens read server times as UTC; e2e spec `21-audit-log`. |
 | 2026-12-19 | Owner decisions recorded: D5 closed (Southern-Eastern Tanzania Conference, migration 0022), D6 confirmed, D2 closed (no pull request), D1 repo stays public, D7 Ubuntu 24.04 confirmed (location open), D9 Treasurer holds the backup key (off-site place open). D4 still open. |
-
 | 2026-12-19 | D4 closed (split rules start date stays; step 29 unblocked apart from the workbooks). D7 closed: the server is a PC at the church (Deployment Guide §3.7); D11 added (outside access). D9 closed: off-site copies to cloud storage and the Treasurer's drive; G40 added. |
