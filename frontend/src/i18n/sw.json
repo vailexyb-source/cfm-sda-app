@@ -22,7 +22,8 @@
     "pagination": "Kurasa",
     "showing": "{{from}}–{{to}} kati ya {{total}}",
     "previous": "Iliyotangulia",
-    "next": "Inayofuata"
+    "next": "Inayofuata",
+    "close": "Funga"
   },
   "nav": {
     "dashboard": "Dashibodi",
@@ -57,7 +58,8 @@
     "membershipReports": "Ripoti za washiriki",
     "assetReports": "Ripoti za mali",
     "openingBalances": "Salio za kuanzia",
-    "givingStatement": "Taarifa za michango"
+    "givingStatement": "Taarifa za michango",
+    "myGiving": "Michango yangu"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -352,7 +354,9 @@
     "NOTIFICATION_NOT_FOUND": "Arifa haikupatikana.",
     "OPENING_DATE_FUTURE": "Siku ya salio za kuanzia haiwezi kuwa ya baadaye.",
     "OPENING_FUND_REPEATED": "Mfuko mmoja umeorodheshwa mara mbili.",
-    "OPENING_CHANGED": "Mtu mwingine amehifadhi salio za kuanzia wakati huo huo. Pakia ukurasa upya ujaribu tena."
+    "OPENING_CHANGED": "Mtu mwingine amehifadhi salio za kuanzia wakati huo huo. Pakia ukurasa upya ujaribu tena.",
+    "USERNAME_OR_EMAIL_TAKEN": "Jina hilo la mtumiaji au barua pepe tayari linatumiwa na akaunti nyingine.",
+    "NO_MEMBER_LINKED": "Akaunti yako haijaunganishwa na kumbukumbu ya mshiriki. Muulize msimamizi wa mfumo."
   },
   "validation": {
     "required": "Inahitajika",
@@ -989,7 +993,9 @@
       "chooseHousehold": "Chagua familia",
       "chooseGiver": "Chagua mshiriki au familia ili kuona taarifa.",
       "confidential": "SIRI",
-      "givingStatement": "Taarifa ya michango"
+      "givingStatement": "Taarifa ya michango",
+      "myGivingTitle": "Michango yangu",
+      "myGivingExplain": "Ulichotoa katika kipindi, kama kilivyoandikwa na hazina. Ni wewe tu na wanaotunza hesabu za kanisa wanaoweza kuiona."
     }
   },
   "periods": {
@@ -1491,5 +1497,21 @@
     "markRead": "Imesomwa",
     "unread_one": "{{count}} haijasomwa",
     "unread_other": "{{count}} hazijasomwa"
+  },
+  "memberAccount": {
+    "title": "Akaunti ya kuingia",
+    "explain": "Mshiriki anaweza kuingia ili kuona taarifa ya michango yake mwenyewe, na si kingine.",
+    "none": "Hakuna akaunti iliyounganishwa na mshiriki huyu.",
+    "open": "Fungua akaunti ya mshiriki",
+    "forMember": "Akaunti inaunganishwa na {{name}} na inaweza kuona michango yake tu.",
+    "username": "Jina la mtumiaji",
+    "usernameHint": "Herufi, namba, nukta, kistari au mstari wa chini; angalau 3.",
+    "language": "Lugha",
+    "create": "Fungua akaunti",
+    "opened": "Akaunti imefunguliwa",
+    "temporaryPassword": "Nenosiri la muda",
+    "givePrivately": "Mpe mshiriki nenosiri hili kwa faragha. Atachagua lake mwenyewe akiingia mara ya kwanza. Halitaonyeshwa tena.",
+    "seesGiving": "Anaona michango yake",
+    "allow": "Mruhusu aone michango yake"
   }
 }

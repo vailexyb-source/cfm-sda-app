@@ -22,7 +22,8 @@
     "pagination": "Pages",
     "showing": "{{from}}–{{to}} of {{total}}",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "close": "Close"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -57,7 +58,8 @@
     "membershipReports": "Member reports",
     "assetReports": "Asset reports",
     "openingBalances": "Opening balances",
-    "givingStatement": "Giving statements"
+    "givingStatement": "Giving statements",
+    "myGiving": "My giving"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -352,7 +354,9 @@
     "NOTIFICATION_NOT_FOUND": "Notification not found.",
     "OPENING_DATE_FUTURE": "The day of the opening balances cannot be in the future.",
     "OPENING_FUND_REPEATED": "A fund appears twice.",
-    "OPENING_CHANGED": "Someone else saved opening balances meanwhile. Reload the page and try again."
+    "OPENING_CHANGED": "Someone else saved opening balances meanwhile. Reload the page and try again.",
+    "USERNAME_OR_EMAIL_TAKEN": "That username or email is already used by another account.",
+    "NO_MEMBER_LINKED": "Your account is not linked to a member record. Ask the administrator."
   },
   "validation": {
     "required": "Required",
@@ -989,7 +993,9 @@
       "chooseHousehold": "Choose a household",
       "chooseGiver": "Choose a member or a household to see the statement.",
       "confidential": "CONFIDENTIAL",
-      "givingStatement": "Giving statement"
+      "givingStatement": "Giving statement",
+      "myGivingTitle": "My giving",
+      "myGivingExplain": "What you gave in the period, as recorded by the treasury. Only you and those who keep the church accounts can see it."
     }
   },
   "periods": {
@@ -1491,5 +1497,21 @@
     "markRead": "Mark as read",
     "unread_one": "{{count}} unread",
     "unread_other": "{{count}} unread"
+  },
+  "memberAccount": {
+    "title": "Sign-in account",
+    "explain": "A member can sign in to see their own giving statement, and nothing else.",
+    "none": "No account is linked to this member.",
+    "open": "Open an account for the member",
+    "forMember": "The account is linked to {{name}} and can only see their own giving.",
+    "username": "Username",
+    "usernameHint": "Letters, numbers, dot, dash or underscore; at least 3.",
+    "language": "Language",
+    "create": "Open account",
+    "opened": "Account opened",
+    "temporaryPassword": "Temporary password",
+    "givePrivately": "Give the password to the member privately. They choose their own at first sign-in. It is not shown again.",
+    "seesGiving": "Sees their own giving",
+    "allow": "Let them see their own giving"
   }
 }

@@ -139,6 +139,9 @@ export const MembershipReportsPage = lazy(() =>
 export const AssetReportsPage = lazy(() =>
   import('./features/reports/ListReportsPages').then((m) => ({ default: m.AssetReportsPage })),
 )
+export const MyGivingPage = lazy(() =>
+  import('./features/reports/ListReportsPages').then((m) => ({ default: m.MyGivingPage })),
+)
 export const GivingStatementPage = lazy(() =>
   import('./features/reports/ListReportsPages').then((m) => ({ default: m.GivingStatementPage })),
 )

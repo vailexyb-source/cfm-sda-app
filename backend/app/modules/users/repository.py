@@ -91,9 +91,16 @@ async def load_principal(session: AsyncSession, user: User) -> Principal:
 
 
 async def list_users(
-    session: AsyncSession, *, q: str | None, page: int, page_size: int
+    session: AsyncSession,
+    *,
+    q: str | None,
+    page: int,
+    page_size: int,
+    member_id: int | None = None,
 ) -> tuple[Sequence[User], int]:
     query = select(User)
+    if member_id is not None:
+        query = query.where(User.member_id == member_id)
     if q:
         like = f"%{q.strip()}%"
         query = query.where(User.username.like(like) | User.full_name.like(like))

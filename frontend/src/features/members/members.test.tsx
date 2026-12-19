@@ -349,3 +349,85 @@ describe('language', () => {
     expect(await api.callsTo('PATCH /api/v1/me')[0].json()).toEqual({ preferred_language: 'en' })
   })
 })
+
+describe('a member’s sign-in account', () => {
+  const ADMIN = { 'members.read': null, 'users.manage': null }
+  const noAccounts = () => json(200, { items: [], total: 0, page: 1, page_size: 50 })
+
+  function account(roles: string[]): Schemas['UserDetailOut'] {
+    return {
+      id: 30,
+      username: 'asha.mfano',
+      full_name: 'Asha Mfano',
+      email: null,
+      phone: null,
+      member_id: 7,
+      preferred_language: 'sw',
+      is_active: true,
+      must_change_password: true,
+      mfa_enabled: false,
+      locked_until: null,
+      last_login_at: null,
+      created_at: '2026-12-19T08:00:00Z',
+      roles: roles.map((role_code) => ({ role_code, department_id: null })),
+    }
+  }
+
+  it('lets the administrator open one that sees only the member’s own giving', async () => {
+    const user = userEvent.setup()
+    const api = mockApi({
+      ...session(ADMIN),
+      'GET /api/v1/members/7': () => json(200, member()),
+      'GET /api/v1/members/7/history': () => json(200, []),
+      'GET /api/v1/users': noAccounts,
+      'POST /api/v1/users': () =>
+        json(201, { user: account(['MEMBER']), temporary_password: 'Muda-1234-Siri' }),
+    })
+    renderApp('/members/7')
+    await user.click(await screen.findByRole('button', { name: 'Fungua akaunti ya mshiriki' }))
+    const dialog = screen.getByRole('dialog', { name: 'Fungua akaunti ya mshiriki' })
+    expect(within(dialog).getByLabelText('Jina la mtumiaji')).toHaveValue('asha.mfano')
+    await user.click(within(dialog).getByRole('button', { name: 'Fungua akaunti' }))
+
+    expect(await screen.findByTestId('temporary-password')).toHaveTextContent('Muda-1234-Siri')
+    const body = (await api.callsTo('POST /api/v1/users')[0].json()) as Record<string, unknown>
+    expect(body).toMatchObject({
+      username: 'asha.mfano',
+      member_id: 7,
+      roles: [{ role_code: 'MEMBER', department_id: null }],
+    })
+    expect(new URL(api.callsTo('GET /api/v1/users')[0].url).searchParams.get('member_id')).toBe('7')
+  })
+
+  it('adds MEMBER to an account already linked, keeping its roles', async () => {
+    const user = userEvent.setup()
+    const api = mockApi({
+      ...session(ADMIN),
+      'GET /api/v1/members/7': () => json(200, member()),
+      'GET /api/v1/members/7/history': () => json(200, []),
+      'GET /api/v1/users': () =>
+        json(200, { items: [account(['CLERK'])], total: 1, page: 1, page_size: 50 }),
+      'GET /api/v1/users/30': () => json(200, account(['CLERK'])),
+      'PUT /api/v1/users/30/roles': () => json(200, account(['CLERK', 'MEMBER'])),
+    })
+    renderApp('/members/7')
+    await user.click(await screen.findByRole('button', { name: 'Mruhusu aone michango yake' }))
+    expect(await screen.findByText('Anaona michango yake')).toBeInTheDocument()
+    const body = (await api.callsTo('PUT /api/v1/users/30/roles')[0].json()) as {
+      roles: { role_code: string }[]
+    }
+    expect(body.roles.map((r) => r.role_code)).toEqual(['CLERK', 'MEMBER'])
+  })
+
+  it('is not shown to those who do not manage users', async () => {
+    const api = mockApi({
+      ...session(),
+      'GET /api/v1/members/7': () => json(200, member()),
+      'GET /api/v1/members/7/history': () => json(200, []),
+    })
+    renderApp('/members/7')
+    expect(await screen.findByRole('heading', { name: 'Asha Mfano' })).toBeInTheDocument()
+    expect(screen.queryByText('Akaunti ya kuingia')).not.toBeInTheDocument()
+    expect(api.callsTo('GET /api/v1/users')).toHaveLength(0)
+  })
+})

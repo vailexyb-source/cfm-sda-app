@@ -90,10 +90,13 @@ async def list_users(
     session: SessionDep,
     _: ManageUsers,
     q: Annotated[str | None, Query(max_length=60)] = None,
+    member_id: Annotated[int | None, Query(description="Accounts linked to this member")] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> UserPage:
-    users, total = await repository.list_users(session, q=q, page=page, page_size=page_size)
+    users, total = await repository.list_users(
+        session, q=q, member_id=member_id, page=page, page_size=page_size
+    )
     return UserPage(
         items=[UserOut.model_validate(u) for u in users],
         total=total,

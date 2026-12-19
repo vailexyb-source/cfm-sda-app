@@ -42,6 +42,10 @@ CONFIDENTIAL_NOTE = (
     "SIRI: taarifa hii ni ya mtoaji na kanisa tu. Usiitoe kwa mtu mwingine wala usiiache"
     " mahali pa wazi."
 )
+OWN_NOTE = (
+    "Michango iliyotolewa kwa jina la familia haimo hapa. Ukiona kosa, wasiliana na"
+    " Mhazini ukiwa na risiti yako."
+)
 COUNTED_NOTE = (
     "Zimehesabiwa risiti za makundi yaliyothibitishwa na kuingizwa vitabuni tu, kwa tarehe"
     " ya Sabato ya kundi; risiti zilizofutwa hazihesabiwi."
@@ -65,8 +69,10 @@ async def giving_statement(
     date_from: date,
     date_to: date,
     today: date,
+    own: bool = False,
 ) -> ListReport:
-    """Exactly one of member_id and household_id (the router checks)."""
+    """Exactly one of member_id and household_id (the router checks). `own`: a member
+    reading their own statement (giving.own), who is told what it leaves out."""
     notes: list[str] = []
     if member_id is not None:
         member = await session.get(Member, member_id)
@@ -98,7 +104,10 @@ async def giving_statement(
             notes.append("Wanafamilia: " + ", ".join(full_name(m) for m in members))
         report_name = f"michango-familia-{found.id}"
         household = True
-    notes += [COUNTED_NOTE, CONFIDENTIAL_NOTE]
+    notes.append(COUNTED_NOTE)
+    if own:
+        notes.append(OWN_NOTE)
+    notes.append(CONFIDENTIAL_NOTE)
 
     rows = (
         await session.execute(

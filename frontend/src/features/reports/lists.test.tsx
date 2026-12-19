@@ -221,3 +221,20 @@ describe('Taarifa ya michango', () => {
     expect(screen.queryByRole('link', { name: 'Taarifa za michango' })).not.toBeInTheDocument()
   })
 })
+
+describe('Michango yangu', () => {
+  it('shows the member their own statement, from the menu', async () => {
+    const api = mockApi({
+      ...session({ 'giving.own': null }),
+      'GET /api/v1/reports/my-giving': () => json(200, STATEMENT),
+    })
+    renderApp('/')
+    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    await userEvent.setup().click(within(nav).getByRole('link', { name: 'Michango yangu' }))
+    const summary = await screen.findByRole('region', { name: 'MUHTASARI KWA AINA YA MCHANGO' })
+    expect(within(summary).getAllByText('20,000.00')).toHaveLength(2)
+    const call = api.callsTo('GET /api/v1/reports/my-giving')[0]
+    expect(call.url).not.toContain('member_id') // the server decides whose statement it is
+    expect(within(nav).queryByRole('link', { name: 'Taarifa za michango' })).not.toBeInTheDocument()
+  })
+})

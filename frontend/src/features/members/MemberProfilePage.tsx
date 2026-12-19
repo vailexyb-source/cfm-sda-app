@@ -13,6 +13,7 @@ import { MemberTransfers } from '../transfers/MemberTransfers'
 import { MemberBaptism } from '../baptisms/MemberBaptism'
 import { useMember, useMemberHistory, type Member } from './api'
 import { ENUM_FIELDS, useEnumLabel } from './labels'
+import { MemberAccount } from './MemberAccount'
 import { StatusBadge } from './StatusBadge'
 import { StatusDialog } from './StatusDialog'
 
@@ -151,6 +152,7 @@ function Profile({ member: m }: { member: Member }) {
         </section>
       </div>
 
+      <MemberAccount member={m} />
       <MemberLeadership memberId={m.id} />
       <MemberBaptism memberId={m.id} />
       <MemberTransfers memberId={m.id} />

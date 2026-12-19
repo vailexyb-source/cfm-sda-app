@@ -134,6 +134,7 @@ LIST_RESPONSES: dict[int | str, dict[str, Any]] = {
 ReadMembers = Annotated[Principal, Depends(require_unscoped("members.read"))]
 ReadAssets = Annotated[Principal, Depends(require(assets.READ))]
 ReadGiving = Annotated[Principal, Depends(require_unscoped("giving.read"))]
+OwnGiving = Annotated[Principal, Depends(require("giving.own"))]
 
 
 def _period(date_from: date | None, date_to: date | None, today: date) -> tuple[date, date]:
@@ -290,4 +291,39 @@ async def giving_statement(
             after=params,
         )
         await session.commit()
+    return await _send(session, ctx, actor, report, format, params)
+
+
+@router.get("/my-giving", response_model=ListReport, responses=LIST_RESPONSES)
+async def my_giving(
+    session: SessionDep,
+    ctx: ContextDep,
+    actor: OwnGiving,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    format: Literal["json", "pdf", "xlsx"] = "json",
+) -> Any:
+    """A member's own giving statement (BRS §8.3 Q3): the statement of the member the
+    signed-in account is linked to, nobody else's; this year by default. Downloads are
+    audited as every export is."""
+    member_id = actor.user.member_id
+    if member_id is None:
+        raise not_found("NO_MEMBER_LINKED", "This account is not linked to a member")
+    today = church_today()
+    first, last = _period(date_from, date_to, today)
+    report = await giving.giving_statement(
+        session,
+        member_id=member_id,
+        household_id=None,
+        date_from=first,
+        date_to=last,
+        today=today,
+        own=True,
+    )
+    params = {
+        "report": "my-giving",
+        "member_id": member_id,
+        "date_from": str(first),
+        "date_to": str(last),
+    }
     return await _send(session, ctx, actor, report, format, params)

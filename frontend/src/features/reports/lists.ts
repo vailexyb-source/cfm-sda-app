@@ -31,6 +31,7 @@ export type ListSource =
     }
   | { kind: 'assets'; query: { type: AssetReport; date_from?: string; date_to?: string } }
   | { kind: 'leadership'; query: { term_id: number } }
+  | { kind: 'own'; query: { date_from?: string; date_to?: string } }
   | {
       kind: 'giving'
       query: { member_id?: number; household_id?: number; date_from?: string; date_to?: string }
@@ -57,6 +58,13 @@ async function fetchList(source: ListSource, format: 'json' | FileFormat): Promi
     case 'leadership':
       return unwrap(
         api.GET('/api/v1/reports/leadership', {
+          params: { query: { ...source.query, format } },
+          parseAs,
+        }),
+      )
+    case 'own':
+      return unwrap(
+        api.GET('/api/v1/reports/my-giving', {
           params: { query: { ...source.query, format } },
           parseAs,
         }),

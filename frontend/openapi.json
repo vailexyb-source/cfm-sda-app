@@ -21241,6 +21241,96 @@
         ]
       }
     },
+    "/api/v1/reports/my-giving": {
+      "get": {
+        "description": "A member's own giving statement (BRS §8.3 Q3): the statement of the member the\nsigned-in account is linked to, nobody else's; this year by default. Downloads are\naudited as every export is.",
+        "operationId": "my_giving_api_v1_reports_my_giving_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "pdf",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReport"
+                }
+              },
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "The list as JSON, or as a PDF or Excel file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Giving",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/v1/reports/remittance": {
       "get": {
         "description": "BR-RPT-07: what each month owed the Conference and what was sent.",
@@ -21930,6 +22020,24 @@
                 }
               ],
               "title": "Q"
+            }
+          },
+          {
+            "description": "Accounts linked to this member",
+            "in": "query",
+            "name": "member_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Accounts linked to this member",
+              "title": "Member Id"
             }
           },
           {

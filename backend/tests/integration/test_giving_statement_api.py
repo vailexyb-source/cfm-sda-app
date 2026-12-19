@@ -140,6 +140,24 @@ async def test_statements_for_a_member_and_a_household(
     assert empty.json()["tables"][0]["rows"] == []
     assert total(empty.json()) == (0, Decimal("0"))
 
+    # The member, signed in with an account linked to them, sees the same statement of
+    # their own, and only their own (BRS §8.3 Q3).
+    own_url = f"{API}/reports/my-giving"
+    member = bearer(await login(client, await make_user("MEMBER", member_id=head["id"])))
+    own = await client.get(own_url, params={**period, "member_id": other["id"]}, headers=member)
+    assert own.status_code == 200, own.text
+    assert summary(own.json()) == summary(statement)
+    assert any("kwa jina la familia haimo" in n for n in own.json()["notes"])
+    refused = await client.get(URL, params={"member_id": head["id"]}, headers=member)
+    assert refused.status_code == 403
+    unlinked = bearer(await login(client, await make_user("MEMBER")))
+    nobody = await client.get(own_url, headers=unlinked)
+    assert (nobody.status_code, nobody.json()["code"]) == (404, "NO_MEMBER_LINKED")
+    assert (await client.get(own_url, headers=treasurer)).status_code == 403  # no giving.own
+    admin = await as_user(client, make_user, "ADMIN")
+    linked = await client.get(f"{API}/users", params={"member_id": head["id"]}, headers=admin)
+    assert [u["member_id"] for u in linked.json()["items"]] == [head["id"]]
+
     excel = await client.get(
         URL, params={"member_id": head["id"], "format": "xlsx", **period}, headers=treasurer
     )

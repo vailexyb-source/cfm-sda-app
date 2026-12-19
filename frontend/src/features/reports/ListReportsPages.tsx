@@ -263,3 +263,26 @@ export function GivingStatementPage() {
     </>
   )
 }
+
+/** Michango yangu (BRS §8.3 Q3): the signed-in member's own giving, nobody else's. */
+export function MyGivingPage() {
+  const { t } = useTranslation()
+  const [period, setPeriod] = useState(thisYear)
+  return (
+    <>
+      <PageHeader
+        title={t('reports.lists.myGivingTitle')}
+        subtitle={t('reports.lists.myGivingExplain')}
+      />
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <Period value={period} onChange={setPeriod} />
+      </div>
+      <Body
+        source={{
+          kind: 'own',
+          query: { date_from: period.from || undefined, date_to: period.to || undefined },
+        }}
+      />
+    </>
+  )
+}

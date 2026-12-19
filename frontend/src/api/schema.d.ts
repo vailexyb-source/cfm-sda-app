@@ -2269,6 +2269,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/my-giving": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Giving
+         * @description A member's own giving statement (BRS §8.3 Q3): the statement of the member the
+         *     signed-in account is linked to, nobody else's; this year by default. Downloads are
+         *     audited as every export is.
+         */
+        get: operations["my_giving_api_v1_reports_my_giving_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/remittance": {
         parameters: {
             query?: never;
@@ -11572,6 +11594,41 @@ export interface operations {
             };
         };
     };
+    my_giving_api_v1_reports_my_giving_get: {
+        parameters: {
+            query?: {
+                date_from?: string | null;
+                date_to?: string | null;
+                format?: "json" | "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The list as JSON, or as a PDF or Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListReport"];
+                    "application/pdf": unknown;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     remittance_statement_api_v1_reports_remittance_get: {
         parameters: {
             query: {
@@ -11966,6 +12023,8 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string | null;
+                /** @description Accounts linked to this member */
+                member_id?: number | null;
                 page?: number;
                 page_size?: number;
             };
