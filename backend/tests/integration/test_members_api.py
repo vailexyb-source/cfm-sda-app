@@ -200,6 +200,11 @@ async def test_search_and_filters(client: AsyncClient, make_user: MakeUser) -> N
     assert sorted(ids(by_name)) == sorted([young["id"], adult["id"]])
     by_phone = await client.get(f"{API}/members", params={"q": phone}, headers=clerk)
     assert ids(by_phone) == [adult["id"]]
+    spaced = f"{phone[:4]} {phone[4:7]} {phone[7:]}"
+    by_spaced_phone = await client.get(f"{API}/members", params={"q": spaced}, headers=clerk)
+    assert ids(by_spaced_phone) == [adult["id"]]
+    by_part_of_phone = await client.get(f"{API}/members", params={"q": phone[2:9]}, headers=clerk)
+    assert ids(by_part_of_phone) == [adult["id"]]
     by_number = await client.get(f"{API}/members", params={"q": adult["member_no"]}, headers=clerk)
     assert ids(by_number) == [adult["id"]]
     children = await client.get(

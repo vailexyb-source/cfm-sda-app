@@ -1,5 +1,6 @@
 """Database access for members and households."""
 
+import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -87,10 +88,16 @@ class MemberFilters:
     age_band: AgeBand | None = None
 
 
+_PHONE_QUERY = re.compile(r"\+?[\d\s()-]+")
+_PHONE_SPACING = re.compile(r"[\s()-]")
+
+
 def search_conditions(q: str) -> list[Any]:
-    """Each word must match the start of a name, the member number or the phone."""
+    """Each word must match the start of a name, the member number or the phone. A query
+    of only digits and phone punctuation is one phone number, however it is spaced."""
     conditions: list[Any] = []
-    for word in q.split()[:5]:
+    words = [_PHONE_SPACING.sub("", q)] if _PHONE_QUERY.fullmatch(q.strip()) else q.split()
+    for word in words[:5]:
         prefix = f"{like_escape(word)}%"
         options: list[ColumnElement[bool]] = [
             Member.first_name.like(prefix),
@@ -105,6 +112,12 @@ def search_conditions(q: str) -> list[Any]:
         if phone:
             options.append(Member.phone == phone)
             options.append(Member.alt_phone == phone)
+        # Part of a phone number ("0712 34"): match the digits anywhere, without the
+        # leading 0 that the stored "+255..." form drops.
+        digits = word.lstrip("+").lstrip("0")
+        if digits.isdigit() and len(digits) >= 4:
+            options.append(Member.phone.like(f"%{digits}%"))
+            options.append(Member.alt_phone.like(f"%{digits}%"))
         conditions.append(or_(*options))
     return conditions
 
