@@ -10,6 +10,8 @@ import { DashboardPage } from './features/dashboard/DashboardPage'
 import {
   ChurchProfilePage,
   AuditLogPage,
+  ImportsPage,
+  ImportPage,
   UserPage,
   UsersPage,
   DepartmentsPage,
@@ -60,6 +62,7 @@ import {
 } from './lazyPages'
 import { BANKING_READERS } from './features/banking/api'
 import { BUDGET_READERS } from './features/budgets/api'
+import { IMPORT_ALSO_NEEDS, IMPORT_PERMISSION } from './features/imports/api'
 import { BAPTISM_READERS } from './features/baptisms/api'
 import { TRANSFER_READERS } from './features/transfers/api'
 import { RECEIPT_READERS } from './features/receipts/api'
@@ -381,6 +384,26 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={PERIOD_READERS} wholeChurch>
                 <PeriodsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'settings/imports',
+            element: (
+              <RequirePermission code={IMPORT_PERMISSION} wholeChurch>
+                <RequirePermission code={IMPORT_ALSO_NEEDS} wholeChurch>
+                  <ImportsPage />
+                </RequirePermission>
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'settings/imports/:id',
+            element: (
+              <RequirePermission code={IMPORT_PERMISSION} wholeChurch>
+                <RequirePermission code={IMPORT_ALSO_NEEDS} wholeChurch>
+                  <ImportPage />
+                </RequirePermission>
               </RequirePermission>
             ),
           },

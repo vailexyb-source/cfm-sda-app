@@ -19,6 +19,12 @@ export const MembersListPage = lazy(() =>
 export const AuditLogPage = lazy(() =>
   import('./features/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })),
 )
+export const ImportsPage = lazy(() =>
+  import('./features/imports/ImportsPage').then((m) => ({ default: m.ImportsPage })),
+)
+export const ImportPage = lazy(() =>
+  import('./features/imports/ImportPage').then((m) => ({ default: m.ImportPage })),
+)
 export const UsersPage = lazy(() =>
   import('./features/users/UsersPage').then((m) => ({ default: m.UsersPage })),
 )

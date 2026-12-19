@@ -98,6 +98,8 @@ This document sets out the security requirements and controls for CFM: authentic
 
 The ADMIN role deliberately has **no financial transaction rights**. Technical administration is kept separate from money handling.
 
+Importing a workbook needs `imports.run` **and** `giving.read`, because the review shows each giver's amounts: the ADMIN role holds `imports.run` but cannot import on its own (step 29).
+
 ### 4.3 Separation of duties (enforced in code and DB constraints)
 
 | Rule | Enforcement |

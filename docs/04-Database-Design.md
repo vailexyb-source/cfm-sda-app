@@ -806,6 +806,29 @@ CREATE TABLE receipt_allocations (
   FOREIGN KEY (fund_account_id) REFERENCES fund_accounts(id),
   FOREIGN KEY (allocation_rule_id) REFERENCES allocation_rules(id)
 );
+
+-- A Hazina workbook between upload and import (§9). `content` holds the read workbook and
+-- the treasurer's choices; it is cleared when the import is committed or discarded.
+CREATE TABLE import_jobs (
+  id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  kind          VARCHAR(20) NOT NULL,                 -- HAZINA
+  file_name     VARCHAR(255) NOT NULL,
+  file_sha256   CHAR(64) NOT NULL,
+  status        ENUM('STAGED','COMMITTED','DISCARDED') NOT NULL DEFAULT 'STAGED',
+  content       JSON NULL,
+  weeks         SMALLINT UNSIGNED NOT NULL DEFAULT 0, -- weeks to import
+  receipts      SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  total         DECIMAL(14,2) NOT NULL DEFAULT 0,
+  batch_ids     JSON NULL,                            -- the IMPORT batches made
+  created_by    BIGINT UNSIGNED NOT NULL,
+  finished_by   BIGINT UNSIGNED NULL,
+  finished_at   DATETIME(6) NULL,
+  created_at    DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at    DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  KEY ix_import_jobs_status (status),
+  FOREIGN KEY (created_by) REFERENCES users(id),
+  FOREIGN KEY (finished_by) REFERENCES users(id)
+);
 ```
 
 ### 3.7 Banking and remittance
@@ -1149,6 +1172,6 @@ ADMIN, PASTOR, HEAD_ELDER, ELDER, TREASURER, ASST_TREASURER, CLERK, DEPT_LEADER,
 1. **Extract**: read each month sheet and find the week blocks by the `WIKI INAYOISHIA TAREHE` header rows. Parse the week date, which can be text in several formats or a real date.
 2. **Map columns by header text**, not by column letter, because the columns move between blocks (see BRS P7). Map `MNACHO` to its own category `MNACHO` (a separate fund, board answer Q2) and handle the swapped WAHITAJI and SADAKA ZINGINE headers.
 3. **Rows**: name (B), receipt no. (C) and the input columns only (F, H, L, M, Q–Z). Formula columns (J, K, N, P, AA, D) are **ignored and recomputed**.
-4. **Giver matching**: fuzzy-match names to members or households (for example with RapidFuzz). Anything not matched is offered as "create member", "visitor" or "anonymous (SHEMASI MKUU)".
-5. **Load** as `IMPORT` batches dated by the week date, using the allocation rules that were in effect at that time. Then post them.
+4. **Giver matching**: names are compared word by word with a similarity score (difflib). Only an exact match to one member or household is chosen by itself; close spellings are suggestions the treasurer confirms, and any member or household can be searched for. Anything else is a "visitor" (the name as typed) or "anonymous" (SHEMASI MKUU). Members are not created by the import (gap G42).
+5. **Load** as `IMPORT` batches in DRAFT, dated by the week date (confirmed by the treasurer), through the ordinary receipt grid with the allocation rules in effect at that date. They are then submitted, verified by someone else and posted like any week. The review is kept in `import_jobs` (§3.6) and cleared once imported.
 6. **Reconcile**: compare the system's weekly totals with the workbook totals. Where they differ, list them; differences are expected wherever the workbook formulas were wrong (P1–P4).

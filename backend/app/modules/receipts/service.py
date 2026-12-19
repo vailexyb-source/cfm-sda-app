@@ -338,7 +338,7 @@ async def _next_receipt_no(session: AsyncSession) -> str:
     return f"{sequence.prefix}{str(value).zfill(sequence.pad_length)}"
 
 
-async def _check_givers(session: AsyncSession, rows: list[_Row]) -> None:
+async def _check_givers(session: AsyncSession, rows: list[_Row], *, historical: bool) -> None:
     member_ids = {r.source.member_id for r in rows if r.source.giver_type == GiverType.MEMBER}
     household_ids = {
         r.source.household_id for r in rows if r.source.giver_type == GiverType.HOUSEHOLD
@@ -369,7 +369,7 @@ async def _check_givers(session: AsyncSession, rows: list[_Row]) -> None:
             if member is None:
                 raise row_error("GIVER_REQUIRED", "Choose the member", row.number)
             changed = previous is None or previous.member_id != member.id
-            if changed and member.membership_status in UNAVAILABLE:
+            if changed and not historical and member.membership_status in UNAVAILABLE:
                 raise row_error(
                     "MEMBER_NOT_ELIGIBLE",
                     "This member is transferred out, deceased or removed",
@@ -419,8 +419,14 @@ async def _check_numbers(session: AsyncSession, batch: CollectionBatch, rows: li
 
 
 async def save_grid(
-    session: AsyncSession, batch: CollectionBatch, grid: Sequence[GridRow], user_id: int
+    session: AsyncSession,
+    batch: CollectionBatch,
+    grid: Sequence[GridRow],
+    user_id: int,
+    *,
+    historical: bool = False,
 ) -> None:
+    """`historical`: an imported past week, whose givers may since have left or died."""
     _require_editable(batch)
     await _require_open(session, batch)
     existing = {
@@ -444,7 +450,7 @@ async def save_grid(
             number = receipt.receipt_no  # a saved row keeps its number
         rows.append(_Row(src, index, receipt, number, None, None, "", amounts))
 
-    await _check_givers(session, rows)
+    await _check_givers(session, rows, historical=historical)
     await _check_numbers(session, batch, rows)
 
     # Split every line with the rules of the batch date (BR-CFG-04).

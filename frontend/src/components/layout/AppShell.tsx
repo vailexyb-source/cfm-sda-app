@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { can, useAuth } from '../../auth/context'
 import { BANKING_READERS } from '../../features/banking/api'
 import { BUDGET_READERS } from '../../features/budgets/api'
+import { IMPORT_ALSO_NEEDS, IMPORT_PERMISSION } from '../../features/imports/api'
 import { BAPTISM_READERS } from '../../features/baptisms/api'
 import { TRANSFER_READERS } from '../../features/transfers/api'
 import { RECEIPT_READERS } from '../../features/receipts/api'
@@ -26,6 +27,8 @@ interface NavItem {
   label: string
   /** Hidden from users without it; the server checks every request anyway. */
   permission?: string | readonly string[]
+  /** A second permission needed as well (same options). */
+  alsoNeeds?: string
   options?: { wholeChurch: boolean }
 }
 
@@ -134,6 +137,13 @@ const NAV: NavItem[] = [
   },
   { to: '/settings/users', label: 'nav.users', permission: 'users.manage' },
   { to: '/settings/audit-log', label: 'nav.auditLog', permission: 'audit.read' },
+  {
+    to: '/settings/imports',
+    label: 'nav.imports',
+    permission: IMPORT_PERMISSION,
+    alsoNeeds: IMPORT_ALSO_NEEDS,
+    options: { wholeChurch: true },
+  },
   { to: '/settings/church', label: 'nav.churchProfile', permission: 'settings.manage' },
   { to: '/settings/departments', label: 'nav.departments', permission: 'settings.manage' },
   { to: '/settings/positions', label: 'nav.positions', permission: 'leadership.manage' },
@@ -160,7 +170,10 @@ export function AppShell() {
         </div>
         <nav aria-label={t('nav.main')} className="space-y-1 px-2">
           {NAV.filter(
-            (item) => me && (!item.permission || can(me, item.permission, item.options)),
+            (item) =>
+              me &&
+              (!item.permission || can(me, item.permission, item.options)) &&
+              (!item.alsoNeeds || can(me, item.alsoNeeds, item.options)),
           ).map((item) => (
             <NavLink
               key={item.to}

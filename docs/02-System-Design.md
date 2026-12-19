@@ -263,9 +263,11 @@ backend/
 **Imports**
 | Method | Path | Permission |
 |---|---|---|
-| POST | `/imports/hazina` (upload xlsx → staged preview) | `imports.run` |
-| GET/PATCH | `/imports/{id}` (review the giver matching) | `imports.run` |
-| POST | `/imports/{id}/commit` | `imports.run` |
+| GET | `/imports` (the last 50 imports) | `imports.run` + `giving.read` |
+| POST | `/imports/hazina?file_name=` (the .xlsx as the request body, ≤ 20 MB → staged preview) | `imports.run` + `giving.read` |
+| GET/PATCH | `/imports/{id}` (week dates, weeks left out, who each name is; problems worked out on every read) | `imports.run` + `giving.read` |
+| POST | `/imports/{id}/commit` (each week → an `IMPORT` batch in DRAFT, then the usual submit → verify → post) | `imports.run` + `giving.read` |
+| POST | `/imports/{id}/discard` | `imports.run` + `giving.read` |
 
 ---
 

@@ -3240,6 +3240,29 @@
         "title": "CategoryCreate",
         "type": "object"
       },
+      "CategoryName": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_sw": {
+            "title": "Name Sw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name_sw",
+          "name_en"
+        ],
+        "title": "CategoryName",
+        "type": "object"
+      },
       "CategoryOut": {
         "properties": {
           "code": {
@@ -3297,6 +3320,42 @@
         "title": "CategoryRules",
         "type": "object"
       },
+      "CategoryTotal": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "difference": {
+            "title": "Difference",
+            "type": "string"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "string"
+          },
+          "workbook": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The workbook's totals row; empty if none",
+            "title": "Workbook"
+          }
+        },
+        "required": [
+          "code",
+          "imported",
+          "workbook",
+          "difference"
+        ],
+        "title": "CategoryTotal",
+        "type": "object"
+      },
       "CategoryUpdate": {
         "description": "The code stays: it is part of the tags already given.",
         "properties": {
@@ -3326,6 +3385,40 @@
           }
         },
         "title": "CategoryUpdate",
+        "type": "object"
+      },
+      "Choice": {
+        "properties": {
+          "giver_type": {
+            "$ref": "#/components/schemas/GiverType"
+          },
+          "household_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Household Id"
+          },
+          "member_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Id"
+          }
+        },
+        "required": [
+          "giver_type"
+        ],
+        "title": "Choice",
         "type": "object"
       },
       "ChurchCreate": {
@@ -6395,6 +6488,70 @@
         "title": "Giver",
         "type": "object"
       },
+      "GiverChange": {
+        "properties": {
+          "choice": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "choice"
+        ],
+        "title": "GiverChange",
+        "type": "object"
+      },
+      "GiverOut": {
+        "properties": {
+          "automatic": {
+            "description": "The choice was made by the app (exact match)",
+            "title": "Automatic",
+            "type": "boolean"
+          },
+          "choice": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "key": {
+            "description": "The name as compared (upper case, no punctuation)",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "title": "Rows",
+            "type": "integer"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "suggestions",
+          "choice",
+          "automatic",
+          "rows",
+          "total"
+        ],
+        "title": "GiverOut",
+        "type": "object"
+      },
       "GiverType": {
         "enum": [
           "MEMBER",
@@ -6859,6 +7016,230 @@
         },
         "title": "HouseholdUpdate",
         "type": "object"
+      },
+      "ImportChanges": {
+        "properties": {
+          "givers": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GiverChange"
+            },
+            "maxItems": 5000,
+            "title": "Givers",
+            "type": "array"
+          },
+          "weeks": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/WeekChange"
+            },
+            "maxItems": 500,
+            "title": "Weeks",
+            "type": "array"
+          }
+        },
+        "title": "ImportChanges",
+        "type": "object"
+      },
+      "ImportDetail": {
+        "properties": {
+          "batch_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Batch Ids",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryName"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "empty_weeks": {
+            "title": "Empty Weeks",
+            "type": "integer"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "givers": {
+            "items": {
+              "$ref": "#/components/schemas/GiverOut"
+            },
+            "title": "Givers",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "receipts": {
+            "title": "Receipts",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportStatus"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "integer"
+          },
+          "weeks_detail": {
+            "items": {
+              "$ref": "#/components/schemas/WeekOut"
+            },
+            "title": "Weeks Detail",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "file_name",
+          "status",
+          "weeks",
+          "receipts",
+          "total",
+          "batch_ids",
+          "created_by_name",
+          "created_at",
+          "finished_at",
+          "empty_weeks",
+          "categories",
+          "weeks_detail",
+          "givers",
+          "problems"
+        ],
+        "title": "ImportDetail",
+        "type": "object"
+      },
+      "ImportOut": {
+        "properties": {
+          "batch_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Batch Ids",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "title": "Created By Name",
+            "type": "string"
+          },
+          "file_name": {
+            "title": "File Name",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "receipts": {
+            "title": "Receipts",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportStatus"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "file_name",
+          "status",
+          "weeks",
+          "receipts",
+          "total",
+          "batch_ids",
+          "created_by_name",
+          "created_at",
+          "finished_at"
+        ],
+        "title": "ImportOut",
+        "type": "object"
+      },
+      "ImportPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ImportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ImportPage",
+        "type": "object"
+      },
+      "ImportStatus": {
+        "enum": [
+          "STAGED",
+          "COMMITTED",
+          "DISCARDED"
+        ],
+        "title": "ImportStatus",
+        "type": "string"
       },
       "IncomeCategoryCreate": {
         "description": "A new category has no split until a split proposal for it is approved.",
@@ -9529,6 +9910,54 @@
         "title": "PositionUpdate",
         "type": "object"
       },
+      "Problem": {
+        "properties": {
+          "blocking": {
+            "description": "True: the import cannot be committed until it is fixed",
+            "title": "Blocking",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The sheet row",
+            "title": "Row"
+          },
+          "week": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The week's key",
+            "title": "Week"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "blocking"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
       "ProposalCreate": {
         "properties": {
           "effective_from": {
@@ -10919,6 +11348,66 @@
         "title": "Skipped",
         "type": "object"
       },
+      "StagedRow": {
+        "properties": {
+          "amounts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Income category code → amount",
+            "title": "Amounts",
+            "type": "object"
+          },
+          "giver_key": {
+            "title": "Giver Key",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "notes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "receipt_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt No"
+          },
+          "row": {
+            "description": "The sheet row, as Excel numbers it",
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "name",
+          "receipt_no",
+          "amounts",
+          "giver_key"
+        ],
+        "title": "StagedRow",
+        "type": "object"
+      },
       "StatusChange": {
         "properties": {
           "board_minute_ref": {
@@ -11038,6 +11527,50 @@
         ],
         "title": "StepDecision",
         "type": "string"
+      },
+      "Suggestion": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "giver_type": {
+            "enum": [
+              "MEMBER",
+              "HOUSEHOLD"
+            ],
+            "title": "Giver Type",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "score": {
+            "description": "1 = the same words; lower = a similar spelling",
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "giver_type",
+          "id",
+          "name",
+          "score"
+        ],
+        "title": "Suggestion",
+        "type": "object"
       },
       "TemporaryPasswordOut": {
         "properties": {
@@ -12520,6 +13053,142 @@
           "local"
         ],
         "title": "WeekBanking",
+        "type": "object"
+      },
+      "WeekChange": {
+        "properties": {
+          "include": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "week_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week Date"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "WeekChange",
+        "type": "object"
+      },
+      "WeekOut": {
+        "properties": {
+          "date_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Text"
+          },
+          "detected_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Date"
+          },
+          "include": {
+            "title": "Include",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "receipts": {
+            "title": "Receipts",
+            "type": "integer"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StagedRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sheet": {
+            "title": "Sheet",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryTotal"
+            },
+            "title": "Totals",
+            "type": "array"
+          },
+          "week_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week Date"
+          }
+        },
+        "required": [
+          "key",
+          "sheet",
+          "row",
+          "date_text",
+          "detected_date",
+          "week_date",
+          "include",
+          "receipts",
+          "total",
+          "totals",
+          "rows",
+          "notes"
+        ],
+        "title": "WeekOut",
         "type": "object"
       }
     },
@@ -18091,6 +18760,292 @@
         "summary": "Update Household",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/imports": {
+      "get": {
+        "operationId": "list_imports_api_v1_imports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Imports",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/api/v1/imports/hazina": {
+      "post": {
+        "description": "Reads the workbook and keeps it for review; nothing is in the books yet.",
+        "operationId": "upload_hazina_api_v1_imports_hazina_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "file_name",
+            "required": true,
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "File Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Hazina",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/api/v1/imports/{import_id}": {
+      "get": {
+        "operationId": "get_import_api_v1_imports__import_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "title": "Import Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Import",
+        "tags": [
+          "imports"
+        ]
+      },
+      "patch": {
+        "description": "Week dates, weeks left out, and who each name is.",
+        "operationId": "change_import_api_v1_imports__import_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "title": "Import Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportChanges"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Import",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/api/v1/imports/{import_id}/commit": {
+      "post": {
+        "description": "Each week becomes a draft IMPORT batch, to be submitted, verified and posted.",
+        "operationId": "commit_import_api_v1_imports__import_id__commit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "title": "Import Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Commit Import",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/api/v1/imports/{import_id}/discard": {
+      "post": {
+        "description": "Drops the read workbook; nothing was in the books.",
+        "operationId": "discard_import_api_v1_imports__import_id__discard_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "title": "Import Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Discard Import",
+        "tags": [
+          "imports"
         ]
       }
     },

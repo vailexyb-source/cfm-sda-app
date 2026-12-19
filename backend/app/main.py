@@ -24,6 +24,7 @@ from app.modules.departments.router import router as departments_router
 from app.modules.expenditure.router import router as expenditure_router
 from app.modules.expenditure.voucher_router import router as voucher_router
 from app.modules.finance_config.router import router as finance_config_router
+from app.modules.imports.router import router as imports_router
 from app.modules.leadership.router import router as leadership_router
 from app.modules.members.router import router as members_router
 from app.modules.notifications.router import router as notifications_router
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
     api.include_router(voucher_router)
     api.include_router(dashboard_router)
     api.include_router(notifications_router)
+    api.include_router(imports_router)
     app.include_router(api)
     return app
 

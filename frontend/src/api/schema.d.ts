@@ -1457,6 +1457,104 @@ export interface paths {
         patch: operations["update_household_api_v1_households__household_id__patch"];
         trace?: never;
     };
+    "/api/v1/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Imports */
+        get: operations["list_imports_api_v1_imports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/hazina": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Hazina
+         * @description Reads the workbook and keeps it for review; nothing is in the books yet.
+         */
+        post: operations["upload_hazina_api_v1_imports_hazina_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import */
+        get: operations["get_import_api_v1_imports__import_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Import
+         * @description Week dates, weeks left out, and who each name is.
+         */
+        patch: operations["change_import_api_v1_imports__import_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Commit Import
+         * @description Each week becomes a draft IMPORT batch, to be submitted, verified and posted.
+         */
+        post: operations["commit_import_api_v1_imports__import_id__commit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{import_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discard Import
+         * @description Drops the read workbook; nothing was in the books.
+         */
+        post: operations["discard_import_api_v1_imports__import_id__discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/income-categories": {
         parameters: {
             query?: never;
@@ -3761,6 +3859,15 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** CategoryName */
+        CategoryName: {
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Sw */
+            name_sw: string;
+        };
         /** CategoryOut */
         CategoryOut: {
             /** Code */
@@ -3783,6 +3890,20 @@ export interface components {
             /** Rules */
             rules: components["schemas"]["RuleOut"][];
         };
+        /** CategoryTotal */
+        CategoryTotal: {
+            /** Code */
+            code: string;
+            /** Difference */
+            difference: string;
+            /** Imported */
+            imported: string;
+            /**
+             * Workbook
+             * @description The workbook's totals row; empty if none
+             */
+            workbook: string | null;
+        };
         /**
          * CategoryUpdate
          * @description The code stays: it is part of the tags already given.
@@ -3792,6 +3913,14 @@ export interface components {
             is_active?: boolean | null;
             /** Name */
             name?: string | null;
+        };
+        /** Choice */
+        Choice: {
+            giver_type: components["schemas"]["GiverType"];
+            /** Household Id */
+            household_id?: number | null;
+            /** Member Id */
+            member_id?: number | null;
         };
         /** ChurchCreate */
         ChurchCreate: {
@@ -4798,6 +4927,34 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** GiverChange */
+        GiverChange: {
+            choice: components["schemas"]["Choice"];
+            /** Key */
+            key: string;
+        };
+        /** GiverOut */
+        GiverOut: {
+            /**
+             * Automatic
+             * @description The choice was made by the app (exact match)
+             */
+            automatic: boolean;
+            choice: components["schemas"]["Choice"];
+            /**
+             * Key
+             * @description The name as compared (upper case, no punctuation)
+             */
+            key: string;
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: number;
+            /** Suggestions */
+            suggestions: components["schemas"]["Suggestion"][];
+            /** Total */
+            total: string;
+        };
         /**
          * GiverType
          * @enum {string}
@@ -4953,6 +5110,89 @@ export interface components {
             /** Phone */
             phone?: string | null;
         };
+        /** ImportChanges */
+        ImportChanges: {
+            /**
+             * Givers
+             * @default []
+             */
+            givers: components["schemas"]["GiverChange"][];
+            /**
+             * Weeks
+             * @default []
+             */
+            weeks: components["schemas"]["WeekChange"][];
+        };
+        /** ImportDetail */
+        ImportDetail: {
+            /** Batch Ids */
+            batch_ids: number[];
+            /** Categories */
+            categories: components["schemas"]["CategoryName"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string;
+            /** Empty Weeks */
+            empty_weeks: number;
+            /** File Name */
+            file_name: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Givers */
+            givers: components["schemas"]["GiverOut"][];
+            /** Id */
+            id: number;
+            /** Problems */
+            problems: components["schemas"]["Problem"][];
+            /** Receipts */
+            receipts: number;
+            status: components["schemas"]["ImportStatus"];
+            /** Total */
+            total: string;
+            /** Weeks */
+            weeks: number;
+            /** Weeks Detail */
+            weeks_detail: components["schemas"]["WeekOut"][];
+        };
+        /** ImportOut */
+        ImportOut: {
+            /** Batch Ids */
+            batch_ids: number[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By Name */
+            created_by_name: string;
+            /** File Name */
+            file_name: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Id */
+            id: number;
+            /** Receipts */
+            receipts: number;
+            status: components["schemas"]["ImportStatus"];
+            /** Total */
+            total: string;
+            /** Weeks */
+            weeks: number;
+        };
+        /** ImportPage */
+        ImportPage: {
+            /** Items */
+            items: components["schemas"]["ImportOut"][];
+        };
+        /**
+         * ImportStatus
+         * @enum {string}
+         */
+        ImportStatus: "STAGED" | "COMMITTED" | "DISCARDED";
         /**
          * IncomeCategoryCreate
          * @description A new category has no split until a split proposal for it is approved.
@@ -5829,6 +6069,28 @@ export interface components {
             /** Title Sw */
             title_sw?: string | null;
         };
+        /** Problem */
+        Problem: {
+            /**
+             * Blocking
+             * @description True: the import cannot be committed until it is fixed
+             */
+            blocking: boolean;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /**
+             * Row
+             * @description The sheet row
+             */
+            row?: number | null;
+            /**
+             * Week
+             * @description The week's key
+             */
+            week?: string | null;
+        };
         /** ProposalCreate */
         ProposalCreate: {
             /**
@@ -6337,6 +6599,32 @@ export interface components {
             /** Title Sw */
             title_sw: string;
         };
+        /** StagedRow */
+        StagedRow: {
+            /**
+             * Amounts
+             * @description Income category code → amount
+             */
+            amounts: {
+                [key: string]: string;
+            };
+            /** Giver Key */
+            giver_key: string;
+            /** Name */
+            name: string | null;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            /** Receipt No */
+            receipt_no: string | null;
+            /**
+             * Row
+             * @description The sheet row, as Excel numbers it
+             */
+            row: number;
+        };
         /** StatusChange */
         StatusChange: {
             /** Board Minute Ref */
@@ -6378,6 +6666,25 @@ export interface components {
          * @enum {string}
          */
         StepDecision: "APPROVED" | "REJECTED" | "AVAILABLE" | "UNAVAILABLE" | "DONE";
+        /** Suggestion */
+        Suggestion: {
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Giver Type
+             * @enum {string}
+             */
+            giver_type: "MEMBER" | "HOUSEHOLD";
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Score
+             * @description 1 = the same words; lower = a similar spelling
+             */
+            score: number;
+        };
         /** TemporaryPasswordOut */
         TemporaryPasswordOut: {
             /**
@@ -6853,6 +7160,42 @@ export interface components {
              * @description The Saturday that ends the week
              */
             week_ending_date: string;
+        };
+        /** WeekChange */
+        WeekChange: {
+            /** Include */
+            include?: boolean | null;
+            /** Key */
+            key: string;
+            /** Week Date */
+            week_date?: string | null;
+        };
+        /** WeekOut */
+        WeekOut: {
+            /** Date Text */
+            date_text: string | null;
+            /** Detected Date */
+            detected_date: string | null;
+            /** Include */
+            include: boolean;
+            /** Key */
+            key: string;
+            /** Notes */
+            notes: string[];
+            /** Receipts */
+            receipts: number;
+            /** Row */
+            row: number;
+            /** Rows */
+            rows: components["schemas"]["StagedRow"][];
+            /** Sheet */
+            sheet: string;
+            /** Total */
+            total: string;
+            /** Totals */
+            totals: components["schemas"]["CategoryTotal"][];
+            /** Week Date */
+            week_date: string | null;
         };
     };
     responses: never;
@@ -9958,6 +10301,189 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HouseholdDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_imports_api_v1_imports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPage"];
+                };
+            };
+        };
+    };
+    upload_hazina_api_v1_imports_hazina_post: {
+        parameters: {
+            query: {
+                file_name: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_import_api_v1_imports__import_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_import_api_v1_imports__import_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportChanges"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    commit_import_api_v1_imports__import_id__commit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_import_api_v1_imports__import_id__discard_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                import_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDetail"];
                 };
             };
             /** @description Validation Error */
