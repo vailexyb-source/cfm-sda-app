@@ -33,11 +33,12 @@ export function useMembers(query: MemberQuery) {
   })
 }
 
-export function useMember(id: number) {
+export function useMember(id: number, enabled = true) {
   return useQuery({
     queryKey: ['member', id],
     queryFn: () =>
       unwrap(api.GET('/api/v1/members/{member_id}', { params: { path: { member_id: id } } })),
+    enabled,
   })
 }
 

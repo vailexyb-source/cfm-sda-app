@@ -28,7 +28,7 @@ from app.modules.auth.dependencies import (
 )
 from app.modules.leadership import service as leadership
 from app.modules.members.models import MembershipStatus
-from app.modules.reports import registers, render, service, ytd
+from app.modules.reports import giving, registers, render, service, ytd
 from app.modules.reports.schemas import (
     IncomeExpenditureReport,
     ListReport,
@@ -133,6 +133,7 @@ LIST_RESPONSES: dict[int | str, dict[str, Any]] = {
 }
 ReadMembers = Annotated[Principal, Depends(require_unscoped("members.read"))]
 ReadAssets = Annotated[Principal, Depends(require(assets.READ))]
+ReadGiving = Annotated[Principal, Depends(require_unscoped("giving.read"))]
 
 
 def _period(date_from: date | None, date_to: date | None, today: date) -> tuple[date, date]:
@@ -241,4 +242,52 @@ async def asset_report(
     params: dict[str, Any] = {"report": f"assets-{type}"}
     if type == "disposed":
         params |= {"date_from": str(first), "date_to": str(last)}
+    return await _send(session, ctx, actor, report, format, params)
+
+
+@router.get("/giving-statement", response_model=ListReport, responses=LIST_RESPONSES)
+async def giving_statement(
+    session: SessionDep,
+    ctx: ContextDep,
+    actor: ReadGiving,
+    member_id: int | None = None,
+    household_id: int | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    format: Literal["json", "pdf", "xlsx"] = "json",
+) -> Any:
+    """Member giving statement (BR-RPT-06): what one member, or one household and its
+    members, gave in a period (this year by default), by kind of giving and receipt by
+    receipt. Confidential: `giving.read` without a department limit (pastor, treasurer,
+    assistant treasurer, auditor). Every look at it is audited, not only the downloads."""
+    if (member_id is None) == (household_id is None):
+        raise business_rule("GIVER_REQUIRED", "Give either member_id or household_id")
+    today = church_today()
+    first, last = _period(date_from, date_to, today)
+    report = await giving.giving_statement(
+        session,
+        member_id=member_id,
+        household_id=household_id,
+        date_from=first,
+        date_to=last,
+        today=today,
+    )
+    params: dict[str, Any] = {
+        "report": "giving-statement",
+        "member_id": member_id,
+        "household_id": household_id,
+        "date_from": str(first),
+        "date_to": str(last),
+    }
+    if format == "json":
+        # Reading someone's giving on screen is as sensitive as downloading it.
+        audit.record(
+            session,
+            ctx,
+            action="VIEW",
+            entity_type="report",
+            user_id=actor.user_id,
+            after=params,
+        )
+        await session.commit()
     return await _send(session, ctx, actor, report, format, params)

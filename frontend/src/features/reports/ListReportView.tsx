@@ -32,6 +32,11 @@ export function ListReportView({ report }: { report: ListReport }) {
   return (
     <div className="space-y-4">
       <div className="rounded-lg border border-slate-200 bg-white p-4">
+        {report.confidential && (
+          <p className="mb-2 inline-block rounded bg-red-50 px-2 py-0.5 text-xs font-bold tracking-wide text-red-700">
+            {t('reports.lists.confidential')}
+          </p>
+        )}
         <p className="font-semibold">{report.title}</p>
         {report.period && (
           <p className="text-sm text-slate-600">

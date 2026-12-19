@@ -317,6 +317,11 @@ def list_xlsx(report: ListReport) -> bytes:
     sheet.append([report.title])
     sheet["A1"].font = Font(bold=True, size=12)
     sheet["A2"].font = BOLD
+    if report.confidential:
+        sheet.append(["SIRI · CONFIDENTIAL"])
+        sheet.cell(sheet.max_row, 1).font = Font(bold=True, color="B91C1C")
+        if sheet.oddHeader is not None:  # printed on every page
+            sheet.oddHeader.center.text = "SIRI · CONFIDENTIAL"
     if report.period:
         sheet.append([f"Kipindi: {report.period}"])
     for note in report.notes:

@@ -17,6 +17,7 @@ export function HouseholdPage() {
   const errorMessage = useErrorMessage()
   const label = useEnumLabel()
   const canWrite = useCan('members.write')
+  const canSeeGiving = useCan('giving.read', { wholeChurch: true })
   const id = Number(useParams().id)
   const household = useHousehold(id)
   const [editing, setEditing] = useState(false)
@@ -37,11 +38,21 @@ export function HouseholdPage() {
           </>
         }
         actions={
-          canWrite && (
-            <Button variant="secondary" onClick={() => setEditing(true)}>
-              {t('common.edit')}
-            </Button>
-          )
+          <>
+            {canSeeGiving && (
+              <Link
+                to={`/reports/giving?household_id=${h.id}`}
+                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                {t('reports.lists.givingStatement')}
+              </Link>
+            )}
+            {canWrite && (
+              <Button variant="secondary" onClick={() => setEditing(true)}>
+                {t('common.edit')}
+              </Button>
+            )}
+          </>
         }
       />
       {editing && <HouseholdDialog household={h} onClose={closeDialog} />}

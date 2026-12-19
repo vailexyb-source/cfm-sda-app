@@ -2162,6 +2162,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/giving-statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Giving Statement
+         * @description Member giving statement (BR-RPT-06): what one member, or one household and its
+         *     members, gave in a period (this year by default), by kind of giving and receipt by
+         *     receipt. Confidential: `giving.read` without a department limit (pastor, treasurer,
+         *     assistant treasurer, auditor). Every look at it is audited, not only the downloads.
+         */
+        get: operations["giving_statement_api_v1_reports_giving_statement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/income-expenditure-budget": {
         parameters: {
             query?: never;
@@ -4982,6 +5005,12 @@ export interface components {
         ListReport: {
             /** Church Name */
             church_name: string;
+            /**
+             * Confidential
+             * @description Individual giving: marked SIRI on screen and in the files
+             * @default false
+             */
+            confidential: boolean;
             /**
              * Generated On
              * Format: date
@@ -11351,6 +11380,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExpenditureRegister"];
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    giving_statement_api_v1_reports_giving_statement_get: {
+        parameters: {
+            query?: {
+                member_id?: number | null;
+                household_id?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                format?: "json" | "pdf" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The list as JSON, or as a PDF or Excel file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListReport"];
+                    "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
                 };
             };

@@ -42,6 +42,7 @@ function Profile({ member: m }: { member: Member }) {
   const label = useEnumLabel()
   const canWrite = useCan('members.write')
   const canChangeStatus = useCan('members.status')
+  const canSeeGiving = useCan('giving.read', { wholeChurch: true })
   const [changingStatus, setChangingStatus] = useState(false)
   const closeDialog = useCallback(() => setChangingStatus(false), [])
   const f = (field: string) => t(`member.fields.${field}`)
@@ -58,6 +59,14 @@ function Profile({ member: m }: { member: Member }) {
         }
         actions={
           <>
+            {canSeeGiving && (
+              <Link
+                to={`/reports/giving?member_id=${m.id}`}
+                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                {t('reports.lists.givingStatement')}
+              </Link>
+            )}
             {canChangeStatus && (
               <Button variant="secondary" onClick={() => setChangingStatus(true)}>
                 {t('members.changeStatus')}

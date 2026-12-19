@@ -61,6 +61,12 @@ const NAV: NavItem[] = [
     permission: 'members.read',
     options: { wholeChurch: true },
   },
+  {
+    to: '/reports/giving',
+    label: 'nav.givingStatement',
+    permission: 'giving.read',
+    options: { wholeChurch: true },
+  },
   { to: '/leadership', label: 'nav.leadership' },
   { to: '/assets', label: 'nav.assets', permission: 'assets.read' },
   { to: '/reports/assets', label: 'nav.assetReports', permission: 'assets.read' },

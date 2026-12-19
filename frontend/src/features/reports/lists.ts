@@ -1,4 +1,5 @@
-// Printed lists (step 23, BR-RPT-09..11): leadership, membership and assets. The server
+// Printed lists (step 23, BR-RPT-09..11): leadership, membership and assets; and the
+// member giving statement (step 27, BR-RPT-06), which is confidential. The server
 // builds one Kiswahili body for the screen, the PDF and the Excel file.
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
@@ -30,6 +31,10 @@ export type ListSource =
     }
   | { kind: 'assets'; query: { type: AssetReport; date_from?: string; date_to?: string } }
   | { kind: 'leadership'; query: { term_id: number } }
+  | {
+      kind: 'giving'
+      query: { member_id?: number; household_id?: number; date_from?: string; date_to?: string }
+    }
 
 // The same paths also serve the PDF and Excel files, so the generated types are unions.
 async function fetchList(source: ListSource, format: 'json' | FileFormat): Promise<unknown> {
@@ -52,6 +57,13 @@ async function fetchList(source: ListSource, format: 'json' | FileFormat): Promi
     case 'leadership':
       return unwrap(
         api.GET('/api/v1/reports/leadership', {
+          params: { query: { ...source.query, format } },
+          parseAs,
+        }),
+      )
+    case 'giving':
+      return unwrap(
+        api.GET('/api/v1/reports/giving-statement', {
           params: { query: { ...source.query, format } },
           parseAs,
         }),

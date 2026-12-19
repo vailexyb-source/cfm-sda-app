@@ -25,6 +25,7 @@ function report(title: string, tables: Schemas['ReportTable'][]): Schemas['ListR
     tables,
     signers: [{ role: 'Karani', name: null }],
     generated_on: '2026-12-16',
+    confidential: false,
   }
 }
 
@@ -162,5 +163,61 @@ describe('Ripoti za mali', () => {
           .some((r) => r.url.includes('type=disposed') && r.url.includes('date_from=')),
       ).toBe(true),
     )
+  })
+})
+
+const STATEMENT: Schemas['ListReport'] = {
+  ...report('TAARIFA YA MICHANGO YA MSHIRIKI', [
+    {
+      title: 'MUHTASARI KWA AINA YA MCHANGO',
+      columns: [
+        { label: 'Na.', kind: 'number' },
+        { label: 'Aina ya mchango', kind: 'text' },
+        { label: 'Kiasi (TSh)', kind: 'money' },
+      ],
+      rows: [[1, 'Zaka', '20000.00']],
+      total: [null, 'JUMLA', '20000.00'],
+    },
+  ]),
+  report: 'michango-M-0012',
+  confidential: true,
+}
+
+describe('Taarifa ya michango', () => {
+  it('opens from a member link, marked confidential, and changes to a household', async () => {
+    const user = userEvent.setup()
+    const api = mockApi({
+      ...session({ 'giving.read': null, 'members.read': null }),
+      'GET /api/v1/members/12': () =>
+        json(200, { id: 12, full_name: 'Anna Mollel', member_no: 'M-0012' }),
+      'GET /api/v1/households': () =>
+        json(200, { items: [{ id: 4, name: 'Familia ya Mollel' }], total: 1, page: 1 }),
+      'GET /api/v1/reports/giving-statement': () => json(200, STATEMENT),
+    })
+    renderApp('/reports/giving?member_id=12')
+
+    const summary = await screen.findByRole('region', { name: 'MUHTASARI KWA AINA YA MCHANGO' })
+    expect(within(summary).getAllByText('20,000.00')).toHaveLength(2)
+    expect(screen.getByText('SIRI')).toBeInTheDocument()
+    expect(await screen.findByText('Anna Mollel')).toBeInTheDocument()
+    expect(api.callsTo('GET /api/v1/reports/giving-statement')[0].url).toContain('member_id=12')
+
+    await user.selectOptions(screen.getByLabelText('Ya nani'), 'household')
+    expect(screen.getByText('Chagua mshiriki au familia ili kuona taarifa.')).toBeInTheDocument()
+    await user.selectOptions(await screen.findByLabelText('Familia'), '4')
+    await waitFor(() =>
+      expect(
+        api
+          .callsTo('GET /api/v1/reports/giving-statement')
+          .some((r) => r.url.includes('household_id=4') && !r.url.includes('member_id')),
+      ).toBe(true),
+    )
+  })
+
+  it('is closed to those who may not see individual giving', async () => {
+    mockApi(session({ 'members.read': null, 'reports.financial': null }))
+    renderApp('/reports/giving?member_id=12')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Taarifa za michango' })).not.toBeInTheDocument()
   })
 })

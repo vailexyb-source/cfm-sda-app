@@ -148,3 +148,6 @@ class ListReport(BaseModel):
     tables: list[ReportTable]
     signers: list[Signer]
     generated_on: date
+    confidential: bool = Field(
+        False, description="Individual giving: marked SIRI on screen and in the files"
+    )

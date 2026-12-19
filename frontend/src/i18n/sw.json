@@ -56,7 +56,8 @@
     "assetCategories": "Makundi ya mali",
     "membershipReports": "Ripoti za washiriki",
     "assetReports": "Ripoti za mali",
-    "openingBalances": "Salio za kuanzia"
+    "openingBalances": "Salio za kuanzia",
+    "givingStatement": "Taarifa za michango"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -965,7 +966,18 @@
         "expiring": "Zinazoisha na zilizokwisha",
         "disposed": "Zilizoondolewa"
       },
-      "leadershipList": "Orodha ya viongozi"
+      "leadershipList": "Orodha ya viongozi",
+      "givingTitle": "Taarifa ya michango",
+      "givingExplain": "Alichotoa mshiriki, au familia na wanafamilia wake, katika kipindi, kutoka makundi yaliyoingizwa vitabuni. Ni siri: kila anayeiangalia anaandikwa kwenye kumbukumbu za ukaguzi.",
+      "giver": "Ya nani",
+      "giverMember": "Mshiriki",
+      "giverHousehold": "Familia",
+      "member": "Mshiriki",
+      "household": "Familia",
+      "chooseHousehold": "Chagua familia",
+      "chooseGiver": "Chagua mshiriki au familia ili kuona taarifa.",
+      "confidential": "SIRI",
+      "givingStatement": "Taarifa ya michango"
     }
   },
   "periods": {

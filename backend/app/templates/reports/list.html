@@ -7,7 +7,7 @@
   @page {
     size: A4 {{ orientation }};
     margin: 12mm 10mm 14mm 10mm;
-    @bottom-left { content: "{{ report.title }} · {{ report.generated_on|dmy }}"; font-size: 7pt; color: #64748b; }
+    @bottom-left { content: "{% if report.confidential %}SIRI · {% endif %}{{ report.title }} · {{ report.generated_on|dmy }}"; font-size: 7pt; color: #64748b; }
     @bottom-right { content: "Ukurasa " counter(page) " / " counter(pages); font-size: 7pt; color: #64748b; }
   }
   body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 8.5pt; color: #0f172a; }
@@ -29,10 +29,15 @@
   .empty { color: #64748b; font-style: italic; }
   .signers { margin-top: 10mm; page-break-inside: avoid; }
   .signers p { margin: 5mm 0 0; }
+  .secret { text-align: center; font-weight: bold; color: #b91c1c; letter-spacing: 1pt; margin-bottom: 2mm; }
+  .watermark { position: fixed; top: 45%; left: 0; right: 0; text-align: center; transform: rotate(-35deg);
+               font-size: 72pt; font-weight: bold; color: rgba(185, 28, 28, 0.10); letter-spacing: 8pt; z-index: -1; }
 </style>
 </head>
 <body>
+{% if report.confidential %}<div class="watermark">SIRI</div>{% endif %}
 <header>
+  {% if report.confidential %}<p class="secret">SIRI · CONFIDENTIAL</p>{% endif %}
   <p class="church">{{ report.church_name }}</p>
   <p class="title">{{ report.title }}</p>
   {% if report.period %}<p>Kipindi: {{ report.period }}</p>{% endif %}

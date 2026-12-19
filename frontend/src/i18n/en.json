@@ -56,7 +56,8 @@
     "assetCategories": "Asset categories",
     "membershipReports": "Member reports",
     "assetReports": "Asset reports",
-    "openingBalances": "Opening balances"
+    "openingBalances": "Opening balances",
+    "givingStatement": "Giving statements"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -965,7 +966,18 @@
         "expiring": "Expiring and expired",
         "disposed": "Disposed"
       },
-      "leadershipList": "Leadership list"
+      "leadershipList": "Leadership list",
+      "givingTitle": "Giving statement",
+      "givingExplain": "What a member, or a household and its members, gave in a period, from posted batches. Confidential: every look is recorded in the audit log.",
+      "giver": "For",
+      "giverMember": "A member",
+      "giverHousehold": "A household",
+      "member": "Member",
+      "household": "Household",
+      "chooseHousehold": "Choose a household",
+      "chooseGiver": "Choose a member or a household to see the statement.",
+      "confidential": "CONFIDENTIAL",
+      "givingStatement": "Giving statement"
     }
   },
   "periods": {

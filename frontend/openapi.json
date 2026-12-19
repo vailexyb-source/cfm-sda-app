@@ -7107,6 +7107,12 @@
             "title": "Church Name",
             "type": "string"
           },
+          "confidential": {
+            "default": false,
+            "description": "Individual giving: marked SIRI on screen and in the files",
+            "title": "Confidential",
+            "type": "boolean"
+          },
           "generated_on": {
             "format": "date",
             "title": "Generated On",
@@ -20767,6 +20773,128 @@
         "summary": "Expenditure",
         "tags": [
           "payment vouchers"
+        ]
+      }
+    },
+    "/api/v1/reports/giving-statement": {
+      "get": {
+        "description": "Member giving statement (BR-RPT-06): what one member, or one household and its\nmembers, gave in a period (this year by default), by kind of giving and receipt by\nreceipt. Confidential: `giving.read` without a department limit (pastor, treasurer,\nassistant treasurer, auditor). Every look at it is audited, not only the downloads.",
+        "operationId": "giving_statement_api_v1_reports_giving_statement_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "member_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Member Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "household_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Household Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "pdf",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReport"
+                }
+              },
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            },
+            "description": "The list as JSON, or as a PDF or Excel file"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Giving Statement",
+        "tags": [
+          "reports"
         ]
       }
     },

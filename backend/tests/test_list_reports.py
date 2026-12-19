@@ -52,6 +52,20 @@ def test_html_formats_and_escapes() -> None:
     assert "A4 portrait" in html  # four columns fit standing up
 
 
+def test_confidential_lists_are_marked() -> None:
+    plain = render.list_html(sample())
+    assert "SIRI" not in plain
+    secret = sample()
+    secret.confidential = True
+    html = render.list_html(secret)
+    assert 'class="watermark">SIRI<' in html
+    assert "SIRI · CONFIDENTIAL" in html
+    sheet = load_workbook(io.BytesIO(render.list_xlsx(secret))).active
+    assert sheet is not None
+    assert sheet["A3"].value == "SIRI · CONFIDENTIAL"
+    assert "SIRI" in sheet.oddHeader.center.text
+
+
 def test_wide_lists_print_landscape() -> None:
     report = sample()
     report.tables[0].columns = [ReportColumn(label=str(i)) for i in range(9)]

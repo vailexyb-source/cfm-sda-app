@@ -41,6 +41,7 @@ import {
   MembershipReportsPage,
   NotificationsPage,
   AssetReportsPage,
+  GivingStatementPage,
   BaptismPage,
   AssetsPage,
   AssetPage,
@@ -214,6 +215,14 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code="members.read" wholeChurch>
                 <MembershipReportsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'reports/giving',
+            element: (
+              <RequirePermission code="giving.read" wholeChurch>
+                <GivingStatementPage />
               </RequirePermission>
             ),
           },
