@@ -2521,7 +2521,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Users */
+        /**
+         * List Users
+         * @description Users with their roles and linked member, by name (most recent first not needed:
+         *     the church has a few dozen accounts).
+         */
         get: operations["list_users_api_v1_users_get"];
         put?: never;
         /** Create User */
@@ -5092,6 +5096,11 @@ export interface components {
             locked_until: string | null;
             /** Member Id */
             member_id: number | null;
+            /**
+             * Member Name
+             * @description The linked member's name
+             */
+            member_name?: string | null;
             /** Mfa Enabled */
             mfa_enabled: boolean;
             /** Must Change Password */
@@ -6580,6 +6589,11 @@ export interface components {
             locked_until: string | null;
             /** Member Id */
             member_id: number | null;
+            /**
+             * Member Name
+             * @description The linked member's name
+             */
+            member_name?: string | null;
             /** Mfa Enabled */
             mfa_enabled: boolean;
             /** Must Change Password */
@@ -6592,41 +6606,10 @@ export interface components {
             /** Username */
             username: string;
         };
-        /** UserOut */
-        UserOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Email */
-            email: string | null;
-            /** Full Name */
-            full_name: string;
-            /** Id */
-            id: number;
-            /** Is Active */
-            is_active: boolean;
-            /** Last Login At */
-            last_login_at: string | null;
-            /** Locked Until */
-            locked_until: string | null;
-            /** Member Id */
-            member_id: number | null;
-            /** Mfa Enabled */
-            mfa_enabled: boolean;
-            /** Must Change Password */
-            must_change_password: boolean;
-            /** Phone */
-            phone: string | null;
-            preferred_language: components["schemas"]["Language"];
-            /** Username */
-            username: string;
-        };
         /** UserPage */
         UserPage: {
             /** Items */
-            items: components["schemas"]["UserOut"][];
+            items: components["schemas"]["UserDetailOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -12025,6 +12008,10 @@ export interface operations {
                 q?: string | null;
                 /** @description Accounts linked to this member */
                 member_id?: number | null;
+                /** @description Holding this role */
+                role?: string | null;
+                /** @description Only active, or only inactive */
+                active?: boolean | null;
                 page?: number;
                 page_size?: number;
             };

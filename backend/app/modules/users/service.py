@@ -28,6 +28,8 @@ from app.modules.users.schemas import RoleGrantIn, UserCreate, UserUpdate
 
 # Roles that may be limited to a department (Security §4.1).
 SCOPED_ROLES = frozenset({"DEPT_LEADER", "ELDER"})
+# A department leader always leads one department; an elder may serve the whole church.
+REQUIRES_DEPARTMENT = frozenset({"DEPT_LEADER"})
 
 
 def generate_temporary_password() -> str:
@@ -69,6 +71,11 @@ async def _apply_roles(
     for grant in wanted:
         if grant.role_code not in roles:
             raise business_rule("ROLE_NOT_FOUND", f"Unknown role {grant.role_code}")
+        if grant.role_code in REQUIRES_DEPARTMENT and grant.department_id is None:
+            # Without a department the grant would cover the whole church.
+            raise business_rule(
+                "DEPARTMENT_REQUIRED", f"{grant.role_code} needs the department it leads"
+            )
         if grant.department_id is not None:
             if grant.role_code not in SCOPED_ROLES:
                 raise business_rule(

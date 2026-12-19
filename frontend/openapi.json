@@ -7284,6 +7284,18 @@
             ],
             "title": "Member Id"
           },
+          "member_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The linked member's name",
+            "title": "Member Name"
+          },
           "mfa_enabled": {
             "title": "Mfa Enabled",
             "type": "boolean"
@@ -11796,6 +11808,18 @@
             ],
             "title": "Member Id"
           },
+          "member_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The linked member's name",
+            "title": "Member Name"
+          },
           "mfa_enabled": {
             "title": "Mfa Enabled",
             "type": "boolean"
@@ -11849,121 +11873,11 @@
         "title": "UserDetailOut",
         "type": "object"
       },
-      "UserOut": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Email"
-          },
-          "full_name": {
-            "title": "Full Name",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "integer"
-          },
-          "is_active": {
-            "title": "Is Active",
-            "type": "boolean"
-          },
-          "last_login_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Login At"
-          },
-          "locked_until": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Locked Until"
-          },
-          "member_id": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Member Id"
-          },
-          "mfa_enabled": {
-            "title": "Mfa Enabled",
-            "type": "boolean"
-          },
-          "must_change_password": {
-            "title": "Must Change Password",
-            "type": "boolean"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phone"
-          },
-          "preferred_language": {
-            "$ref": "#/components/schemas/Language"
-          },
-          "username": {
-            "title": "Username",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "username",
-          "full_name",
-          "email",
-          "phone",
-          "member_id",
-          "preferred_language",
-          "is_active",
-          "must_change_password",
-          "mfa_enabled",
-          "locked_until",
-          "last_login_at",
-          "created_at"
-        ],
-        "title": "UserOut",
-        "type": "object"
-      },
       "UserPage": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/UserOut"
+              "$ref": "#/components/schemas/UserDetailOut"
             },
             "title": "Items",
             "type": "array"
@@ -22003,6 +21917,7 @@
     },
     "/api/v1/users": {
       "get": {
+        "description": "Users with their roles and linked member, by name (most recent first not needed:\nthe church has a few dozen accounts).",
         "operationId": "list_users_api_v1_users_get",
         "parameters": [
           {
@@ -22038,6 +21953,43 @@
               ],
               "description": "Accounts linked to this member",
               "title": "Member Id"
+            }
+          },
+          {
+            "description": "Holding this role",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Holding this role",
+              "title": "Role"
+            }
+          },
+          {
+            "description": "Only active, or only inactive",
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only active, or only inactive",
+              "title": "Active"
             }
           },
           {

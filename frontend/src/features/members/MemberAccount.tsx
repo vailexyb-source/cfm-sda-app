@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { api, unwrap } from '../../api/client'
 import { useCan } from '../../auth/context'
@@ -89,7 +90,9 @@ function LinkedAccount({ userId }: { userId: number }) {
   return (
     <li className="text-sm">
       <span className="flex flex-wrap items-center gap-3">
-        <span className="font-mono">{u.username}</span>
+        <Link to={`/settings/users/${u.id}`} className="text-brand-700 font-mono hover:underline">
+          {u.username}
+        </Link>
         {!u.is_active && <span className="text-slate-500">({t('common.inactive')})</span>}
         <span className="text-slate-600">{u.roles.map((r) => r.role_code).join(', ')}</span>
         {hasMember ? (

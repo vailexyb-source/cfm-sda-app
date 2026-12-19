@@ -9,6 +9,8 @@ import { MfaSetupPage } from './features/auth/MfaSetupPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import {
   ChurchProfilePage,
+  UserPage,
+  UsersPage,
   DepartmentsPage,
   HouseholdPage,
   HouseholdsPage,
@@ -378,6 +380,22 @@ export const routes: RouteObject[] = [
             element: (
               <RequirePermission code={PERIOD_READERS} wholeChurch>
                 <PeriodsPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'settings/users',
+            element: (
+              <RequirePermission code="users.manage">
+                <UsersPage />
+              </RequirePermission>
+            ),
+          },
+          {
+            path: 'settings/users/:id',
+            element: (
+              <RequirePermission code="users.manage">
+                <UserPage />
               </RequirePermission>
             ),
           },

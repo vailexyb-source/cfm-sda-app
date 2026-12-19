@@ -30,10 +30,11 @@ router = APIRouter(tags=["users"])
 ManageUsers = Annotated[Principal, Depends(require("users.manage"))]
 
 
-def _detail(user: User, grants: list[RoleGrant]) -> UserDetailOut:
+def _detail(user: User, grants: list[RoleGrant], member_name: str | None = None) -> UserDetailOut:
     return UserDetailOut(
         **UserOut.model_validate(user).model_dump(),
         roles=[RoleGrantOut(role_code=g.role_code, department_id=g.department_id) for g in grants],
+        member_name=member_name,
     )
 
 
@@ -91,14 +92,26 @@ async def list_users(
     _: ManageUsers,
     q: Annotated[str | None, Query(max_length=60)] = None,
     member_id: Annotated[int | None, Query(description="Accounts linked to this member")] = None,
+    role: Annotated[str | None, Query(max_length=40, description="Holding this role")] = None,
+    active: Annotated[bool | None, Query(description="Only active, or only inactive")] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> UserPage:
+    """Users with their roles and linked member, by name (most recent first not needed:
+    the church has a few dozen accounts)."""
     users, total = await repository.list_users(
-        session, q=q, member_id=member_id, page=page, page_size=page_size
+        session,
+        q=q,
+        member_id=member_id,
+        role=role,
+        active=active,
+        page=page,
+        page_size=page_size,
     )
+    grants = await repository.grants_by_user(session, [u.id for u in users])
+    names = await repository.member_names(session, {u.member_id for u in users if u.member_id})
     return UserPage(
-        items=[UserOut.model_validate(u) for u in users],
+        items=[_detail(u, grants[u.id], names.get(u.member_id or 0)) for u in users],
         total=total,
         page=page,
         page_size=page_size,
@@ -118,7 +131,10 @@ async def get_user(user_id: int, session: SessionDep, _: ManageUsers) -> UserDet
     user = await repository.get_user(session, user_id)
     if user is None:
         raise not_found("USER_NOT_FOUND", "User not found")
-    return _detail(user, await repository.user_role_grants(session, user.id))
+    names = await repository.member_names(session, {user.member_id} if user.member_id else set())
+    return _detail(
+        user, await repository.user_role_grants(session, user.id), names.get(user.member_id or 0)
+    )
 
 
 @router.patch("/users/{user_id}")

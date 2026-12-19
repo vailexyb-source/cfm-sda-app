@@ -38,6 +38,7 @@ class UserOut(BaseModel):
 
 class UserDetailOut(UserOut):
     roles: list[RoleGrantOut]
+    member_name: str | None = Field(None, description="The linked member's name")
 
 
 class MeOut(UserDetailOut):
@@ -88,7 +89,7 @@ class TemporaryPasswordOut(BaseModel):
 
 
 class UserPage(BaseModel):
-    items: list[UserOut]
+    items: list[UserDetailOut]
     total: int
     page: int
     page_size: int

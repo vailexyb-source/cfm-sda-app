@@ -59,7 +59,8 @@
     "assetReports": "Ripoti za mali",
     "openingBalances": "Salio za kuanzia",
     "givingStatement": "Taarifa za michango",
-    "myGiving": "Michango yangu"
+    "myGiving": "Michango yangu",
+    "users": "Watumiaji"
   },
   "dashboard": {
     "title": "Dashibodi",
@@ -356,7 +357,14 @@
     "OPENING_FUND_REPEATED": "Mfuko mmoja umeorodheshwa mara mbili.",
     "OPENING_CHANGED": "Mtu mwingine amehifadhi salio za kuanzia wakati huo huo. Pakia ukurasa upya ujaribu tena.",
     "USERNAME_OR_EMAIL_TAKEN": "Jina hilo la mtumiaji au barua pepe tayari linatumiwa na akaunti nyingine.",
-    "NO_MEMBER_LINKED": "Akaunti yako haijaunganishwa na kumbukumbu ya mshiriki. Muulize msimamizi wa mfumo."
+    "NO_MEMBER_LINKED": "Akaunti yako haijaunganishwa na kumbukumbu ya mshiriki. Muulize msimamizi wa mfumo.",
+    "CANNOT_REMOVE_OWN_ADMIN": "Huwezi kujiondolea jukumu lako la msimamizi wa mfumo.",
+    "CANNOT_DEACTIVATE_SELF": "Huwezi kuzima akaunti yako mwenyewe.",
+    "USE_PASSWORD_CHANGE": "Badilisha nenosiri lako kwenye ukurasa wa nenosiri.",
+    "CANNOT_RESET_OWN_MFA": "Mwombe msimamizi mwingine aweke upya uthibitisho wako wa hatua mbili.",
+    "DEPARTMENT_REQUIRED": "Kiongozi wa idara anahitaji idara anayoiongoza.",
+    "ROLE_NOT_SCOPABLE": "Ni viongozi wa idara na wazee tu wanaoweza kuwekewa idara.",
+    "USER_NOT_FOUND": "Mtumiaji huyu hakupatikana."
   },
   "validation": {
     "required": "Inahitajika",
@@ -1513,5 +1521,87 @@
     "givePrivately": "Mpe mshiriki nenosiri hili kwa faragha. Atachagua lake mwenyewe akiingia mara ya kwanza. Halitaonyeshwa tena.",
     "seesGiving": "Anaona michango yake",
     "allow": "Mruhusu aone michango yake"
+  },
+  "users": {
+    "title": "Watumiaji",
+    "explain": "Kila anayeingia kwenye mfumo, na anachoruhusiwa kufanya. Akaunti hazifutwi: zima akaunti za wanaoondoka.",
+    "new": "Mtumiaji mpya",
+    "create": "Unda mtumiaji",
+    "created": "Mtumiaji ameundwa",
+    "edit": "Badilisha mtumiaji",
+    "all": "Watumiaji wote",
+    "search": "Tafuta kwa jina au jina la mtumiaji",
+    "role": "Jukumu",
+    "anyRole": "Jukumu lolote",
+    "status": "Hali",
+    "statuses": {
+      "active": "Hai",
+      "inactive": "Zimezimwa",
+      "all": "Zote"
+    },
+    "name": "Jina",
+    "fullName": "Jina kamili",
+    "username": "Jina la mtumiaji",
+    "email": "Barua pepe",
+    "phone": "Simu",
+    "member": "Mshiriki aliyeunganishwa",
+    "memberHint": "Si lazima. Huunganisha akaunti na kumbukumbu ya mshiriki (mtunzaji wa mali, au mshiriki anayeona michango yake).",
+    "roles": "Majukumu",
+    "lastLogin": "Aliingia mara ya mwisho",
+    "never": "Hajawahi",
+    "createdAt": "Iliundwa",
+    "lockedUntil": "Imefungwa hadi",
+    "none": "Hakuna mtumiaji anayelingana.",
+    "details": "Maelezo",
+    "security": "Kuingia na usalama",
+    "self": "Hii ni akaunti yako mwenyewe. Badilisha nenosiri lako kwenye ukurasa wa nenosiri; msimamizi mwingine ndiye anayeweka upya uthibitisho wako wa hatua mbili.",
+    "rolesTitle": "Majukumu",
+    "rolesExplain": "Anachoruhusiwa kufanya. Ukihifadhi, anatolewa kwenye kila kifaa ili majukumu mapya yaanze akiingia tena.",
+    "saveRoles": "Hifadhi majukumu",
+    "wholeChurch": "Kanisa zima",
+    "chooseDepartment": "Chagua idara",
+    "addDepartment": "Ongeza idara ya {{role}}",
+    "departmentsOf": "Idara: {{role}}",
+    "removeDepartment": "Ondoa {{name}}",
+    "givePrivately": "Mpe mhusika nenosiri hili kwa faragha. Atachagua lake mwenyewe akiingia tena. Halitaonyeshwa tena.",
+    "flags": {
+      "active": "Hai",
+      "inactive": "Imezimwa",
+      "locked": "Imefungwa",
+      "mustChange": "Abadilishe nenosiri",
+      "mfa": "Hatua mbili ipo"
+    },
+    "actions": {
+      "reset-password": {
+        "button": "Weka nenosiri upya",
+        "confirm": "Mpe {{name}} nenosiri jipya la muda? Atatolewa kwenye kila kifaa na atachagua nenosiri lake akiingia tena.",
+        "done": "Nenosiri limewekwa upya"
+      },
+      "reset-mfa": {
+        "button": "Weka upya uthibitisho wa hatua mbili",
+        "confirm": "Zima uthibitisho wa hatua mbili wa {{name}} (simu imepotea)? Atatolewa na, kama jukumu lake linauhitaji, ataweka tena akiingia.",
+        "done": "Uthibitisho wa hatua mbili umewekwa upya."
+      },
+      "unlock": {
+        "button": "Fungua",
+        "confirm": "Fungua akaunti ya {{name}} sasa, kabla muda wa kufungwa haujaisha?",
+        "done": "Akaunti imefunguliwa."
+      },
+      "force-logout": {
+        "button": "Mtoe kwenye kila kifaa",
+        "confirm": "Mtoe {{name}} kwenye kila kifaa? Anaweza kuingia tena mara moja.",
+        "done": "Ametolewa kwenye kila kifaa."
+      },
+      "deactivate": {
+        "button": "Zima akaunti",
+        "confirm": "Zima akaunti ya {{name}}? Atatolewa na hataweza kuingia hadi iwashwe tena. Kumbukumbu zake zinabaki.",
+        "done": "Akaunti imezimwa."
+      },
+      "reactivate": {
+        "button": "Washa akaunti",
+        "confirm": "Mruhusu {{name}} aingie tena?",
+        "done": "Akaunti iko hai tena."
+      }
+    }
   }
 }

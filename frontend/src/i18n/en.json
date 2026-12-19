@@ -59,7 +59,8 @@
     "assetReports": "Asset reports",
     "openingBalances": "Opening balances",
     "givingStatement": "Giving statements",
-    "myGiving": "My giving"
+    "myGiving": "My giving",
+    "users": "Users"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -356,7 +357,14 @@
     "OPENING_FUND_REPEATED": "A fund appears twice.",
     "OPENING_CHANGED": "Someone else saved opening balances meanwhile. Reload the page and try again.",
     "USERNAME_OR_EMAIL_TAKEN": "That username or email is already used by another account.",
-    "NO_MEMBER_LINKED": "Your account is not linked to a member record. Ask the administrator."
+    "NO_MEMBER_LINKED": "Your account is not linked to a member record. Ask the administrator.",
+    "CANNOT_REMOVE_OWN_ADMIN": "You cannot remove your own administrator role.",
+    "CANNOT_DEACTIVATE_SELF": "You cannot deactivate your own account.",
+    "USE_PASSWORD_CHANGE": "Change your own password from the password page.",
+    "CANNOT_RESET_OWN_MFA": "Ask another administrator to reset your two-step verification.",
+    "DEPARTMENT_REQUIRED": "A department leader needs the department they lead.",
+    "ROLE_NOT_SCOPABLE": "Only department leaders and elders can be limited to a department.",
+    "USER_NOT_FOUND": "This user was not found."
   },
   "validation": {
     "required": "Required",
@@ -1513,5 +1521,87 @@
     "givePrivately": "Give the password to the member privately. They choose their own at first sign-in. It is not shown again.",
     "seesGiving": "Sees their own giving",
     "allow": "Let them see their own giving"
+  },
+  "users": {
+    "title": "Users",
+    "explain": "Everyone who signs in, with what they may do. Accounts are never deleted: deactivate those who leave.",
+    "new": "New user",
+    "create": "Create user",
+    "created": "User created",
+    "edit": "Edit user",
+    "all": "All users",
+    "search": "Search by name or username",
+    "role": "Role",
+    "anyRole": "Any role",
+    "status": "Status",
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "all": "All"
+    },
+    "name": "Name",
+    "fullName": "Full name",
+    "username": "Username",
+    "email": "Email",
+    "phone": "Phone",
+    "member": "Linked member",
+    "memberHint": "Optional. Links the account to a member record (an asset keeper, or a member who sees their own giving).",
+    "roles": "Roles",
+    "lastLogin": "Last sign-in",
+    "never": "Never",
+    "createdAt": "Created",
+    "lockedUntil": "Locked until",
+    "none": "No users match.",
+    "details": "Details",
+    "security": "Sign-in and security",
+    "self": "This is your own account. Change your own password from the password page; another administrator resets your two-step verification.",
+    "rolesTitle": "Roles",
+    "rolesExplain": "What the person may do. Saving signs them out on every device, so the new roles apply at their next sign-in.",
+    "saveRoles": "Save roles",
+    "wholeChurch": "Whole church",
+    "chooseDepartment": "Choose a department",
+    "addDepartment": "Add a department for {{role}}",
+    "departmentsOf": "Departments: {{role}}",
+    "removeDepartment": "Remove {{name}}",
+    "givePrivately": "Give the password to the person privately. They choose their own at the next sign-in. It is not shown again.",
+    "flags": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "locked": "Locked",
+      "mustChange": "Must change password",
+      "mfa": "Two-step on"
+    },
+    "actions": {
+      "reset-password": {
+        "button": "Reset password",
+        "confirm": "Give {{name}} a new temporary password? They are signed out everywhere and choose their own password at the next sign-in.",
+        "done": "Password reset"
+      },
+      "reset-mfa": {
+        "button": "Reset two-step verification",
+        "confirm": "Turn off two-step verification for {{name}} (a lost phone)? They are signed out and, if their role needs it, set it up again at the next sign-in.",
+        "done": "Two-step verification was reset."
+      },
+      "unlock": {
+        "button": "Unlock",
+        "confirm": "Unlock {{name}}'s account now, before the lock ends?",
+        "done": "The account is unlocked."
+      },
+      "force-logout": {
+        "button": "Sign out everywhere",
+        "confirm": "Sign {{name}} out on every device? They can sign in again at once.",
+        "done": "Signed out on every device."
+      },
+      "deactivate": {
+        "button": "Deactivate",
+        "confirm": "Deactivate {{name}}'s account? They are signed out and cannot sign in until it is reactivated. Their records stay.",
+        "done": "The account is deactivated."
+      },
+      "reactivate": {
+        "button": "Reactivate",
+        "confirm": "Let {{name}} sign in again?",
+        "done": "The account is active again."
+      }
+    }
   }
 }

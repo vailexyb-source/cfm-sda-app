@@ -343,3 +343,64 @@ async def test_logins_and_admin_actions_are_audited(
     entry = own.json()["items"][0]
     assert entry["ip_address"] and entry["request_id"]
     assert "password" not in str(entry)
+
+
+async def test_a_department_leader_needs_a_department(
+    client: AsyncClient, make_user: MakeUser
+) -> None:
+    admin = bearer(await login(client, await make_user("ADMIN", mfa=True)))
+    target = await make_user()
+    url = f"{API}/users/{target.id}/roles"
+    whole_church = await client.put(
+        url, json={"roles": [{"role_code": "DEPT_LEADER"}]}, headers=admin
+    )
+    assert (whole_church.status_code, whole_church.json()["code"]) == (422, "DEPARTMENT_REQUIRED")
+    # An elder may serve the whole church, or be limited to departments.
+    elder = await client.put(
+        url,
+        json={"roles": [{"role_code": "ELDER"}, {"role_code": "ELDER", "department_id": 6}]},
+        headers=admin,
+    )
+    assert elder.status_code == 200, elder.text
+
+
+async def test_the_users_list_shows_roles_and_filters(
+    client: AsyncClient, make_user: MakeUser
+) -> None:
+    admin = bearer(await login(client, await make_user("ADMIN", mfa=True)))
+    clerk = bearer(await login(client, await make_user("CLERK")))
+    member = await client.post(
+        f"{API}/members",
+        json={"first_name": "Rehema", "middle_name": "Joy", "last_name": "Mfano", "gender": "F"},
+        headers=clerk,
+    )
+    assert member.status_code == 201, member.text
+    leader = await make_user(("DEPT_LEADER", 6), member_id=member.json()["id"])
+    gone = await make_user("AUDITOR")
+    deactivated = await client.patch(
+        f"{API}/users/{gone.id}", json={"is_active": False}, headers=admin
+    )
+    assert deactivated.status_code == 200, deactivated.text
+
+    leaders = await client.get(
+        f"{API}/users", params={"role": "dept_leader", "q": leader.username}, headers=admin
+    )
+    found = next(u for u in leaders.json()["items"] if u["id"] == leader.id)
+    assert found["roles"] == [{"role_code": "DEPT_LEADER", "department_id": 6}]
+    assert found["member_name"] == "Rehema Joy Mfano"
+    assert all(
+        any(r["role_code"] == "DEPT_LEADER" for r in u["roles"]) for u in leaders.json()["items"]
+    )
+    detail = await client.get(f"{API}/users/{leader.id}", headers=admin)
+    assert detail.json()["member_name"] == "Rehema Joy Mfano"
+
+    inactive = await client.get(
+        f"{API}/users",
+        params={"active": "false", "role": "AUDITOR", "q": gone.username},
+        headers=admin,
+    )
+    assert [u["id"] for u in inactive.json()["items"]] == [gone.id]
+    active = await client.get(
+        f"{API}/users", params={"active": "true", "q": gone.username}, headers=admin
+    )
+    assert active.json()["items"] == []

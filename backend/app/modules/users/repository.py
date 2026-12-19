@@ -97,10 +97,22 @@ async def list_users(
     page: int,
     page_size: int,
     member_id: int | None = None,
+    role: str | None = None,
+    active: bool | None = None,
 ) -> tuple[Sequence[User], int]:
     query = select(User)
     if member_id is not None:
         query = query.where(User.member_id == member_id)
+    if active is not None:
+        query = query.where(User.is_active.is_(active))
+    if role:
+        query = query.where(
+            User.id.in_(
+                select(UserRole.user_id)
+                .join(Role, Role.id == UserRole.role_id)
+                .where(Role.code == role.upper())
+            )
+        )
     if q:
         like = f"%{q.strip()}%"
         query = query.where(User.username.like(like) | User.full_name.like(like))
@@ -124,6 +136,38 @@ async def user_role_grants(session: AsyncSession, user_id: int) -> list[RoleGran
         .order_by(Role.code)
     )
     return [RoleGrant(code, dept) for code, dept in result]
+
+
+async def grants_by_user(
+    session: AsyncSession, user_ids: Sequence[int]
+) -> dict[int, list[RoleGrant]]:
+    """The role grants of many users in one query (the users list)."""
+    found: dict[int, list[RoleGrant]] = {uid: [] for uid in user_ids}
+    if not user_ids:
+        return found
+    result = await session.execute(
+        select(UserRole.user_id, Role.code, UserRole.department_id)
+        .join(Role, Role.id == UserRole.role_id)
+        .where(UserRole.user_id.in_(user_ids))
+        .order_by(Role.code, UserRole.department_id)
+    )
+    for uid, code, dept in result:
+        found[uid].append(RoleGrant(code, dept))
+    return found
+
+
+async def member_names(session: AsyncSession, member_ids: set[int]) -> dict[int, str]:
+    """Names of the members accounts are linked to."""
+    from app.modules.members.models import Member  # members import users: avoid a cycle
+
+    if not member_ids:
+        return {}
+    rows = await session.execute(
+        select(Member.id, Member.first_name, Member.middle_name, Member.last_name).where(
+            Member.id.in_(member_ids)
+        )
+    )
+    return {mid: " ".join(p for p in (f, m, last) if p) for mid, f, m, last in rows}
 
 
 async def list_roles_with_permissions(session: AsyncSession) -> list[tuple[Role, list[str]]]:
