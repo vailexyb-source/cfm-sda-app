@@ -10,6 +10,7 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
+import { Chips, FilterBar } from '../../components/ui/FilterBar'
 import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
@@ -50,18 +51,22 @@ export function BatchesPage() {
         }
       />
       {creating && <NewBatchDialog onClose={close} />}
-      <div className="mb-4 max-w-xs">
-        <Select
-          label={t('receipts.status')}
-          placeholder={t('common.all')}
-          options={statusOptions}
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as BatchStatus | '')
-            setPage(1)
-          }}
-        />
-      </div>
+      <FilterBar columns="lg:grid-cols-1">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Chips<BatchStatus | 'ALL'>
+            label={t('receipts.status')}
+            items={[
+              { key: 'ALL' as const, label: t('common.all') },
+              ...statusOptions.map((o) => ({ key: o.value as BatchStatus, label: o.label })),
+            ]}
+            pressed={status || 'ALL'}
+            onPick={(key) => {
+              setStatus(key === 'ALL' ? '' : key)
+              setPage(1)
+            }}
+          />
+        </div>
+      </FilterBar>
       {batches.isError && <Alert tone="error">{errorMessage(batches.error)}</Alert>}
       {batches.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
       {batches.data && (

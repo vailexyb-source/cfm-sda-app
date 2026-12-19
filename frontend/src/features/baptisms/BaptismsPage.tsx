@@ -7,7 +7,7 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
-import { TextField } from '../../components/ui/TextField'
+import { DateRangeFields, FilterBar, RangePresets } from '../../components/ui/FilterBar'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, todayIso } from '../../lib/format'
 import { useBaptismEvents, useCreateBaptismEvent } from './api'
@@ -37,25 +37,25 @@ export function BaptismsPage() {
         }
       />
       {creating && <NewEventDialog onClose={() => setCreating(false)} />}
-      <div className="mb-4 flex flex-wrap items-end gap-4">
-        <TextField
-          label={t('baptisms.from')}
-          type="date"
-          value={period.from}
-          onChange={(e) => setPeriod({ ...period, from: e.target.value })}
-        />
-        <TextField
-          label={t('baptisms.to')}
-          type="date"
-          value={period.to}
-          onChange={(e) => setPeriod({ ...period, to: e.target.value })}
+      <FilterBar
+        columns="lg:grid-cols-[11rem_11rem_1fr]"
+        footer={<RangePresets value={period} onChange={setPeriod} />}
+      >
+        <DateRangeFields
+          value={period}
+          onChange={setPeriod}
+          fromLabel={t('baptisms.from')}
+          toLabel={t('baptisms.to')}
         />
         {events.data && (
-          <p className="pb-2 text-sm" data-testid="baptism-total">
+          <p
+            className="bg-brand-50 text-brand-900 justify-self-start rounded-md px-3 py-2 text-sm font-medium"
+            data-testid="baptism-total"
+          >
             {t('baptisms.total', { count: total })}
           </p>
         )}
-      </div>
+      </FilterBar>
       {events.isError && <Alert tone="error">{errorMessage(events.error)}</Alert>}
       {events.data && (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">

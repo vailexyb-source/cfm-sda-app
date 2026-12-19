@@ -6,7 +6,10 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
+import { FilterBar } from '../../components/ui/FilterBar'
 import { Pagination } from '../../components/ui/Pagination'
+import { SearchField } from '../../components/ui/SearchField'
+import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
@@ -57,44 +60,38 @@ export function UsersPage() {
         actions={<Button onClick={() => setCreating(true)}>{t('users.new')}</Button>}
       />
       {creating && <NewUserDialog onClose={close} />}
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="w-64">
-          <TextField
-            label={t('users.search')}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value)
-              setPage(1)
-            }}
-          />
-        </div>
-        <div className="w-64">
-          <Select
-            label={t('users.role')}
-            placeholder={t('users.anyRole')}
-            value={role}
-            options={(roles.data ?? []).map((r) => ({ value: r.code, label: r.name }))}
-            onChange={(e) => {
-              setRole(e.target.value)
-              setPage(1)
-            }}
-          />
-        </div>
-        <div className="w-44">
-          <Select
-            label={t('users.status')}
-            value={status}
-            options={(['active', 'inactive', 'all'] as const).map((value) => ({
-              value,
-              label: t(`users.statuses.${value}`),
-            }))}
-            onChange={(e) => {
-              setStatus(e.target.value as Status)
-              setPage(1)
-            }}
-          />
-        </div>
-      </div>
+      <FilterBar columns="lg:grid-cols-3">
+        <SearchField
+          label={t('users.search')}
+          value={text}
+          onChange={(value) => {
+            setText(value)
+            setPage(1)
+          }}
+        />
+        <Select
+          label={t('users.role')}
+          placeholder={t('users.anyRole')}
+          value={role}
+          options={(roles.data ?? []).map((r) => ({ value: r.code, label: r.name }))}
+          onChange={(e) => {
+            setRole(e.target.value)
+            setPage(1)
+          }}
+        />
+        <SegmentedControl
+          label={t('users.status')}
+          value={status}
+          options={(['active', 'inactive', 'all'] as const).map((value) => ({
+            value,
+            label: t(`users.statuses.${value}`),
+          }))}
+          onChange={(value) => {
+            setStatus(value)
+            setPage(1)
+          }}
+        />
+      </FilterBar>
       {users.isError && <Alert tone="error">{errorMessage(users.error)}</Alert>}
       {users.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
       {users.data && (

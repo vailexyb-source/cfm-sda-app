@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
-import { TextField } from '../../components/ui/TextField'
+import { DateRangeFields, FilterBar, RangePresets } from '../../components/ui/FilterBar'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatMoney, todayIso } from '../../lib/format'
 import { monthRange } from '../banking/api'
@@ -50,20 +50,28 @@ export function ExpenditurePage() {
           </Button>
         }
       />
-      <div className="mb-4 flex flex-wrap items-end gap-4">
-        <TextField
-          type="date"
-          label={t('vouchers.from')}
-          value={fromDate}
-          onChange={(e) => setFromDate(e.target.value)}
+      <FilterBar
+        columns="lg:grid-cols-[11rem_11rem]"
+        footer={
+          <RangePresets
+            value={{ from: fromDate, to: toDate }}
+            onChange={(range) => {
+              setFromDate(range.from)
+              setToDate(range.to)
+            }}
+          />
+        }
+      >
+        <DateRangeFields
+          value={{ from: fromDate, to: toDate }}
+          fromLabel={t('vouchers.from')}
+          toLabel={t('vouchers.to')}
+          onChange={(range) => {
+            setFromDate(range.from)
+            setToDate(range.to)
+          }}
         />
-        <TextField
-          type="date"
-          label={t('vouchers.to')}
-          value={toDate}
-          onChange={(e) => setToDate(e.target.value)}
-        />
-      </div>
+      </FilterBar>
       {failure !== null && <Alert tone="error">{errorMessage(failure)}</Alert>}
       {report.isError && <Alert tone="error">{errorMessage(report.error)}</Alert>}
       {report.isFetching && !report.data && (

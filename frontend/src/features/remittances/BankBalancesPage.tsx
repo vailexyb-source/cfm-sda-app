@@ -5,6 +5,7 @@ import { useCan } from '../../auth/context'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { FilterBar } from '../../components/ui/FilterBar'
 import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
@@ -34,16 +35,22 @@ export function BankBalancesPage() {
   return (
     <>
       <PageHeader title={t('bankBalances.title')} subtitle={t('bankBalances.explain')} />
-      <div className="mb-4">
+      <FilterBar columns="lg:grid-cols-[13rem_auto]">
         <TextField
           type="date"
           label={t('bankBalances.asOf')}
           max={todayIso()}
           value={asOf}
           onChange={(e) => setAsOf(e.target.value)}
-          className="w-48"
         />
-      </div>
+        {asOf !== todayIso() && (
+          <div className="lg:justify-self-start">
+            <Button variant="secondary" onClick={() => setAsOf(todayIso())}>
+              {t('filters.today')}
+            </Button>
+          </div>
+        )}
+      </FilterBar>
       {reconciliation.isError && <Alert tone="error">{errorMessage(reconciliation.error)}</Alert>}
       {reconciliation.data && (
         <div className="grid gap-6 lg:grid-cols-2">

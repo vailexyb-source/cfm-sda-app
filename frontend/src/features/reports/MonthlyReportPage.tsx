@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { FilterBar, MonthPresets } from '../../components/ui/FilterBar'
 import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatMoney, todayIso } from '../../lib/format'
@@ -48,30 +49,35 @@ export function MonthlyReportPage() {
   return (
     <>
       <PageHeader title={t('reports.monthly.title')} subtitle={t('reports.monthly.explain')} />
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="max-w-xs">
-          <TextField
-            type="month"
-            label={t('reports.month')}
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-          />
-        </div>
-        <Button
-          variant="secondary"
-          disabled={!data || busy !== null}
-          onClick={() => void download('pdf')}
-        >
-          {busy === 'pdf' ? t('reports.preparing') : t('reports.downloadPdf')}
-        </Button>
-        <Button
-          variant="secondary"
-          disabled={!data || busy !== null}
-          onClick={() => void download('xlsx')}
-        >
-          {busy === 'xlsx' ? t('reports.preparing') : t('reports.downloadExcel')}
-        </Button>
-      </div>
+      <FilterBar
+        columns="lg:grid-cols-[13rem]"
+        footer={<MonthPresets value={month} onChange={setMonth} />}
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              disabled={!data || busy !== null}
+              onClick={() => void download('pdf')}
+            >
+              {busy === 'pdf' ? t('reports.preparing') : t('reports.downloadPdf')}
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={!data || busy !== null}
+              onClick={() => void download('xlsx')}
+            >
+              {busy === 'xlsx' ? t('reports.preparing') : t('reports.downloadExcel')}
+            </Button>
+          </>
+        }
+      >
+        <TextField
+          type="month"
+          label={t('reports.month')}
+          value={month}
+          onChange={(e) => setMonth(e.target.value)}
+        />
+      </FilterBar>
       {downloadError !== null && <Alert tone="error">{errorMessage(downloadError)}</Alert>}
       {report.isError && <Alert tone="error">{errorMessage(report.error)}</Alert>}
       {report.isPending && month && <p className="text-sm text-slate-600">{t('common.loading')}</p>}

@@ -1,5 +1,5 @@
 // Queries and mutations for members and households (BR-MEM-01 to BR-MEM-09).
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { api, unwrap, type Schemas } from '../../api/client'
 
@@ -189,6 +189,21 @@ export function useChurches() {
 }
 
 /** Members whose name, number or phone match, with one of these statuses (a picker). */
+/** Members for a drop-down: the first ones by name when `q` is empty, else the matches. */
+export function useMemberOptions(q: string, statuses: MembershipStatus[], enabled: boolean) {
+  return useQuery({
+    queryKey: ['members', 'options', q, statuses],
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/v1/members', {
+          params: { query: { q: q || undefined, status: statuses, page_size: 20 } },
+        }),
+      ),
+    enabled,
+    placeholderData: keepPreviousData,
+  })
+}
+
 export function useMemberSearch(q: string, statuses: MembershipStatus[]) {
   return useQuery({
     queryKey: ['members', 'search', q, statuses],

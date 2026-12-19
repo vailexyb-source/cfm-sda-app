@@ -114,7 +114,7 @@ describe('Watumiaji', () => {
     expect(api.callsTo('GET /api/v1/users')[0].url).toContain('active=true')
 
     await user.selectOptions(screen.getByLabelText('Jukumu'), 'TREASURER')
-    await user.selectOptions(screen.getByLabelText('Hali'), 'all')
+    await user.click(screen.getByRole('radio', { name: 'Zote' }))
     await waitFor(() => {
       const last = new URL(api.callsTo('GET /api/v1/users').at(-1)!.url).searchParams
       expect(last.get('role')).toBe('TREASURER')

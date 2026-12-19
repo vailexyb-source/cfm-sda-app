@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { DateRangeFields, FilterBar, RangePresets } from '../../components/ui/FilterBar'
+import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { Select } from '../../components/ui/Select'
-import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
-import { todayIso } from '../../lib/format'
+import { presetRange } from '../../lib/periods'
 import { useHouseholdChoices, useMember, type MembershipStatus } from '../members/api'
 import { useEnumOptions } from '../members/labels'
 import { MemberPicker } from '../members/MemberPicker'
@@ -23,57 +25,51 @@ import {
   type MemberStatus,
 } from './lists'
 
-function thisYear() {
-  const year = todayIso().slice(0, 4)
-  return { from: `${year}-01-01`, to: `${year}-12-31` }
-}
+const thisYear = () => presetRange('thisYear')
 
-function Period({
-  value,
-  onChange,
+/** The filter card (with the downloads at its end) and the report under it. */
+function ReportScreen({
+  source,
+  fields,
+  columns,
+  footer,
+  empty,
 }: {
-  value: { from: string; to: string }
-  onChange: (next: { from: string; to: string }) => void
+  source: ListSource | null
+  fields: ReactNode
+  columns?: string
+  footer?: ReactNode
+  empty?: ReactNode
 }) {
   const { t } = useTranslation()
-  return (
-    <>
-      <div className="w-44">
-        <TextField
-          type="date"
-          label={t('reports.lists.from')}
-          value={value.from}
-          onChange={(e) => onChange({ ...value, from: e.target.value })}
-        />
-      </div>
-      <div className="w-44">
-        <TextField
-          type="date"
-          label={t('reports.lists.to')}
-          value={value.to}
-          onChange={(e) => onChange({ ...value, to: e.target.value })}
-        />
-      </div>
-    </>
-  )
-}
-
-function Body({ source }: { source: ListSource }) {
-  const { t } = useTranslation()
   const errorMessage = useErrorMessage()
-  const report = useListReport(source)
+  const report = useListReport(source ?? { kind: 'own', query: {} }, source !== null)
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <ListDownloads
-          source={source}
-          name={report.data?.report ?? 'ripoti'}
-          disabled={!report.data}
-        />
-      </div>
-      {report.isError && <Alert tone="error">{errorMessage(report.error)}</Alert>}
-      {report.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
-      {report.data && <ListReportView report={report.data} />}
+      <FilterBar
+        columns={columns}
+        footer={footer}
+        actions={
+          source && (
+            <ListDownloads
+              source={source}
+              name={report.data?.report ?? 'ripoti'}
+              disabled={!report.data}
+            />
+          )
+        }
+      >
+        {fields}
+      </FilterBar>
+      {source === null ? (
+        empty
+      ) : (
+        <>
+          {report.isError && <Alert tone="error">{errorMessage(report.error)}</Alert>}
+          {report.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
+          {report.data && <ListReportView report={report.data} />}
+        </>
+      )}
     </>
   )
 }
@@ -85,13 +81,13 @@ export function MembershipReportsPage() {
   const [status, setStatus] = useState<MemberStatus>('ACTIVE')
   const [period, setPeriod] = useState(thisYear)
   const statuses = useEnumOptions('status', MEMBER_STATUSES)
-  const source: ListSource =
-    type === 'register'
-      ? { kind: 'membership', query: { type, status } }
-      : {
-          kind: 'membership',
-          query: { type, date_from: period.from || undefined, date_to: period.to || undefined },
-        }
+  const register = type === 'register'
+  const source: ListSource = register
+    ? { kind: 'membership', query: { type, status } }
+    : {
+        kind: 'membership',
+        query: { type, date_from: period.from || undefined, date_to: period.to || undefined },
+      }
 
   return (
     <>
@@ -99,32 +95,34 @@ export function MembershipReportsPage() {
         title={t('reports.lists.membershipTitle')}
         subtitle={t('reports.lists.explain')}
       />
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="w-56">
-          <Select
-            label={t('reports.lists.type')}
-            value={type}
-            options={MEMBERSHIP_REPORTS.map((value) => ({
-              value,
-              label: t(`reports.lists.membership.${value}`),
-            }))}
-            onChange={(e) => setType(e.target.value as MembershipReport)}
-          />
-        </div>
-        {type === 'register' ? (
-          <div className="w-56">
+      <ReportScreen
+        source={source}
+        columns="lg:grid-cols-3"
+        footer={!register && <RangePresets value={period} onChange={setPeriod} />}
+        fields={
+          <>
             <Select
-              label={t('reports.lists.status')}
-              value={status}
-              options={statuses}
-              onChange={(e) => setStatus(e.target.value as MemberStatus)}
+              label={t('reports.lists.type')}
+              value={type}
+              options={MEMBERSHIP_REPORTS.map((value) => ({
+                value,
+                label: t(`reports.lists.membership.${value}`),
+              }))}
+              onChange={(e) => setType(e.target.value as MembershipReport)}
             />
-          </div>
-        ) : (
-          <Period value={period} onChange={setPeriod} />
-        )}
-      </div>
-      <Body source={source} />
+            {register ? (
+              <Select
+                label={t('reports.lists.status')}
+                value={status}
+                options={statuses}
+                onChange={(e) => setStatus(e.target.value as MemberStatus)}
+              />
+            ) : (
+              <DateRangeFields value={period} onChange={setPeriod} />
+            )}
+          </>
+        }
+      />
     </>
   )
 }
@@ -134,32 +132,36 @@ export function AssetReportsPage() {
   const { t } = useTranslation()
   const [type, setType] = useState<AssetReport>('register')
   const [period, setPeriod] = useState(thisYear)
-  const source: ListSource =
-    type === 'disposed'
-      ? {
-          kind: 'assets',
-          query: { type, date_from: period.from || undefined, date_to: period.to || undefined },
-        }
-      : { kind: 'assets', query: { type } }
+  const disposed = type === 'disposed'
+  const source: ListSource = disposed
+    ? {
+        kind: 'assets',
+        query: { type, date_from: period.from || undefined, date_to: period.to || undefined },
+      }
+    : { kind: 'assets', query: { type } }
 
   return (
     <>
       <PageHeader title={t('reports.lists.assetTitle')} subtitle={t('reports.lists.explain')} />
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="w-64">
-          <Select
-            label={t('reports.lists.type')}
-            value={type}
-            options={ASSET_REPORTS.map((value) => ({
-              value,
-              label: t(`reports.lists.assets.${value}`),
-            }))}
-            onChange={(e) => setType(e.target.value as AssetReport)}
-          />
-        </div>
-        {type === 'disposed' && <Period value={period} onChange={setPeriod} />}
-      </div>
-      <Body source={source} />
+      <ReportScreen
+        source={source}
+        columns="lg:grid-cols-3"
+        footer={disposed && <RangePresets value={period} onChange={setPeriod} />}
+        fields={
+          <>
+            <Select
+              label={t('reports.lists.type')}
+              value={type}
+              options={ASSET_REPORTS.map((value) => ({
+                value,
+                label: t(`reports.lists.assets.${value}`),
+              }))}
+              onChange={(e) => setType(e.target.value as AssetReport)}
+            />
+            {disposed && <DateRangeFields value={period} onChange={setPeriod} />}
+          </>
+        }
+      />
     </>
   )
 }
@@ -202,64 +204,77 @@ export function GivingStatementPage() {
         title={t('reports.lists.givingTitle')}
         subtitle={t('reports.lists.givingExplain')}
       />
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="w-44">
-          <Select
-            label={t('reports.lists.giver')}
-            value={kind}
-            options={[
-              { value: 'member', label: t('reports.lists.giverMember') },
-              { value: 'household', label: t('reports.lists.giverHousehold') },
-            ]}
-            onChange={(e) => {
-              setKind(e.target.value as GiverKind)
-              choose(null)
-            }}
-          />
-        </div>
-        <div className="w-72">
-          {kind === 'member' ? (
-            <MemberPicker
-              label={t('reports.lists.member')}
-              statuses={ANY_STATUS}
-              value={
-                memberId && member.data
-                  ? { id: memberId, name: member.data.full_name, member_no: member.data.member_no }
-                  : null
-              }
-              onChange={(m) => choose(m ? { member_id: m.id } : null)}
-            />
-          ) : (
-            <Select
-              label={t('reports.lists.household')}
-              placeholder={t('reports.lists.chooseHousehold')}
-              value={householdId ? String(householdId) : ''}
-              options={(households.data?.items ?? []).map((h) => ({
-                value: String(h.id),
-                label: h.name,
-              }))}
-              onChange={(e) =>
-                choose(e.target.value ? { household_id: Number(e.target.value) } : null)
-              }
-            />
-          )}
-        </div>
-        <Period value={period} onChange={setPeriod} />
-      </div>
-      {chosen ? (
-        <Body
-          source={{
+      <ReportScreen
+        source={
+          chosen && {
             kind: 'giving',
             query: {
               ...chosen,
               date_from: period.from || undefined,
               date_to: period.to || undefined,
             },
-          }}
-        />
-      ) : (
-        <p className="text-sm text-slate-600">{t('reports.lists.chooseGiver')}</p>
-      )}
+          }
+        }
+        columns="lg:grid-cols-[13rem_minmax(16rem,1fr)_11rem_11rem]"
+        footer={
+          <RangePresets
+            value={period}
+            onChange={setPeriod}
+            presets={['thisMonth', 'thisYear', 'lastYear']}
+          />
+        }
+        empty={
+          <EmptyState title={t('reports.lists.chooseGiverTitle')}>
+            {t('reports.lists.chooseGiver')}
+          </EmptyState>
+        }
+        fields={
+          <>
+            <SegmentedControl
+              label={t('reports.lists.giver')}
+              value={kind}
+              options={[
+                { value: 'member', label: t('reports.lists.giverMember') },
+                { value: 'household', label: t('reports.lists.giverHousehold') },
+              ]}
+              onChange={(next) => {
+                setKind(next)
+                choose(null)
+              }}
+            />
+            {kind === 'member' ? (
+              <MemberPicker
+                label={t('reports.lists.member')}
+                statuses={ANY_STATUS}
+                value={
+                  memberId && member.data
+                    ? {
+                        id: memberId,
+                        name: member.data.full_name,
+                        member_no: member.data.member_no,
+                      }
+                    : null
+                }
+                onChange={(m) => choose(m ? { member_id: m.id } : null)}
+              />
+            ) : (
+              <Select
+                label={t('reports.lists.household')}
+                placeholder={t('reports.lists.chooseHousehold')}
+                value={householdId ? String(householdId) : ''}
+                options={(households.data?.items ?? []).map((h) => ({
+                  value: String(h.id),
+                  label: h.name,
+                }))}
+                onChange={(e) =>
+                  choose(e.target.value ? { household_id: Number(e.target.value) } : null)
+                }
+              />
+            )}
+            <DateRangeFields value={period} onChange={setPeriod} />
+          </>
+        }
+      />
     </>
   )
 }
@@ -274,14 +289,14 @@ export function MyGivingPage() {
         title={t('reports.lists.myGivingTitle')}
         subtitle={t('reports.lists.myGivingExplain')}
       />
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <Period value={period} onChange={setPeriod} />
-      </div>
-      <Body
+      <ReportScreen
         source={{
           kind: 'own',
           query: { date_from: period.from || undefined, date_to: period.to || undefined },
         }}
+        columns="lg:grid-cols-2"
+        footer={<RangePresets value={period} onChange={setPeriod} />}
+        fields={<DateRangeFields value={period} onChange={setPeriod} />}
       />
     </>
   )

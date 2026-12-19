@@ -1014,7 +1014,8 @@
       "confidential": "SIRI",
       "givingStatement": "Taarifa ya michango",
       "myGivingTitle": "Michango yangu",
-      "myGivingExplain": "Ulichotoa katika kipindi, kama kilivyoandikwa na hazina. Ni wewe tu na wanaotunza hesabu za kanisa wanaoweza kuiona."
+      "myGivingExplain": "Ulichotoa katika kipindi, kama kilivyoandikwa na hazina. Ni wewe tu na wanaotunza hesabu za kanisa wanaoweza kuiona.",
+      "chooseGiverTitle": "Bado hujachagua"
     }
   },
   "periods": {
@@ -1102,7 +1103,8 @@
     "departmentSpent": "Matumizi ya idara tangu {{date}}",
     "departmentBudget": "Bajeti ya idara mwaka huu",
     "budgetLeft": "Bajeti iliyobaki",
-    "noBudget": "Hakuna bajeti iliyoidhinishwa mwaka huu"
+    "noBudget": "Hakuna bajeti iliyoidhinishwa mwaka huu",
+    "show": "Onyesha"
   },
   "vouchers": {
     "title": "Hati za malipo",
@@ -1334,7 +1336,10 @@
   "memberPicker": {
     "change": "Badilisha",
     "matches": "Waumini wanaolingana",
-    "none": "Hakuna anayelingana."
+    "none": "Hakuna anayelingana.",
+    "placeholder": "Tafuta kwa jina, simu au namba",
+    "clear": "Ondoa mshiriki",
+    "searchBy": "Tafuta kwa jina, namba ya simu au namba ya mshiriki."
   },
   "transfers": {
     "title": "Uhamisho",
@@ -1798,5 +1803,13 @@
       "COLUMN_NOTE": "Safu haikutambuliwa",
       "ROW_NOTE": "Kisanduku kimeachwa"
     }
+  },
+  "filters": {
+    "quickPeriods": "Vipindi vya haraka",
+    "thisMonth": "Mwezi huu",
+    "lastMonth": "Mwezi uliopita",
+    "thisYear": "Mwaka huu",
+    "lastYear": "Mwaka jana",
+    "today": "Leo"
   }
 }

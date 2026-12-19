@@ -1014,7 +1014,8 @@
       "confidential": "CONFIDENTIAL",
       "givingStatement": "Giving statement",
       "myGivingTitle": "My giving",
-      "myGivingExplain": "What you gave in the period, as recorded by the treasury. Only you and those who keep the church accounts can see it."
+      "myGivingExplain": "What you gave in the period, as recorded by the treasury. Only you and those who keep the church accounts can see it.",
+      "chooseGiverTitle": "No one chosen yet"
     }
   },
   "periods": {
@@ -1102,7 +1103,8 @@
     "departmentSpent": "Spent by the department since {{date}}",
     "departmentBudget": "Department budget this year",
     "budgetLeft": "Budget left",
-    "noBudget": "No approved budget this year"
+    "noBudget": "No approved budget this year",
+    "show": "Show"
   },
   "vouchers": {
     "title": "Payment vouchers",
@@ -1334,7 +1336,10 @@
   "memberPicker": {
     "change": "Change",
     "matches": "Matching members",
-    "none": "Nobody matches."
+    "none": "Nobody matches.",
+    "placeholder": "Search by name, phone or number",
+    "clear": "Clear the member",
+    "searchBy": "Search by name, phone number or member number."
   },
   "transfers": {
     "title": "Transfers",
@@ -1798,5 +1803,13 @@
       "COLUMN_NOTE": "A column was not recognised",
       "ROW_NOTE": "A cell was left out"
     }
+  },
+  "filters": {
+    "quickPeriods": "Quick periods",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "thisYear": "This year",
+    "lastYear": "Last year",
+    "today": "Today"
   }
 }

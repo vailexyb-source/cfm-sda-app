@@ -154,7 +154,7 @@ describe('Baptisms', () => {
     const dialog = screen.getByRole('dialog', { name: 'Ongeza aliyebatizwa' })
     await user.click(within(dialog).getByLabelText('Yupo tayari kwenye rejista'))
     await user.type(within(dialog).getByLabelText('Muumini'), 'Neema')
-    await user.click(await within(dialog).findByRole('button', { name: /Neema Mushi/ }))
+    await user.click(await within(dialog).findByRole('option', { name: /Neema Mushi/ }))
     const search = new URL(api.callsTo('GET /api/v1/members').at(-1)!.url).searchParams
     expect(search.getAll('status')).toEqual(['NON_MEMBER', 'INACTIVE', 'REMOVED'])
     await user.click(within(dialog).getByRole('button', { name: 'Ongeza' }))

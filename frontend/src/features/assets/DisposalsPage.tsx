@@ -5,8 +5,8 @@ import { Link } from 'react-router'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
-import { Select } from '../../components/ui/Select'
-import { TextField } from '../../components/ui/TextField'
+import { DateRangeFields, FilterBar, RangePresets } from '../../components/ui/FilterBar'
+import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatMoney, todayIso } from '../../lib/format'
 import { useEnumLabel } from '../members/labels'
@@ -51,33 +51,28 @@ export function DisposalsPage() {
           ← {t('assets.all')}
         </Link>
       </p>
-      <div className="mb-4 flex flex-wrap items-end gap-4">
-        <Select
+      <FilterBar
+        columns="lg:grid-cols-[minmax(16rem,22rem)_11rem_11rem]"
+        footer={view === 'done' && <RangePresets value={period} onChange={setPeriod} />}
+      >
+        <SegmentedControl
           label={t('disposals.show')}
           value={view}
-          onChange={(e) => setView(e.target.value as View)}
+          onChange={setView}
           options={[
             { value: 'open', label: t('disposals.inProgress') },
             { value: 'done', label: t('disposals.completedInPeriod') },
           ]}
         />
         {view === 'done' && (
-          <>
-            <TextField
-              label={t('baptisms.from')}
-              type="date"
-              value={period.from}
-              onChange={(e) => setPeriod({ ...period, from: e.target.value })}
-            />
-            <TextField
-              label={t('baptisms.to')}
-              type="date"
-              value={period.to}
-              onChange={(e) => setPeriod({ ...period, to: e.target.value })}
-            />
-          </>
+          <DateRangeFields
+            value={period}
+            onChange={setPeriod}
+            fromLabel={t('baptisms.from')}
+            toLabel={t('baptisms.to')}
+          />
         )}
-      </div>
+      </FilterBar>
       {disposals.isError && <Alert tone="error">{errorMessage(disposals.error)}</Alert>}
       {disposals.data && (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { DateRangeFields, FilterBar, RangePresets } from '../../components/ui/FilterBar'
 import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
@@ -103,70 +104,61 @@ export function AuditLogPage() {
           <Alert tone="error">{errorMessage(downloadError)}</Alert>
         </div>
       )}
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="w-56">
-          <Select
-            label={t('auditLog.user')}
-            placeholder={t('auditLog.anyone')}
-            value={filters.user}
-            options={(facets.data?.users ?? []).map((u) => ({
-              value: String(u.id),
-              label: `${u.full_name} (${u.username})`,
-            }))}
-            onChange={(e) => set({ user: e.target.value })}
+      <FilterBar
+        columns="lg:grid-cols-6"
+        actions={
+          <Button variant="secondary" onClick={() => set(NONE)}>
+            {t('auditLog.clear')}
+          </Button>
+        }
+        footer={
+          <RangePresets
+            value={{ from: filters.from, to: filters.to }}
+            onChange={(range) => set(range)}
           />
-        </div>
-        <div className="w-48">
-          <Select
-            label={t('auditLog.action')}
-            placeholder={t('auditLog.anyAction')}
-            value={filters.action}
-            options={(facets.data?.actions ?? []).map((a) => ({
-              value: a,
-              label: labels.action(a),
-            }))}
-            onChange={(e) => set({ action: e.target.value })}
-          />
-        </div>
-        <div className="w-52">
-          <Select
-            label={t('auditLog.type')}
-            placeholder={t('auditLog.anyType')}
-            value={filters.type}
-            options={(facets.data?.entity_types ?? []).map((x) => ({
-              value: x,
-              label: labels.type(x),
-            }))}
-            onChange={(e) => set({ type: e.target.value })}
-          />
-        </div>
-        <div className="w-28">
-          <TextField
-            label={t('auditLog.recordId')}
-            value={filters.id}
-            onChange={(e) => set({ id: e.target.value })}
-          />
-        </div>
-        <div className="w-40">
-          <TextField
-            type="date"
-            label={t('reports.lists.from')}
-            value={filters.from}
-            onChange={(e) => set({ from: e.target.value })}
-          />
-        </div>
-        <div className="w-40">
-          <TextField
-            type="date"
-            label={t('reports.lists.to')}
-            value={filters.to}
-            onChange={(e) => set({ to: e.target.value })}
-          />
-        </div>
-        <Button variant="secondary" onClick={() => set(NONE)}>
-          {t('auditLog.clear')}
-        </Button>
-      </div>
+        }
+      >
+        <Select
+          label={t('auditLog.user')}
+          placeholder={t('auditLog.anyone')}
+          value={filters.user}
+          options={(facets.data?.users ?? []).map((u) => ({
+            value: String(u.id),
+            label: `${u.full_name} (${u.username})`,
+          }))}
+          onChange={(e) => set({ user: e.target.value })}
+        />
+        <Select
+          label={t('auditLog.action')}
+          placeholder={t('auditLog.anyAction')}
+          value={filters.action}
+          options={(facets.data?.actions ?? []).map((a) => ({
+            value: a,
+            label: labels.action(a),
+          }))}
+          onChange={(e) => set({ action: e.target.value })}
+        />
+        <Select
+          label={t('auditLog.type')}
+          placeholder={t('auditLog.anyType')}
+          value={filters.type}
+          options={(facets.data?.entity_types ?? []).map((x) => ({
+            value: x,
+            label: labels.type(x),
+          }))}
+          onChange={(e) => set({ type: e.target.value })}
+        />
+        <TextField
+          label={t('auditLog.recordId')}
+          value={filters.id}
+          inputMode="numeric"
+          onChange={(e) => set({ id: e.target.value })}
+        />
+        <DateRangeFields
+          value={{ from: filters.from, to: filters.to }}
+          onChange={(range) => set(range)}
+        />
+      </FilterBar>
 
       {log.isError && <Alert tone="error">{errorMessage(log.error)}</Alert>}
       {log.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}

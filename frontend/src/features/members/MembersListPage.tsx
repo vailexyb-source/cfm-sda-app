@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
@@ -7,8 +7,9 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Pagination } from '../../components/ui/Pagination'
+import { FilterBar } from '../../components/ui/FilterBar'
+import { SearchField } from '../../components/ui/SearchField'
 import { Select } from '../../components/ui/Select'
-import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { exportMembers, PAGE_SIZE, useMembers, type MemberQuery } from './api'
 import { AGE_BANDS, GENDERS, STATUSES, useEnumLabel, useEnumOptions } from './labels'
@@ -51,10 +52,7 @@ export function MembersListPage() {
   const genderOptions = useEnumOptions('gender', GENDERS)
   const ageOptions = useEnumOptions('ageBand', AGE_BANDS)
 
-  const onSearch = (event: FormEvent) => {
-    event.preventDefault()
-    update({ q: search.trim() })
-  }
+  const onSearch = () => update({ q: search.trim() })
 
   const onExport = async () => {
     setExportError(null)
@@ -89,20 +87,15 @@ export function MembersListPage() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <form role="search" onSubmit={onSearch} className="flex items-end gap-2">
-          <TextField
-            label={t('members.search')}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('members.searchHint')}
-            className="w-72"
-          />
-          <Button type="submit" variant="secondary">
-            {t('common.search')}
-          </Button>
-        </form>
+      <FilterBar columns="lg:grid-cols-5">
+        <SearchField
+          label={t('members.search')}
+          value={search}
+          onChange={setSearch}
+          onSubmit={onSearch}
+          placeholder={t('members.searchHint')}
+          className="sm:col-span-2"
+        />
         <Select
           label={t('member.fields.membership_status')}
           placeholder={t('common.all')}
@@ -124,7 +117,7 @@ export function MembersListPage() {
           value={query.age_band ?? ''}
           onChange={(e) => update({ age_band: e.target.value })}
         />
-      </div>
+      </FilterBar>
 
       {exportError !== null && (
         <div className="mb-4">

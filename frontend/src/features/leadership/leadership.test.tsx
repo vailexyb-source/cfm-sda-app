@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
@@ -140,9 +140,11 @@ describe('Leadership', () => {
     expect(api.callsTo('POST /api/v1/leadership-terms/3/appointments')).toHaveLength(0)
 
     await user.type(within(dialog).getByLabelText('Muumini'), 'Bar')
-    await user.click(await within(dialog).findByRole('button', { name: /Baraka Mushi/ }))
-    const search = new URL(api.callsTo('GET /api/v1/members').at(-1)!.url).searchParams
-    expect([search.get('q'), search.get('status')]).toEqual(['Bar', 'ACTIVE'])
+    await waitFor(() => {
+      const search = new URL(api.callsTo('GET /api/v1/members').at(-1)!.url).searchParams
+      expect([search.get('q'), search.get('status')]).toEqual(['Bar', 'ACTIVE'])
+    })
+    await user.click(await within(dialog).findByRole('option', { name: /Baraka Mushi/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Weka' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -190,7 +192,7 @@ describe('Leadership', () => {
     expect(api.callsTo('POST /api/v1/appointments/7/end')).toHaveLength(0)
 
     await user.type(within(dialog).getByLabelText('Anayemrithi'), 'Nee')
-    await user.click(await within(dialog).findByRole('button', { name: /Neema Kimaro/ }))
+    await user.click(await within(dialog).findByRole('option', { name: /Neema Kimaro/ }))
     await user.type(within(dialog).getByLabelText('Sababu'), 'Amehamia Arusha')
     await user.clear(within(dialog).getByLabelText('Siku yake ya mwisho'))
     await user.type(within(dialog).getByLabelText('Siku yake ya mwisho'), '2027-03-31')

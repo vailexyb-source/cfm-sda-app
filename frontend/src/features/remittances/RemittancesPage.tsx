@@ -7,6 +7,7 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { ReasonDialog } from '../../components/ui/ReasonDialog'
+import { FilterBar, MonthPresets } from '../../components/ui/FilterBar'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
@@ -55,7 +56,18 @@ export function RemittancesPage() {
           </Link>
         }
       />
-      <div className="mb-4">
+      <FilterBar
+        columns="lg:grid-cols-[13rem]"
+        footer={
+          <MonthPresets
+            value={month}
+            onChange={(next) => {
+              setMonth(next)
+              setRecorded('')
+            }}
+          />
+        }
+      >
         <TextField
           type="month"
           label={t('remittances.month')}
@@ -65,9 +77,8 @@ export function RemittancesPage() {
             setMonth(e.target.value)
             setRecorded('')
           }}
-          className="w-48"
         />
-      </div>
+      </FilterBar>
       {owed.isError && <Alert tone="error">{errorMessage(owed.error)}</Alert>}
       {owed.data && (
         <>

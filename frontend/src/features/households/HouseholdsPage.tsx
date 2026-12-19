@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 
@@ -7,7 +7,8 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Pagination } from '../../components/ui/Pagination'
-import { TextField } from '../../components/ui/TextField'
+import { FilterBar, FilterCheckbox } from '../../components/ui/FilterBar'
+import { SearchField } from '../../components/ui/SearchField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { PAGE_SIZE, useHouseholds } from '../members/api'
 import { HouseholdDialog } from './HouseholdDialog'
@@ -25,8 +26,7 @@ export function HouseholdsPage() {
   const closeDialog = useCallback(() => setCreating(false), [])
   const households = useHouseholds({ q: q || undefined, include_inactive: includeInactive, page })
 
-  const onSearch = (event: FormEvent) => {
-    event.preventDefault()
+  const onSearch = () => {
     setQ(search.trim())
     setPage(1)
   }
@@ -46,31 +46,23 @@ export function HouseholdsPage() {
         />
       )}
 
-      <div className="mb-4 flex flex-wrap items-end gap-3">
-        <form role="search" onSubmit={onSearch} className="flex items-end gap-2">
-          <TextField
-            label={t('households.search')}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-72"
-          />
-          <Button type="submit" variant="secondary">
-            {t('common.search')}
-          </Button>
-        </form>
-        <label className="flex items-center gap-2 pb-2 text-sm">
-          <input
-            type="checkbox"
-            checked={includeInactive}
-            onChange={(e) => {
-              setIncludeInactive(e.target.checked)
-              setPage(1)
-            }}
-          />
-          {t('households.showInactive')}
-        </label>
-      </div>
+      <FilterBar columns="lg:grid-cols-4">
+        <SearchField
+          label={t('households.search')}
+          value={search}
+          onChange={setSearch}
+          onSubmit={onSearch}
+          className="sm:col-span-2"
+        />
+        <FilterCheckbox
+          label={t('households.showInactive')}
+          checked={includeInactive}
+          onChange={(checked) => {
+            setIncludeInactive(checked)
+            setPage(1)
+          }}
+        />
+      </FilterBar>
 
       {households.isError && <Alert tone="error">{errorMessage(households.error)}</Alert>}
       {households.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}

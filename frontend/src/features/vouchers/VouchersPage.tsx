@@ -6,9 +6,9 @@ import { useCan } from '../../auth/context'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { DateRangeFields, FilterBar, RangePresets } from '../../components/ui/FilterBar'
 import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
-import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatMoney } from '../../lib/format'
 import { useEnumOptions } from '../members/labels'
@@ -41,37 +41,40 @@ export function VouchersPage() {
       {creating && (
         <NewVoucherDialog onClose={closeNew} onCreated={(id) => void navigate(`/vouchers/${id}`)} />
       )}
-      <div className="mb-4 flex flex-wrap items-end gap-4">
+      <FilterBar
+        columns="lg:grid-cols-[16rem_11rem_11rem]"
+        footer={
+          <RangePresets
+            value={{ from: fromDate, to: toDate }}
+            onChange={(range) => {
+              setFromDate(range.from)
+              setToDate(range.to)
+              setPage(1)
+            }}
+          />
+        }
+      >
         <Select
           label={t('vouchers.status')}
           placeholder={t('common.all')}
           options={statusOptions}
           value={status}
-          className="w-48"
           onChange={(e) => {
             setStatus(e.target.value as VoucherStatus | '')
             setPage(1)
           }}
         />
-        <TextField
-          type="date"
-          label={t('vouchers.from')}
-          value={fromDate}
-          onChange={(e) => {
-            setFromDate(e.target.value)
+        <DateRangeFields
+          value={{ from: fromDate, to: toDate }}
+          fromLabel={t('vouchers.from')}
+          toLabel={t('vouchers.to')}
+          onChange={(range) => {
+            setFromDate(range.from)
+            setToDate(range.to)
             setPage(1)
           }}
         />
-        <TextField
-          type="date"
-          label={t('vouchers.to')}
-          value={toDate}
-          onChange={(e) => {
-            setToDate(e.target.value)
-            setPage(1)
-          }}
-        />
-      </div>
+      </FilterBar>
       {vouchers.isError && <Alert tone="error">{errorMessage(vouchers.error)}</Alert>}
       {vouchers.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
       {vouchers.data && (

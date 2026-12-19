@@ -6,6 +6,7 @@ import { useCan } from '../../auth/context'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { FilterBar } from '../../components/ui/FilterBar'
 import { Pagination } from '../../components/ui/Pagination'
 import { ReasonDialog } from '../../components/ui/ReasonDialog'
 import { Select } from '../../components/ui/Select'
@@ -64,9 +65,8 @@ export function DepositsPage() {
           onClose={closeVoid}
         />
       )}
-      <div className="mb-4 flex flex-wrap gap-4">
+      <FilterBar columns="lg:grid-cols-4">
         <Select
-          className="w-64"
           label={t('finance.fundType')}
           placeholder={t('common.all')}
           options={fundOptions}
@@ -77,7 +77,6 @@ export function DepositsPage() {
           }}
         />
         <Select
-          className="w-48"
           label={t('receipts.status')}
           placeholder={t('common.all')}
           options={statusOptions}
@@ -87,7 +86,7 @@ export function DepositsPage() {
             setPage(1)
           }}
         />
-      </div>
+      </FilterBar>
       {deposits.isError && <Alert tone="error">{errorMessage(deposits.error)}</Alert>}
       {deposits.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
       {deposits.data && (

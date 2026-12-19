@@ -6,8 +6,9 @@ import { useCan } from '../../auth/context'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { FilterBar, FilterCheckbox } from '../../components/ui/FilterBar'
+import { SearchField } from '../../components/ui/SearchField'
 import { Select } from '../../components/ui/Select'
-import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatMoney } from '../../lib/format'
 import { useEnumLabel, useEnumOptions } from '../members/labels'
@@ -66,12 +67,8 @@ export function AssetsPage() {
         }
       />
       {creating && <AssetFormDialog asset={null} onClose={() => setCreating(false)} />}
-      <div className="mb-4 flex flex-wrap items-end gap-4">
-        <TextField
-          label={t('assets.search')}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
+      <FilterBar columns="lg:grid-cols-4">
+        <SearchField label={t('assets.search')} value={text} onChange={setText} />
         <Select
           label={t('assets.category')}
           value={category}
@@ -87,15 +84,12 @@ export function AssetsPage() {
           onChange={(e) => setStatus(e.target.value)}
           options={[{ value: '', label: t('assets.inUse') }, ...statusOptions]}
         />
-        <label className="flex items-center gap-2 pb-2 text-sm">
-          <input
-            type="checkbox"
-            checked={expiring}
-            onChange={(e) => setExpiring(e.target.checked)}
-          />
-          {t('assets.expiringOnly', { count: alertDays })}
-        </label>
-      </div>
+        <FilterCheckbox
+          label={t('assets.expiringOnly', { count: alertDays })}
+          checked={expiring}
+          onChange={setExpiring}
+        />
+      </FilterBar>
       {assets.isError && <Alert tone="error">{errorMessage(assets.error)}</Alert>}
       {assets.data && (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">

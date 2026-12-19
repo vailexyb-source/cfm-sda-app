@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
+import { FilterBar, MonthPresets } from '../../components/ui/FilterBar'
 import { TextField } from '../../components/ui/TextField'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
 import { formatDate, formatMoney, todayIso } from '../../lib/format'
@@ -34,14 +35,17 @@ export function CollectedVsBankedPage() {
           </>
         }
       />
-      <div className="mb-4 max-w-xs">
+      <FilterBar
+        columns="lg:grid-cols-[13rem]"
+        footer={<MonthPresets value={month} onChange={setMonth} />}
+      >
         <TextField
           type="month"
           label={t('banking.month')}
           value={month}
           onChange={(e) => setMonth(e.target.value)}
         />
-      </div>
+      </FilterBar>
       {report.isError && <Alert tone="error">{errorMessage(report.error)}</Alert>}
       {report.isPending && month && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
       {data && (

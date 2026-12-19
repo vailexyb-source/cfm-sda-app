@@ -7,6 +7,8 @@ import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
+import { FilterBar, FilterCheckbox } from '../../components/ui/FilterBar'
+import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { Select } from '../../components/ui/Select'
 import { TextArea } from '../../components/ui/TextArea'
 import { TextField } from '../../components/ui/TextField'
@@ -45,26 +47,25 @@ export function TransfersPage() {
         }
       />
       {creating && <NewTransferDialog direction={creating} onClose={() => setCreating(null)} />}
-      <div className="mb-4 flex flex-wrap items-end gap-4">
-        <Select
+      <FilterBar columns="lg:grid-cols-[minmax(18rem,26rem)_auto]">
+        <SegmentedControl<Direction | ''>
           label={t('transfers.direction')}
           value={direction}
-          onChange={(e) => setDirection(e.target.value as Direction | '')}
+          onChange={setDirection}
           options={[
             { value: '', label: t('common.all') },
             { value: 'OUT', label: label('direction', 'OUT') },
             { value: 'IN', label: label('direction', 'IN') },
           ]}
         />
-        <label className="flex items-center gap-2 pb-2 text-sm">
-          <input
-            type="checkbox"
+        <div className="lg:justify-self-start">
+          <FilterCheckbox
+            label={t('transfers.openOnly')}
             checked={openOnly}
-            onChange={(e) => setOpenOnly(e.target.checked)}
+            onChange={setOpenOnly}
           />
-          {t('transfers.openOnly')}
-        </label>
-      </div>
+        </div>
+      </FilterBar>
       {transfers.isError && <Alert tone="error">{errorMessage(transfers.error)}</Alert>}
       {transfers.data && (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">

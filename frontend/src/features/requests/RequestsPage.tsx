@@ -6,6 +6,7 @@ import { useCan } from '../../auth/context'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
+import { FilterBar } from '../../components/ui/FilterBar'
 import { Pagination } from '../../components/ui/Pagination'
 import { Select } from '../../components/ui/Select'
 import { useErrorMessage } from '../../hooks/useErrorMessage'
@@ -49,39 +50,45 @@ export function RequestsPage() {
           onCreated={(id) => void navigate(`/fund-requests/${id}`)}
         />
       )}
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-        <div role="tablist" aria-label={t('requests.title')} className="flex gap-1">
-          {VIEWS.map((v) => (
-            <button
-              key={v}
-              role="tab"
-              aria-selected={view === v}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
-                view === v
-                  ? 'bg-brand-700 text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100'
-              }`}
-              onClick={() => {
-                setParams({ view: v })
-                setPage(1)
-              }}
-            >
-              {t(`requests.views.${v}`)}
-            </button>
-          ))}
+      <FilterBar columns="lg:grid-cols-[1fr_16rem]">
+        <div>
+          <p className="block text-sm font-medium text-slate-700">{t('requests.show')}</p>
+          <div
+            role="tablist"
+            aria-label={t('requests.title')}
+            className="mt-1 flex w-full rounded-md border border-slate-300 bg-slate-100 p-0.5 shadow-sm sm:w-fit"
+          >
+            {VIEWS.map((v) => (
+              <button
+                key={v}
+                role="tab"
+                aria-selected={view === v}
+                className={`focus-visible:outline-brand-600 flex-1 rounded px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 sm:flex-none ${
+                  view === v
+                    ? 'text-brand-900 bg-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+                onClick={() => {
+                  setParams({ view: v })
+                  setPage(1)
+                }}
+              >
+                {t(`requests.views.${v}`)}
+              </button>
+            ))}
+          </div>
         </div>
         <Select
           label={t('requests.status')}
           placeholder={t('common.all')}
           options={statusOptions}
           value={status}
-          className="w-56"
           onChange={(e) => {
             setStatus(e.target.value as RequestStatus | '')
             setPage(1)
           }}
         />
-      </div>
+      </FilterBar>
       {requests.isError && <Alert tone="error">{errorMessage(requests.error)}</Alert>}
       {requests.isPending && <p className="text-sm text-slate-600">{t('common.loading')}</p>}
       {requests.data && (

@@ -94,7 +94,7 @@ describe('Transfers', () => {
     expect(api.callsTo('POST /api/v1/transfers/out')).toHaveLength(0)
 
     await user.type(within(dialog).getByLabelText('Muumini'), 'Anna')
-    await user.click(await within(dialog).findByRole('button', { name: /Anna Mollel/ }))
+    await user.click(await within(dialog).findByRole('option', { name: /Anna Mollel/ }))
     const search = new URL(api.callsTo('GET /api/v1/members').at(-1)!.url).searchParams
     expect(search.getAll('status')).toEqual(['ACTIVE'])
     await user.selectOptions(

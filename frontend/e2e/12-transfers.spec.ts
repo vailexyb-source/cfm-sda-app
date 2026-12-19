@@ -23,7 +23,7 @@ test('the clerk takes a transfer out from request to completion', async ({ page 
   await page.getByRole('button', { name: 'Transfer out' }).click()
   const dialog = page.getByRole('dialog', { name: 'Transfer out' })
   await dialog.getByLabel('Member').fill('Kilonzo')
-  await dialog.getByRole('button', { name: /Yusufu Kilonzo/ }).click()
+  await dialog.getByRole('option', { name: /Yusufu Kilonzo/ }).click()
   await dialog.getByRole('button', { name: 'Church not on the list?' }).click()
   await dialog.getByLabel('Church name').fill('Ngarenaro')
   await dialog.getByLabel('District').fill('Arusha')
