@@ -64,13 +64,24 @@ export async function signIn(page: Page, key: UserKey) {
 }
 
 export async function signOut(page: Page) {
+  await page.getByRole('button', { name: /^My account:/ }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
 }
 
+/** The main menu with every group opened, so each link the user may use is in view. */
+export async function mainMenu(page: Page) {
+  const nav = page.getByRole('navigation', { name: 'Main menu' })
+  await expect(nav).toBeVisible()
+  const closed = nav.getByRole('button', { expanded: false })
+  while ((await closed.count()) > 0) await closed.first().click()
+  return nav
+}
+
 /** Navigates with the main menu, as a user would. */
 export async function openMenu(page: Page, name: string) {
-  await page.getByRole('navigation', { name: 'Main menu' }).getByRole('link', { name }).click()
+  const nav = await mainMenu(page)
+  await nav.getByRole('link', { name }).click()
 }
 
 /** The Saturday on or before today (in Tanzania), as yyyy-mm-dd. */

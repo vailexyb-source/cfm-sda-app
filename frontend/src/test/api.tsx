@@ -1,6 +1,6 @@
 // Test helpers: a fake API behind fetch, and the whole app rendered at a path.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { vi } from 'vitest'
 
@@ -89,4 +89,16 @@ export function renderApp(path = '/') {
     </QueryClientProvider>,
   )
   return { router }
+}
+
+/**
+ * The main menu with every group opened, so a test sees each link the user may use
+ * (and can be sure a link it expects to be missing is not just inside a closed group).
+ */
+export async function findMainMenu(): Promise<HTMLElement> {
+  const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+  for (const group of within(nav).queryAllByRole('button', { expanded: false })) {
+    fireEvent.click(group)
+  }
+  return nav
 }

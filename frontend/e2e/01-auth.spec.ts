@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { signIn, signOut, totp, inEnglish, user } from './support.ts'
+import { mainMenu, signIn, signOut, totp, inEnglish, user } from './support.ts'
 
 test('the sign-in screen is in Kiswahili by default', async ({ page }) => {
   await page.goto('/login')
@@ -60,7 +60,7 @@ test('first sign-in: new password, then two-step setup, then recovery codes', as
 
 test('each role sees only its own menu', async ({ page }) => {
   await signIn(page, 'clerk')
-  const menu = page.getByRole('navigation', { name: 'Main menu' })
+  let menu = await mainMenu(page)
   await expect(menu.getByRole('link', { name: 'Members' })).toBeVisible()
   await expect(menu.getByRole('link', { name: 'Weekly receipts' })).toHaveCount(0)
   await expect(menu.getByRole('link', { name: /Monthly report/ })).toHaveCount(0)
@@ -68,6 +68,7 @@ test('each role sees only its own menu', async ({ page }) => {
   await signOut(page)
 
   await signIn(page, 'treasurer')
+  menu = await mainMenu(page)
   await expect(menu.getByRole('link', { name: 'Weekly receipts' })).toBeVisible()
   await expect(menu.getByRole('link', { name: 'Bank deposits' })).toBeVisible()
   await expect(menu.getByRole('link', { name: /Monthly report/ })).toBeVisible()

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
 
 type Permissions = Record<string, number[] | null>
 
@@ -123,7 +123,7 @@ describe('Ripoti za washiriki', () => {
   it('is not offered to a department-limited member reader', async () => {
     mockApi({ ...session({ 'members.read': [6] }) })
     renderApp('/reports/membership')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Ripoti za washiriki' })).toBeNull()
   })
 })
@@ -262,7 +262,7 @@ describe('Michango yangu', () => {
       'GET /api/v1/reports/my-giving': () => json(200, STATEMENT),
     })
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     await userEvent.setup().click(within(nav).getByRole('link', { name: 'Michango yangu' }))
     const summary = await screen.findByRole('region', { name: 'MUHTASARI KWA AINA YA MCHANGO' })
     expect(within(summary).getAllByText('20,000.00')).toHaveLength(2)

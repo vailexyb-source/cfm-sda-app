@@ -2,7 +2,7 @@
 
 | Item | Value |
 |---|---|
-| Last updated | 2026-12-19 |
+| Last updated | 2026-12-20 |
 | Deployment | **Native install** on Ubuntu 24.04 with systemd, **no Docker** (decided 2026-12-07); see [06-Deployment.md](06-Deployment.md) |
 | Current phase | Phases 1–3 built and tested (acceptance with the treasurer pending); after Phase 3: printed lists (step 23) the scheduler with email alerts (step 24) and the board's answers (step 25) done; **Phase 4 started**: opening balances (step 26), member giving statements (step 27), offline receipt drafts (step 28), members seeing their own giving (step 30, first part), user administration (step 31), the audit log screen (step 32) |
 | Working branch | `phase-1/foundation` (ahead of `main`), pushed to GitHub (history rewritten 2026-12-16, D1) |
@@ -332,3 +332,4 @@ Local database testing so far used a portable MariaDB 11.8.10 in a temporary fol
 | 2026-12-20 | Step 29 done: Hazina workbook import (migration 0023): upload, review of dates and givers, import as draft batches checked like any week; G41, G42 and D12 added; e2e spec `22-hazina-import`. |
 | 2026-12-20 | Giving statement screen redesigned: filters in one row in a card, giver as a two-button toggle, quick periods (this month / this year / last year), a searchable member drop-down (name, phone or member number) and an empty state. Member search now also matches part of a phone number and a spaced full number. |
 | 2026-12-20 | The same filter design on every list and report screen: a filter card (`FilterBar`) with the fields in one row and downloads at its end, quick periods (`RangePresets`, `MonthPresets`), two-or-three-way choices as a toggle (`SegmentedControl`), a search box with its button (`SearchField`), field-height checkboxes and status chips. `MemberPicker` is now the searchable drop-down everywhere (forms and dialogs included). |
+| 2026-12-20 | Main menu redesigned: links grouped by work (Membership, Income & banking, Spending, Leadership & assets, Reports, Finance setup, Administration) in groups that open and close; the current page's group opens itself and open groups are remembered. The sidebar narrows to an icon rail (labels on hover, a group's pages in a panel beside it) and remembers it; on phones it slides in from a menu button (there was no menu on phones before). Top bar: notification bell and an account menu (change password, two-step setup, sign out). Icons from `lucide-react`. Tests open the groups first (`findMainMenu`, e2e `mainMenu`); all 52 e2e journeys pass. |

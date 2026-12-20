@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, renderApp, tokens } from '../../test/api'
 
 type Permissions = Record<string, number[] | null>
 
@@ -77,7 +77,7 @@ describe('Mapato na Matumizi dhidi ya Bajeti', () => {
       'GET /api/v1/reports/income-expenditure-budget': () => json(200, REPORT),
     })
     renderApp('/reports/income-expenditure')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).getByRole('link', { name: 'Mapato na Matumizi' })).toBeInTheDocument()
 
     const month = await screen.findByLabelText('Mwezi')
@@ -126,7 +126,7 @@ describe('Mapato na Matumizi dhidi ya Bajeti', () => {
   it('is not offered to a department leader', async () => {
     mockApi({ ...session({ 'reports.financial': [6], 'members.read': null }) })
     renderApp('/reports/income-expenditure')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Mapato na Matumizi' })).not.toBeInTheDocument()
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })

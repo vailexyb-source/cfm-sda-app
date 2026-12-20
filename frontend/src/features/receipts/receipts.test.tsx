@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
 import { draftKey, fingerprint, writeDraft } from '../../lib/drafts'
-import { json, makeMe, mockApi, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, renderApp, tokens } from '../../test/api'
 import { lastSabbath, toGridRow, withTrailingBlank } from './grid'
 
 type Permissions = Record<string, number[] | null>
@@ -146,7 +146,7 @@ describe('batches list', () => {
       'GET /api/v1/batches/6': () => json(200, batch({ id: 6 })),
     })
     const { router } = renderApp('/receipts')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).getByRole('link', { name: 'Michango ya wiki' })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: '05/12/2026' })).toBeInTheDocument()
     expect(screen.getByText('10,000.00')).toBeInTheDocument()
@@ -165,7 +165,7 @@ describe('batches list', () => {
   it('is hidden from those who do not handle receipts', async () => {
     mockApi(session({ 'members.read': null }))
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Michango ya wiki' })).not.toBeInTheDocument()
   })
 })
@@ -333,6 +333,7 @@ describe('rows kept on this device (G25)', () => {
     writeDraft(draftKey(2, 'batch.5'), 'x', [])
     renderApp('/receipts/5')
     await user.type(await screen.findByLabelText('Kwaya, safu 1'), '300')
+    await user.click(screen.getByRole('button', { name: /^Akaunti yangu/ }))
     await user.click(screen.getByRole('button', { name: 'Toka' }))
     await waitFor(() => expect(drafts()).toEqual([draftKey(2, 'batch.5')])) // only user 1's
   })

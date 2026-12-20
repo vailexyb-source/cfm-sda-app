@@ -213,7 +213,8 @@ describe('session end', () => {
       'POST /api/v1/auth/logout': () => new Response(null, { status: 204 }),
     })
     renderApp('/')
-    await user.click(await screen.findByRole('button', { name: 'Toka' }))
+    await user.click(await screen.findByRole('button', { name: /^Akaunti yangu/ }))
+    await user.click(screen.getByRole('button', { name: 'Toka' }))
     expect(await screen.findByRole('heading', { name: 'Ingia' })).toBeInTheDocument()
     expect(api.callsTo('POST /api/v1/auth/logout')).toHaveLength(1)
   })

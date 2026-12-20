@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
 import { suggestUsername } from '../members/username'
 import { sameGrants } from './api'
 
@@ -103,7 +103,7 @@ describe('Watumiaji', () => {
         ),
     })
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     await user.click(within(nav).getByRole('link', { name: 'Watumiaji' }))
 
     const row = (await screen.findByRole('link', { name: 'Juma Mfano' })).closest('tr')!
@@ -221,7 +221,7 @@ describe('Watumiaji', () => {
     mockApi(session({ 'members.read': null, 'settings.manage': null }))
     renderApp('/settings/users')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Watumiaji' })).not.toBeInTheDocument()
   })
 })

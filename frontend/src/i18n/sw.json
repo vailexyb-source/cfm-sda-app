@@ -62,7 +62,21 @@
     "myGiving": "Michango yangu",
     "users": "Watumiaji",
     "auditLog": "Kumbukumbu za ukaguzi",
-    "imports": "Kuingiza Hazina"
+    "imports": "Kuingiza Hazina",
+    "group": {
+      "membership": "Ushirika",
+      "income": "Mapato na benki",
+      "spending": "Matumizi na bajeti",
+      "church": "Uongozi na mali",
+      "reports": "Ripoti",
+      "financeSetup": "Mipangilio ya fedha",
+      "admin": "Utawala"
+    },
+    "collapse": "Kunja menyu",
+    "expand": "Panua menyu",
+    "open": "Fungua menyu",
+    "close": "Funga menyu",
+    "account": "Akaunti yangu: {{name}}"
   },
   "dashboard": {
     "title": "Dashibodi",

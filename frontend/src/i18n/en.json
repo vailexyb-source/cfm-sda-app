@@ -62,7 +62,21 @@
     "myGiving": "My giving",
     "users": "Users",
     "auditLog": "Audit log",
-    "imports": "Import workbooks"
+    "imports": "Import workbooks",
+    "group": {
+      "membership": "Membership",
+      "income": "Income & banking",
+      "spending": "Spending",
+      "church": "Leadership & assets",
+      "reports": "Reports",
+      "financeSetup": "Finance setup",
+      "admin": "Administration"
+    },
+    "collapse": "Collapse menu",
+    "expand": "Expand menu",
+    "open": "Open menu",
+    "close": "Close menu",
+    "account": "My account: {{name}}"
   },
   "dashboard": {
     "title": "Dashboard",

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
 import { yearMonth } from './api'
 
 type Permissions = Record<string, number[] | null>
@@ -94,7 +94,7 @@ describe('Taarifa ya Mwezi', () => {
       'GET /api/v1/reports/monthly-conference': () => json(200, REPORT),
     })
     renderApp('/reports/monthly')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).getByRole('link', { name: 'Taarifa ya Mwezi' })).toBeInTheDocument()
 
     const month = await screen.findByLabelText('Mwezi')
@@ -156,7 +156,7 @@ describe('Taarifa ya Mwezi', () => {
       ...session({ 'reports.financial': [6], 'members.read': null }),
     })
     renderApp('/reports/monthly')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Taarifa ya Mwezi' })).not.toBeInTheDocument()
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })

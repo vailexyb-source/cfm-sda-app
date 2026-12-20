@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
 
 type Permissions = Record<string, number[] | null>
 const TREASURER: Permissions = { 'finance.config': null, 'banking.manage': null }
@@ -90,7 +90,7 @@ describe('navigation', () => {
   it('shows the treasurer the finance set-up and the pastor only split approvals', async () => {
     mockApi(session(TREASURER))
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     for (const name of [
       'Aina za mapato',
       'Mifuko ya fedha',
@@ -103,7 +103,7 @@ describe('navigation', () => {
 
     mockApi(session(PASTOR))
     renderApp('/')
-    const pastorNav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const pastorNav = await findMainMenu()
     expect(within(pastorNav).getByRole('link', { name: 'Idhini ya mgawanyo' })).toBeInTheDocument()
     expect(
       within(pastorNav).queryByRole('link', { name: 'Aina za mapato' }),

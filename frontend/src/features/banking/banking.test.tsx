@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
 import { monthRange, toCents } from './api'
 
 type Permissions = Record<string, number[] | null>
@@ -107,7 +107,7 @@ describe('bank deposits', () => {
       'POST /api/v1/deposits': () => json(201, deposit()),
     })
     renderApp('/deposits')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).getByRole('link', { name: 'Zilizopelekwa benki' })).toBeInTheDocument()
     expect(within(nav).getByRole('link', { name: 'Makusanyo na benki' })).toBeInTheDocument()
     expect(await screen.findByText('Bado hakuna fedha zilizopelekwa benki.')).toBeInTheDocument()
@@ -215,7 +215,7 @@ describe('bank deposits', () => {
   it('is not in the menu without banking or giving permissions', async () => {
     mockApi(session({ 'members.read': null }))
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Zilizopelekwa benki' })).not.toBeInTheDocument()
   })
 })

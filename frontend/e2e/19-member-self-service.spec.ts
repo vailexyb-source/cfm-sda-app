@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { inEnglish, openMenu, signIn, signOut } from './support.ts'
+import { inEnglish, mainMenu, openMenu, signIn, signOut } from './support.ts'
 
 /**
  * A member sees their own giving (BRS §8.3 Q3). The administrator opens an account for
@@ -35,7 +35,7 @@ test('the administrator opens an account and the member sees their own giving', 
   await page.getByLabel('Repeat the new password').fill(fresh)
   await page.getByRole('button', { name: 'Change password' }).click()
 
-  const nav = page.getByRole('navigation', { name: 'Main menu' })
+  const nav = await mainMenu(page)
   await expect(nav).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Members' })).toHaveCount(0)
   await openMenu(page, 'My giving')

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, renderApp, tokens } from '../../test/api'
 import { choiceValue, parseChoice } from './api'
 
 // Made-up givers only (PDPA 2022).
@@ -127,7 +127,7 @@ describe('Kuingiza Hazina', () => {
       'GET /api/v1/imports/7': () => json(200, detail()),
     })
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     await user.click(within(nav).getByRole('link', { name: 'Kuingiza Hazina' }))
     expect(await screen.findByText('Bado hakuna faili lililopakiwa.')).toBeInTheDocument()
 
@@ -210,7 +210,7 @@ describe('Kuingiza Hazina', () => {
     mockApi(session({ 'imports.run': null }))
     renderApp('/settings/imports')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Kuingiza Hazina' })).not.toBeInTheDocument()
   })
 })

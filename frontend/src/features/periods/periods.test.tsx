@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
 
 type Permissions = Record<string, number[] | null>
 const TREASURER: Permissions = { 'periods.close': null, 'reports.financial': null }
@@ -137,7 +137,7 @@ describe('Month close', () => {
   it('is hidden from the clerk', async () => {
     mockApi(session({ 'members.read': null }))
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Kufunga mwezi' })).not.toBeInTheDocument()
   })
 })

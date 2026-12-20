@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { inEnglish, openMenu, signIn, signOut } from './support.ts'
+import { inEnglish, mainMenu, openMenu, signIn, signOut } from './support.ts'
 
 /**
  * User administration (G39): the administrator opens an account for a new clerk, who
@@ -32,7 +32,7 @@ test('the administrator opens a clerk account, then deactivates it', async ({ pa
   await page.getByLabel('New password', { exact: true }).fill(fresh)
   await page.getByLabel('Repeat the new password').fill(fresh)
   await page.getByRole('button', { name: 'Change password' }).click()
-  const nav = page.getByRole('navigation', { name: 'Main menu' })
+  const nav = await mainMenu(page)
   await expect(nav.getByRole('link', { name: 'Members' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Users' })).toHaveCount(0)
   await signOut(page)

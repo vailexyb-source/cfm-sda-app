@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
 
 // Made-up people only (PDPA 2022: no real names in tests).
 const CLERK = {
@@ -83,7 +83,7 @@ describe('navigation', () => {
   it('shows member screens only to users who may read all members', async () => {
     mockApi(session({ 'members.read': null }))
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).getByRole('link', { name: 'Waumini' })).toBeInTheDocument()
     expect(within(nav).queryByRole('link', { name: 'Idara' })).not.toBeInTheDocument()
   })
@@ -92,7 +92,7 @@ describe('navigation', () => {
     const api = mockApi(session({ 'members.read': [4] }))
     renderApp('/members')
     expect(await screen.findByText('Huna ruhusa ya kufanya hivi.')).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(within(nav).queryByRole('link', { name: 'Waumini' })).not.toBeInTheDocument()
     expect(api.callsTo('GET /api/v1/members')).toHaveLength(0)
   })

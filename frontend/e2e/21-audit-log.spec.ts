@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { openMenu, signIn } from './support.ts'
+import { mainMenu, openMenu, signIn } from './support.ts'
 
 /**
  * The audit log (Security §7): the pastor finds the Sabbath batch the treasurer posted in
@@ -25,7 +25,7 @@ test('the pastor finds who posted the Sabbath batch', async ({ page }) => {
 
 test('the clerk has no audit log', async ({ page }) => {
   await signIn(page, 'clerk')
-  const nav = page.getByRole('navigation', { name: 'Main menu' })
+  const nav = await mainMenu(page)
   await expect(nav.getByRole('link', { name: 'Members' })).toBeVisible()
   await expect(nav.getByRole('link', { name: 'Audit log' })).toHaveCount(0)
 })

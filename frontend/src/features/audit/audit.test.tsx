@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import type { Schemas } from '../../api/client'
-import { json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
+import { findMainMenu, json, makeMe, mockApi, problem, renderApp, tokens } from '../../test/api'
 import { fieldChanges } from './api'
 
 // Made-up people only (PDPA 2022).
@@ -86,7 +86,7 @@ describe('Kumbukumbu za ukaguzi', () => {
         ),
     })
     renderApp('/')
-    const nav = await screen.findByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     await user.click(within(nav).getByRole('link', { name: 'Kumbukumbu za ukaguzi' }))
 
     const row = (await screen.findByRole('cell', { name: 'Imebadilishwa' })).closest('tr')!
@@ -132,7 +132,7 @@ describe('Kumbukumbu za ukaguzi', () => {
     mockApi(session({ 'members.read': null }))
     renderApp('/settings/audit-log')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Menyu kuu' })
+    const nav = await findMainMenu()
     expect(
       within(nav).queryByRole('link', { name: 'Kumbukumbu za ukaguzi' }),
     ).not.toBeInTheDocument()
