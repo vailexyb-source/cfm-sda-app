@@ -12,6 +12,7 @@ class ChurchProfileOut(BaseModel):
     district_name: str | None
     conference_name: str | None
     union_name: str | None
+    pastor_name: str | None
     address: str | None
     phone: str | None
     email: str | None
@@ -29,6 +30,7 @@ class ChurchProfileUpdate(BaseModel):
     district_name: OptText150 = None
     conference_name: OptText150 = None
     union_name: OptText150 = None
+    pastor_name: OptText150 = Field(None, description="Signs letters and reports as Mchungaji")
     address: OptText255 = None
     phone: Phone = None
     email: EmailStr | None = None

@@ -28,7 +28,6 @@ from app.modules.reports.schemas import (
 )
 
 TITLE = "TAARIFA YA MWEZI YA FEDHA ZA AMANA NA KANISA MAHALIA"
-SIGNERS = ("Mhazini", "Mzee wa Kanisa", "Mchungaji")
 SECTION_NAMES = {"CONFERENCE": "FEDHA ZA AMANA", "LOCAL": "FEDHA ZA KANISA MAHALIA"}
 STATUS_SW = {
     "DRAFT": "Rasimu",
@@ -53,7 +52,6 @@ def monthly_conference_pdf(report: MonthlyConferenceReport) -> bytes:
         title=TITLE,
         period=period(report),
         sections=[(SECTION_NAMES[s.fund_type], s) for s in (report.conference, report.local)],
-        signers=SIGNERS,
         status_sw=STATUS_SW,
     )
     return html_to_pdf(html)
@@ -140,9 +138,9 @@ def monthly_conference_xlsx(report: MonthlyConferenceReport) -> bytes:
         row += 1
 
     row += 1
-    for signer in SIGNERS:
-        sheet.cell(row, 1, signer).font = BOLD
-        sheet.cell(row, 2, "Jina: ______________________")
+    for signer in report.signers:
+        sheet.cell(row, 1, signer.role).font = BOLD
+        sheet.cell(row, 2, f"Jina: {signer.name or '______________________'}")
         sheet.cell(row, 4, "Sahihi: ______________")
         sheet.cell(row, last_col, "Tarehe: __________")
         row += 2

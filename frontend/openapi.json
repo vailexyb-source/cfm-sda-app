@@ -3641,6 +3641,17 @@
             "title": "Name",
             "type": "string"
           },
+          "pastor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pastor Name"
+          },
           "phone": {
             "anyOf": [
               {
@@ -3674,6 +3685,7 @@
           "district_name",
           "conference_name",
           "union_name",
+          "pastor_name",
           "address",
           "phone",
           "email",
@@ -3760,6 +3772,19 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "pastor_name": {
+            "anyOf": [
+              {
+                "maxLength": 150,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Signs letters and reports as Mchungaji",
+            "title": "Pastor Name"
           },
           "phone": {
             "anyOf": [
@@ -9034,6 +9059,14 @@
             "title": "Pending Batches",
             "type": "array"
           },
+          "signers": {
+            "description": "Treasurer, Elder and Pastor, who sign it",
+            "items": {
+              "$ref": "#/components/schemas/Signer"
+            },
+            "title": "Signers",
+            "type": "array"
+          },
           "weeks": {
             "description": "Every Saturday of the month: the report's columns",
             "items": {
@@ -9060,6 +9093,7 @@
           "income",
           "income_total",
           "pending_batches",
+          "signers",
           "generated_at"
         ],
         "title": "MonthlyConferenceReport",
@@ -11302,7 +11336,7 @@
                 "type": "null"
               }
             ],
-            "description": "Filled from the current leadership when known",
+            "description": "From the current leadership, or the church profile for the pastor",
             "title": "Name"
           },
           "role": {

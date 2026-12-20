@@ -75,6 +75,11 @@ const REPORT: Schemas['MonthlyConferenceReport'] = {
       status: 'SUBMITTED',
     },
   ],
+  signers: [
+    { role: 'Mhazini', name: 'Neema Mushi' },
+    { role: 'Mzee wa Kanisa', name: null },
+    { role: 'Mchungaji', name: 'Mch. Daudi Mollel' },
+  ],
   generated_at: '2026-12-01T08:00:00Z',
 }
 

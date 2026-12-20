@@ -29,6 +29,8 @@ class ChurchProfile(Base):
     district_name: Mapped[str | None] = mapped_column(String(150))  # Mtaa
     conference_name: Mapped[str | None] = mapped_column(String(150))
     union_name: Mapped[str | None] = mapped_column(String(150))
+    # Appointed by the Conference; for signature lines (migration 0024).
+    pastor_name: Mapped[str | None] = mapped_column(String(150))
     address: Mapped[str | None] = mapped_column(String(255))
     phone: Mapped[str | None] = mapped_column(String(30))
     email: Mapped[str | None] = mapped_column(String(150))

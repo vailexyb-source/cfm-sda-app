@@ -92,6 +92,7 @@ CREATE TABLE church_profile (
   district_name            VARCHAR(150) NULL,              -- Mtaa
   conference_name          VARCHAR(150) NULL,              -- "Southern-Eastern Tanzania Conference"
   union_name               VARCHAR(150) NULL,
+  pastor_name              VARCHAR(150) NULL,              -- signs letters and reports as Mchungaji (0024)
   address                  VARCHAR(255) NULL,
   phone                    VARCHAR(30)  NULL,
   email                    VARCHAR(150) NULL,

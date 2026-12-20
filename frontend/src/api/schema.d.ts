@@ -3977,6 +3977,8 @@ export interface components {
             member_no_prefix: string;
             /** Name */
             name: string;
+            /** Pastor Name */
+            pastor_name: string | null;
             /** Phone */
             phone: string | null;
             /** Union Name */
@@ -4011,6 +4013,11 @@ export interface components {
             member_no_prefix: string;
             /** Name */
             name: string;
+            /**
+             * Pastor Name
+             * @description Signs letters and reports as Mchungaji
+             */
+            pastor_name?: string | null;
             /** Phone */
             phone?: string | null;
             /** Union Name */
@@ -5761,6 +5768,11 @@ export interface components {
             /** Pending Batches */
             pending_batches: components["schemas"]["PendingBatch"][];
             /**
+             * Signers
+             * @description Treasurer, Elder and Pastor, who sign it
+             */
+            signers: components["schemas"]["Signer"][];
+            /**
              * Weeks
              * @description Every Saturday of the month: the report's columns
              */
@@ -6579,7 +6591,7 @@ export interface components {
         Signer: {
             /**
              * Name
-             * @description Filled from the current leadership when known
+             * @description From the current leadership, or the church profile for the pastor
              */
             name?: string | null;
             /** Role */

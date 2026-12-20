@@ -141,11 +141,6 @@ async def _church_name(session: AsyncSession) -> str:
     return profile.name
 
 
-async def _holder(session: AsyncSession, code: str) -> str | None:
-    names = await leadership.current_office_holders(session, code)
-    return ", ".join(names) if names else None
-
-
 async def _report(
     session: AsyncSession,
     today: date,
@@ -155,7 +150,7 @@ async def _report(
     period: str | None,
     tables: list[ReportTable],
     notes: list[str] | None = None,
-    signers: list[tuple[str, str | None]],
+    signers: list[tuple[str, str]],
 ) -> ListReport:
     return ListReport(
         report=report,
@@ -165,14 +160,14 @@ async def _report(
         notes=notes or [],
         tables=tables,
         signers=[
-            Signer(role=role, name=await _holder(session, code) if code else None)
+            Signer(role=role, name=await leadership.signer_name(session, code))
             for role, code in signers
         ],
         generated_on=today,
     )
 
 
-CLERK_AND_PASTOR = [("Karani", "CLERK"), ("Mchungaji", None)]
+CLERK_AND_PASTOR = [("Karani", "CLERK"), ("Mchungaji", leadership.PASTOR)]
 
 
 # --- Leadership list (BR-RPT-10) ------------------------------------------------------
@@ -571,7 +566,7 @@ async def _deaths(session: AsyncSession, date_from: date, date_to: date, today: 
 
 # --- Assets (BR-RPT-11, BR-AST-07) -----------------------------------------------------
 
-TREASURER_AND_PASTOR = [("Mhazini", "TREASURER"), ("Mchungaji", None)]
+TREASURER_AND_PASTOR = [("Mhazini", "TREASURER"), ("Mchungaji", leadership.PASTOR)]
 
 
 async def asset_report(

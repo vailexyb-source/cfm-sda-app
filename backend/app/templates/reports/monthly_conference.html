@@ -112,11 +112,11 @@
 
 <table class="signatures">
   <tr>
-  {% for signer in signers %}
+  {% for signer in report.signers %}
     <td>
       <div class="line"></div>
-      <div><strong>{{ signer }}</strong></div>
-      <div class="caption">Jina, sahihi na tarehe</div>
+      <div><strong>{{ signer.role }}</strong>{% if signer.name %}: {{ signer.name }}{% endif %}</div>
+      <div class="caption">{% if signer.name %}Sahihi na tarehe{% else %}Jina, sahihi na tarehe{% endif %}</div>
     </td>
   {% endfor %}
   </tr>

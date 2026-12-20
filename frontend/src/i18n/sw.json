@@ -711,6 +711,8 @@
       "district": "Mtaa",
       "conference": "Konferensi",
       "union": "Unioni",
+      "pastor": "Mchungaji wa kanisa",
+      "pastorHint": "Huandikwa kwenye sahihi za Taarifa ya Mwezi, barua za uhamisho na orodha. Acha wazi kuliandika kwa mkono.",
       "address": "Anwani",
       "phone": "Simu",
       "email": "Barua pepe",

@@ -711,6 +711,8 @@
       "district": "District",
       "conference": "Conference",
       "union": "Union",
+      "pastor": "Church pastor",
+      "pastorHint": "Printed on the signature lines of the monthly report, transfer letters and lists. Leave empty to write it in by hand.",
       "address": "Address",
       "phone": "Phone",
       "email": "Email",

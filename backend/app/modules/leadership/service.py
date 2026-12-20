@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import business_rule, conflict, not_found
+from app.modules.church.models import ChurchProfile
 from app.modules.departments.models import Department
 from app.modules.leadership.models import (
     AppointmentStatus,
@@ -762,3 +763,18 @@ async def current_office_holders(session: AsyncSession, code: str) -> list[str]:
         .order_by(LeaderAppointment.start_date, LeaderAppointment.id)
     )
     return [full_name(m) for m in rows.scalars()]
+
+
+PASTOR = "PASTOR"
+"""Signer code for the pastor, whose name is in the church profile (no church office)."""
+
+
+async def signer_name(session: AsyncSession, code: str) -> str | None:
+    """Who signs a letter or report as `code`: a church office from the current term
+    (several holders joined by commas), or PASTOR from the church profile. None when
+    nobody is recorded, so the line is left for a name to be written in."""
+    if code == PASTOR:
+        profile = await session.get(ChurchProfile, 1)
+        return profile.pastor_name if profile and profile.pastor_name else None
+    names = await current_office_holders(session, code)
+    return ", ".join(names) if names else None

@@ -18,6 +18,7 @@ from app.modules.reports.schemas import (
     MonthlyConferenceReport,
     PendingBatch,
     ReportLine,
+    Signer,
 )
 from app.modules.reports.service import month_saturdays
 
@@ -115,6 +116,11 @@ def sample() -> MonthlyConferenceReport:
                 status=BatchStatus.SUBMITTED,
             )
         ],
+        signers=[
+            Signer(role="Mhazini", name="Neema Mushi"),
+            Signer(role="Mzee wa Kanisa"),  # no Head Elder recorded: the line stays blank
+            Signer(role="Mchungaji", name="Mch. Daudi Mollel"),
+        ],
         generated_at=datetime(2026, 12, 1, 8, 0, tzinfo=UTC),
     )
 
@@ -142,6 +148,12 @@ def test_excel_layout() -> None:
     assert [r[-1] for r in tofauti] == [580, 1320]
     assert "ANGALIA" in str(by_label)
     assert sheet["B9"].number_format == "#,##0.00" or sheet["B10"].number_format == "#,##0.00"
+    signers = {r[0]: r[1] for r in rows if r[0] in ("Mhazini", "Mzee wa Kanisa", "Mchungaji")}
+    assert signers == {
+        "Mhazini": "Jina: Neema Mushi",
+        "Mzee wa Kanisa": "Jina: ______________________",
+        "Mchungaji": "Jina: Mch. Daudi Mollel",
+    }
 
 
 def test_pdf_template_escapes_names_and_shows_pending() -> None:
@@ -152,15 +164,17 @@ def test_pdf_template_escapes_names_and_shows_pending() -> None:
         title=render.TITLE,
         period=render.period(report),
         sections=[("FEDHA ZA AMANA", report.conference), ("FEDHA ZA KANISA MAHALIA", report.local)],
-        signers=render.SIGNERS,
         status_sw=render.STATUS_SW,
     )
     assert "&lt;script&gt;Kwaya&lt;/script&gt;" in html
     assert "<script>" not in html
     assert "161,900.00" in html
     assert "Imewasilishwa" in html
-    for signer in render.SIGNERS:
-        assert signer in html
+    assert "<strong>Mhazini</strong>: Neema Mushi" in html
+    assert "<strong>Mchungaji</strong>: Mch. Daudi Mollel" in html
+    # The Elder has no name yet, so the line asks for one.
+    assert "<strong>Mzee wa Kanisa</strong></div>" in html
+    assert html.count("Jina, sahihi na tarehe") == 1
 
 
 def test_pdf_or_clear_error() -> None:

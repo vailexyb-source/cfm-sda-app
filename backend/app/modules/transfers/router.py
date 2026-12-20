@@ -200,6 +200,7 @@ async def transfer_letter(
         church=church,
         profile=profile,
         clerk=clerks[0] if clerks else None,
+        pastor=profile.pastor_name,
         letter_date=transfer.letter_date or church_today(),
     )
     content = html_to_pdf(html)

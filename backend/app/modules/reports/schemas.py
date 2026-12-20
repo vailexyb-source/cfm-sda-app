@@ -42,6 +42,13 @@ class PendingBatch(BaseModel):
     status: BatchStatus
 
 
+class Signer(BaseModel):
+    role: str
+    name: str | None = Field(
+        None, description="From the current leadership, or the church profile for the pastor"
+    )
+
+
 class MonthlyConferenceReport(BaseModel):
     """Taarifa ya Mwezi ya Fedha za Amana na Kanisa Mahalia (BR-RPT-02)."""
 
@@ -56,6 +63,7 @@ class MonthlyConferenceReport(BaseModel):
     income: list[Decimal] = Field(description="Jumla ya Mapato (trust + local), per week")
     income_total: Decimal
     pending_batches: list[PendingBatch]
+    signers: list[Signer] = Field(description="Treasurer, Elder and Pastor, who sign it")
     generated_at: datetime
 
 
@@ -130,11 +138,6 @@ class ReportTable(BaseModel):
     columns: list[ReportColumn]
     rows: list[list[Cell]] = Field(description="One cell per column; money as a decimal string")
     total: list[Cell] | None = Field(None, description="A JUMLA row, when the table has one")
-
-
-class Signer(BaseModel):
-    role: str
-    name: str | None = Field(None, description="Filled from the current leadership when known")
 
 
 class ListReport(BaseModel):

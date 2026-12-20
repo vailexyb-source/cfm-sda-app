@@ -19,6 +19,7 @@ const profile = {
   district_name: null,
   conference_name: null,
   union_name: null,
+  pastor_name: null,
   address: null,
   phone: null,
   email: null,
@@ -41,6 +42,7 @@ describe('church profile', () => {
     const prefix = await screen.findByLabelText('Kianzio cha namba ya muumini')
     await user.clear(prefix)
     await user.type(prefix, 'mkn')
+    await user.type(screen.getByLabelText('Mchungaji wa kanisa'), '  Mch. Daudi Mollel ')
     await user.click(screen.getByRole('button', { name: 'Hifadhi' }))
     expect(await screen.findByText('Imehifadhiwa.')).toBeInTheDocument()
     expect(await api.callsTo('PUT /api/v1/church-profile')[0].json()).toEqual({
@@ -48,6 +50,7 @@ describe('church profile', () => {
       district_name: null,
       conference_name: null,
       union_name: null,
+      pastor_name: 'Mch. Daudi Mollel',
       address: null,
       phone: null,
       email: null,

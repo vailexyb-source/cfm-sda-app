@@ -26,6 +26,7 @@ const schema = z.object({
   district_name: optional(150),
   conference_name: optional(150),
   union_name: optional(150),
+  pastor_name: optional(150),
   address: optional(255),
   phone: optionalPhone,
   email: optionalEmail,
@@ -85,6 +86,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
       district_name: profile.district_name ?? '',
       conference_name: profile.conference_name ?? '',
       union_name: profile.union_name ?? '',
+      pastor_name: profile.pastor_name ?? '',
       address: profile.address ?? '',
       phone: profile.phone ?? '',
       email: profile.email ?? '',
@@ -113,6 +115,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         district_name: text(v.district_name),
         conference_name: text(v.conference_name),
         union_name: text(v.union_name),
+        pastor_name: text(v.pastor_name),
         address: text(v.address),
         phone: text(v.phone),
         email: text(v.email),
@@ -149,6 +152,12 @@ function ProfileForm({ profile }: { profile: Profile }) {
           label={t('settings.church.union')}
           error={err('union_name')}
           {...register('union_name')}
+        />
+        <TextField
+          label={t('settings.church.pastor')}
+          hint={t('settings.church.pastorHint')}
+          error={err('pastor_name')}
+          {...register('pastor_name')}
         />
         <TextField
           label={t('settings.church.address')}

@@ -25,6 +25,7 @@ from app.core.security import utcnow
 from app.modules.banking.service import banked
 from app.modules.church.models import ChurchProfile
 from app.modules.finance_config.models import FundAccount, FundType
+from app.modules.leadership import service as leadership
 from app.modules.receipts.models import (
     BatchStatus,
     CollectionBatch,
@@ -38,10 +39,17 @@ from app.modules.reports.schemas import (
     MonthlyConferenceReport,
     PendingBatch,
     ReportLine,
+    Signer,
 )
 
 ZERO = Decimal("0.00")
 SATURDAY = 5
+# Who signs Taarifa ya Mwezi (System Design §3.3): the Elder is the Head Elder.
+MONTHLY_SIGNERS = [
+    ("Mhazini", "TREASURER"),
+    ("Mzee wa Kanisa", "HEAD_ELDER"),
+    ("Mchungaji", leadership.PASTOR),
+]
 
 
 def month_saturdays(year: int, month: int) -> list[date]:
@@ -191,6 +199,10 @@ async def monthly_conference(
             )
             for b in batches
             if b.status != BatchStatus.POSTED
+        ],
+        signers=[
+            Signer(role=role, name=await leadership.signer_name(session, code))
+            for role, code in MONTHLY_SIGNERS
         ],
         generated_at=utcnow(),
     )

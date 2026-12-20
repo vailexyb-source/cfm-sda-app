@@ -150,3 +150,45 @@ async def test_report_download_is_audited(client: AsyncClient, make_user: MakeUs
         "month": 2,
         "format": "xlsx",
     }
+
+
+async def test_signers_are_named_from_leadership_and_profile(
+    client: AsyncClient, make_user: MakeUser
+) -> None:
+    """G29: the Treasurer and Head Elder come from the current term, the Pastor from the
+    church profile; a name nobody has recorded is None, so the line stays blank."""
+    admin = await as_user(client, make_user, "ADMIN")
+    auditor = await as_user(client, make_user, "AUDITOR")
+    clerk = await as_user(client, make_user, "CLERK")
+    profile = (await client.get(f"{API}/church-profile", headers=admin)).json()
+    body = {k: profile[k] for k in profile if k not in {"currency_code", "updated_at"}}
+
+    named = await client.put(
+        f"{API}/church-profile", json={**body, "pastor_name": "Mch. Daudi Mollel"}, headers=admin
+    )
+    try:
+        assert named.status_code == 200, named.text
+        assert named.json()["pastor_name"] == "Mch. Daudi Mollel"
+        report = (await client.get(URL, params={"year": 2024, "month": 3}, headers=auditor)).json()
+        signers = {s["role"]: s["name"] for s in report["signers"]}
+        assert list(signers) == ["Mhazini", "Mzee wa Kanisa", "Mchungaji"]
+        assert signers["Mchungaji"] == "Mch. Daudi Mollel"
+
+        register = (
+            await client.get(
+                f"{API}/reports/membership", params={"type": "register"}, headers=clerk
+            )
+        ).json()
+        assert {s["role"]: s["name"] for s in register["signers"]}["Mchungaji"] == (
+            "Mch. Daudi Mollel"
+        )
+
+        cleared = await client.put(
+            f"{API}/church-profile", json={**body, "pastor_name": None}, headers=admin
+        )
+        assert cleared.json()["pastor_name"] is None
+        report = (await client.get(URL, params={"year": 2024, "month": 3}, headers=auditor)).json()
+        assert {s["role"]: s["name"] for s in report["signers"]}["Mchungaji"] is None
+    finally:
+        restored = await client.put(f"{API}/church-profile", json=body, headers=admin)
+        assert restored.status_code == 200
